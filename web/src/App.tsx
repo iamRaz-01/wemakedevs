@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Utensils, Wand2 } from "lucide-react";
+import { LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
   USE_MOCK_DATA,
@@ -178,14 +178,45 @@ export function App() {
       <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
         <div className="max-w-[1600px] mx-auto px-xl py-md flex flex-wrap items-center justify-between gap-lg">
           <div className="flex items-center gap-md">
-            <div className="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <Utensils className="w-5 h-5" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center shrink-0 shadow-sm border border-light-outline-variant/40">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 32"
+                fill="none"
+                className="w-6 h-6"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16 6.5C18.2 10.6 20.4 13.4 20.4 16.8C20.4 19.3 18.4 21.4 16 21.4C13.6 21.4 11.6 19.3 11.6 16.8C11.6 13.4 13.8 10.6 16 6.5Z"
+                  fill="#FFEDE7"
+                />
+                <path
+                  d="M6.8 12.8C9.6 13.7 12.1 15.9 12.7 18.7C10.5 19.9 7.7 19.1 6.5 16.8C5.7 15.3 5.9 13.9 6.8 12.8Z"
+                  fill="#FFEDE7"
+                  fillOpacity="0.82"
+                />
+                <path
+                  d="M25.2 12.8C22.4 13.7 19.9 15.9 19.3 18.7C21.5 19.9 24.3 19.1 25.5 16.8C26.3 15.3 26.1 13.9 25.2 12.8Z"
+                  fill="#FFEDE7"
+                  fillOpacity="0.82"
+                />
+                <path
+                  d="M6.5 23.8C9.6 26.2 12.8 27.3 16 27.3C19.2 27.3 22.4 26.2 25.5 23.8"
+                  stroke="#FCD34D"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <circle cx="16" cy="4.2" r="1.4" fill="#FCD34D" />
+              </svg>
             </div>
             <div>
               <div className="flex items-center gap-sm flex-wrap">
                 <h1 className="font-headline text-headline-md text-light-on-surface">
-                  Shaadi Seating Solver
+                  Bandhan
                 </h1>
+                <span className="font-label text-label-md text-light-on-surface-variant">
+                  &middot; Shaadi Seating Solver
+                </span>
                 <span
                   title={
                     USE_MOCK_DATA
