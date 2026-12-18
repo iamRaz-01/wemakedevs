@@ -1,0 +1,4204 @@
+{
+  "previousPlanId": "plan-001",
+  "newPlan": {
+    "planId": "plan-002",
+    "eventId": "shaadi-2026-winter",
+    "createdAt": "2026-12-18T20:48:10+05:30",
+    "solverStatus": "OPTIMAL",
+    "solveTimeMs": 285,
+    "metrics": {
+      "totalGuests": 405,
+      "totalSeatUnitsUsed": 418,
+      "totalCapacity": 450,
+      "hardViolations": 0,
+      "familiesSplit": 0,
+      "warmRequestsTotal": 227,
+      "warmRequestsSatisfied": 98,
+      "noDraughtProtected": 43,
+      "wheelchairsSeated": 13
+    },
+    "tableSummaries": [
+      {
+        "tableId": "T01",
+        "guestIds": [
+          "G054",
+          "G055",
+          "G056",
+          "G057",
+          "G058",
+          "G099",
+          "G100",
+          "G101",
+          "G102"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T02",
+        "guestIds": [
+          "G001",
+          "G002",
+          "G003",
+          "G004",
+          "G005",
+          "G317",
+          "G318",
+          "G319"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T03",
+        "guestIds": [
+          "G011",
+          "G012",
+          "G013",
+          "G014",
+          "G168",
+          "G169",
+          "G170",
+          "G171",
+          "G172"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T04",
+        "guestIds": [
+          "G025",
+          "G026",
+          "G027",
+          "G028",
+          "G401",
+          "G402",
+          "G403",
+          "G404",
+          "G405"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 1,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T05",
+        "guestIds": [
+          "G103",
+          "G104",
+          "G237",
+          "G238",
+          "G239",
+          "G240",
+          "G367",
+          "G368",
+          "G369",
+          "G370"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T06",
+        "guestIds": [
+          "G066",
+          "G067",
+          "G068",
+          "G069",
+          "G127",
+          "G128",
+          "G129",
+          "G130"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T07",
+        "guestIds": [
+          "G015",
+          "G016",
+          "G017",
+          "G018",
+          "G173",
+          "G174",
+          "G175",
+          "G176",
+          "G177"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T08",
+        "guestIds": [
+          "G006",
+          "G007",
+          "G008",
+          "G009",
+          "G010",
+          "G228",
+          "G229"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T09",
+        "guestIds": [
+          "G073",
+          "G074",
+          "G178",
+          "G179",
+          "G180",
+          "G181",
+          "G185",
+          "G186",
+          "G187",
+          "G188"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 10
+      },
+      {
+        "tableId": "T10",
+        "guestIds": [
+          "G089",
+          "G090",
+          "G091",
+          "G092",
+          "G095",
+          "G096",
+          "G097",
+          "G098",
+          "G136",
+          "G137"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T11",
+        "guestIds": [
+          "G047",
+          "G048",
+          "G049",
+          "G050",
+          "G246",
+          "G247",
+          "G248",
+          "G249"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T12",
+        "guestIds": [
+          "G116",
+          "G117",
+          "G118",
+          "G119",
+          "G120",
+          "G147",
+          "G148",
+          "G149",
+          "G150",
+          "G151"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T13",
+        "guestIds": [
+          "G029",
+          "G030",
+          "G031",
+          "G032",
+          "G033",
+          "G140",
+          "G141",
+          "G142",
+          "G143",
+          "G144"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T14",
+        "guestIds": [
+          "G059",
+          "G060",
+          "G061",
+          "G093",
+          "G094",
+          "G152",
+          "G153",
+          "G154"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T15",
+        "guestIds": [
+          "G204",
+          "G205",
+          "G206",
+          "G207",
+          "G208",
+          "G223",
+          "G224",
+          "G225",
+          "G226",
+          "G227"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T16",
+        "guestIds": [
+          "G084",
+          "G085",
+          "G086",
+          "G087",
+          "G088",
+          "G332",
+          "G333",
+          "G334",
+          "G335",
+          "G336"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T17",
+        "guestIds": [
+          "G189",
+          "G190",
+          "G191",
+          "G192",
+          "G193",
+          "G194",
+          "G285",
+          "G286"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 2,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T18",
+        "guestIds": [
+          "G023",
+          "G024",
+          "G155",
+          "G156",
+          "G157",
+          "G158",
+          "G200",
+          "G201",
+          "G202",
+          "G203"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "warm",
+        "warmthScore": 9
+      },
+      {
+        "tableId": "T19",
+        "guestIds": [
+          "G262",
+          "G263",
+          "G264",
+          "G265",
+          "G266",
+          "G339",
+          "G340",
+          "G341",
+          "G342",
+          "G343"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T20",
+        "guestIds": [
+          "G080",
+          "G081",
+          "G082",
+          "G083",
+          "G112",
+          "G113",
+          "G114",
+          "G115",
+          "G250",
+          "G251"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T21",
+        "guestIds": [
+          "G019",
+          "G020",
+          "G021",
+          "G022",
+          "G062",
+          "G063",
+          "G064",
+          "G065",
+          "G138",
+          "G139"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T22",
+        "guestIds": [
+          "G252",
+          "G253",
+          "G270",
+          "G271",
+          "G272",
+          "G273",
+          "G324",
+          "G325",
+          "G326",
+          "G327"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T23",
+        "guestIds": [
+          "G159",
+          "G160",
+          "G161",
+          "G162",
+          "G212",
+          "G213",
+          "G214",
+          "G215",
+          "G294",
+          "G295"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T24",
+        "guestIds": [
+          "G328",
+          "G329",
+          "G330",
+          "G331",
+          "G337",
+          "G338",
+          "G347",
+          "G348",
+          "G349",
+          "G350"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T25",
+        "guestIds": [
+          "G163",
+          "G164",
+          "G165",
+          "G166",
+          "G167",
+          "G195",
+          "G196",
+          "G197",
+          "G198",
+          "G199"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T26",
+        "guestIds": [
+          "G105",
+          "G106",
+          "G107",
+          "G209",
+          "G210",
+          "G211",
+          "G314",
+          "G315",
+          "G316"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T27",
+        "guestIds": [
+          "G043",
+          "G044",
+          "G045",
+          "G046",
+          "G121",
+          "G122",
+          "G216",
+          "G217",
+          "G218",
+          "G219"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 6
+      },
+      {
+        "tableId": "T28",
+        "guestIds": [
+          "G051",
+          "G052",
+          "G053",
+          "G351",
+          "G352",
+          "G353",
+          "G397",
+          "G398",
+          "G399",
+          "G400"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 3
+      },
+      {
+        "tableId": "T29",
+        "guestIds": [
+          "G134",
+          "G135",
+          "G254",
+          "G255",
+          "G256",
+          "G257",
+          "G258",
+          "G259",
+          "G260",
+          "G261"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T30",
+        "guestIds": [
+          "G075",
+          "G076",
+          "G077",
+          "G078",
+          "G079",
+          "G123",
+          "G124",
+          "G125",
+          "G126"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T31",
+        "guestIds": [
+          "G145",
+          "G146",
+          "G277",
+          "G278",
+          "G279",
+          "G280",
+          "G287",
+          "G288",
+          "G289",
+          "G290"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T32",
+        "guestIds": [
+          "G230",
+          "G231",
+          "G232",
+          "G233",
+          "G281",
+          "G282",
+          "G283",
+          "G284",
+          "G357",
+          "G358"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T33",
+        "guestIds": [
+          "G241",
+          "G242",
+          "G243",
+          "G291",
+          "G292",
+          "G293",
+          "G311",
+          "G312",
+          "G313"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T34",
+        "guestIds": [
+          "G034",
+          "G035",
+          "G036",
+          "G070",
+          "G071",
+          "G072",
+          "G363",
+          "G364",
+          "G365",
+          "G366"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T35",
+        "guestIds": [
+          "G039",
+          "G040",
+          "G041",
+          "G042",
+          "G306",
+          "G307",
+          "G308",
+          "G309",
+          "G310"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T36",
+        "guestIds": [
+          "G108",
+          "G109",
+          "G110",
+          "G111",
+          "G302",
+          "G303",
+          "G304",
+          "G305",
+          "G359",
+          "G360"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 3
+      },
+      {
+        "tableId": "T37",
+        "guestIds": [
+          "G320",
+          "G321",
+          "G322",
+          "G323",
+          "G361",
+          "G362",
+          "G387",
+          "G388",
+          "G389",
+          "G390"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T38",
+        "guestIds": [
+          "G234",
+          "G235",
+          "G236",
+          "G299",
+          "G300",
+          "G301",
+          "G391",
+          "G392",
+          "G393",
+          "G394"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T39",
+        "guestIds": [
+          "G274",
+          "G275",
+          "G276",
+          "G296",
+          "G297",
+          "G298",
+          "G384",
+          "G385",
+          "G386"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T40",
+        "guestIds": [
+          "G131",
+          "G132",
+          "G133",
+          "G375",
+          "G376",
+          "G377",
+          "G378",
+          "G379",
+          "G395",
+          "G396"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T41",
+        "guestIds": [
+          "G220",
+          "G221",
+          "G222",
+          "G267",
+          "G268",
+          "G269",
+          "G344",
+          "G345",
+          "G346"
+        ],
+        "seatUnitsUsed": 9,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "neutral",
+        "warmthScore": 5
+      },
+      {
+        "tableId": "T42",
+        "guestIds": [
+          "G182",
+          "G183",
+          "G184",
+          "G354",
+          "G355",
+          "G356",
+          "G371",
+          "G372",
+          "G373",
+          "G374"
+        ],
+        "seatUnitsUsed": 10,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T43",
+        "guestIds": [
+          "G037",
+          "G038",
+          "G244",
+          "G245",
+          "G380",
+          "G381",
+          "G382",
+          "G383"
+        ],
+        "seatUnitsUsed": 8,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T44",
+        "guestIds": [],
+        "seatUnitsUsed": 0,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      },
+      {
+        "tableId": "T45",
+        "guestIds": [],
+        "seatUnitsUsed": 0,
+        "capacity": 10,
+        "wheelchairCount": 0,
+        "zone": "draught",
+        "warmthScore": 2
+      }
+    ],
+    "assignments": [
+      {
+        "guestId": "G001",
+        "tableId": "T02",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 2 (2 seat-units reserved); seated together with all 5 FAM-001 members."
+      },
+      {
+        "guestId": "G002",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-001 members."
+      },
+      {
+        "guestId": "G003",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10); seated together with all 5 FAM-001 members."
+      },
+      {
+        "guestId": "G004",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10); seated together with all 5 FAM-001 members."
+      },
+      {
+        "guestId": "G005",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10); seated together with all 5 FAM-001 members."
+      },
+      {
+        "guestId": "G006",
+        "tableId": "T08",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 8 (2 seat-units reserved); seated together with all 5 FAM-002 members."
+      },
+      {
+        "guestId": "G007",
+        "tableId": "T08",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 8 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-002 members."
+      },
+      {
+        "guestId": "G008",
+        "tableId": "T08",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 8 (warmth 10/10); seated together with all 5 FAM-002 members."
+      },
+      {
+        "guestId": "G009",
+        "tableId": "T08",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 8 (warmth 10/10); seated together with all 5 FAM-002 members."
+      },
+      {
+        "guestId": "G010",
+        "tableId": "T08",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 8 (warmth 10/10); seated together with all 5 FAM-002 members."
+      },
+      {
+        "guestId": "G011",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 3 (warm zone, warmth 10/10); separated from Mama Suresh Kapoor; seated together with all 4 FAM-003 members."
+      },
+      {
+        "guestId": "G012",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 3 (warm zone, warmth 10/10); seated together with all 4 FAM-003 members."
+      },
+      {
+        "guestId": "G013",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10); seated together with all 4 FAM-003 members."
+      },
+      {
+        "guestId": "G014",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10); seated together with all 4 FAM-003 members."
+      },
+      {
+        "guestId": "G015",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 7 (warm zone, warmth 10/10); separated from Chacha Ramesh Verma; seated together with all 4 FAM-004 members."
+      },
+      {
+        "guestId": "G016",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 7 (warm zone, warmth 10/10); seated together with all 4 FAM-004 members."
+      },
+      {
+        "guestId": "G017",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10); seated together with all 4 FAM-004 members."
+      },
+      {
+        "guestId": "G018",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10); seated together with all 4 FAM-004 members."
+      },
+      {
+        "guestId": "G019",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-005 members."
+      },
+      {
+        "guestId": "G020",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10); seated together with all 4 FAM-005 members."
+      },
+      {
+        "guestId": "G021",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-005 members."
+      },
+      {
+        "guestId": "G022",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-005 members."
+      },
+      {
+        "guestId": "G023",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 2 FAM-006 members."
+      },
+      {
+        "guestId": "G024",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 2 FAM-006 members."
+      },
+      {
+        "guestId": "G025",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 4 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 4 FAM-007 members."
+      },
+      {
+        "guestId": "G026",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 4 (warm zone, warmth 10/10); seated together with all 4 FAM-007 members."
+      },
+      {
+        "guestId": "G027",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 4 (warmth 10/10); seated together with all 4 FAM-007 members."
+      },
+      {
+        "guestId": "G028",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 4 (warmth 10/10); seated together with all 4 FAM-007 members."
+      },
+      {
+        "guestId": "G029",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-008 members."
+      },
+      {
+        "guestId": "G030",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10); seated together with all 5 FAM-008 members."
+      },
+      {
+        "guestId": "G031",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-008 members."
+      },
+      {
+        "guestId": "G032",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10); seated together with all 5 FAM-008 members."
+      },
+      {
+        "guestId": "G033",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-008 members."
+      },
+      {
+        "guestId": "G034",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10); seated together with all 3 FAM-009 members."
+      },
+      {
+        "guestId": "G035",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-009 members."
+      },
+      {
+        "guestId": "G036",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-009 members."
+      },
+      {
+        "guestId": "G037",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 2 FAM-010 members."
+      },
+      {
+        "guestId": "G038",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 2 FAM-010 members."
+      },
+      {
+        "guestId": "G039",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10); seated together with all 4 FAM-011 members."
+      },
+      {
+        "guestId": "G040",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-011 members."
+      },
+      {
+        "guestId": "G041",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-011 members."
+      },
+      {
+        "guestId": "G042",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10); seated together with all 4 FAM-011 members."
+      },
+      {
+        "guestId": "G043",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-012 members."
+      },
+      {
+        "guestId": "G044",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-012 members."
+      },
+      {
+        "guestId": "G045",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10); seated together with all 4 FAM-012 members."
+      },
+      {
+        "guestId": "G046",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-012 members."
+      },
+      {
+        "guestId": "G047",
+        "tableId": "T11",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 11 (2 seat-units reserved); seated together with all 4 FAM-013 members."
+      },
+      {
+        "guestId": "G048",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-013 members."
+      },
+      {
+        "guestId": "G049",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-013 members."
+      },
+      {
+        "guestId": "G050",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-013 members."
+      },
+      {
+        "guestId": "G051",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-014 members."
+      },
+      {
+        "guestId": "G052",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 3 FAM-014 members."
+      },
+      {
+        "guestId": "G053",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 3 FAM-014 members."
+      },
+      {
+        "guestId": "G054",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 1 (warm zone, warmth 10/10); seated together with all 5 FAM-015 members."
+      },
+      {
+        "guestId": "G055",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-015 members."
+      },
+      {
+        "guestId": "G056",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10); seated together with all 5 FAM-015 members."
+      },
+      {
+        "guestId": "G057",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10); seated together with all 5 FAM-015 members."
+      },
+      {
+        "guestId": "G058",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10); seated together with all 5 FAM-015 members."
+      },
+      {
+        "guestId": "G059",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-016 members."
+      },
+      {
+        "guestId": "G060",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-016 members."
+      },
+      {
+        "guestId": "G061",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-016 members."
+      },
+      {
+        "guestId": "G062",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-017 members."
+      },
+      {
+        "guestId": "G063",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10); seated together with all 4 FAM-017 members."
+      },
+      {
+        "guestId": "G064",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-017 members."
+      },
+      {
+        "guestId": "G065",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-017 members."
+      },
+      {
+        "guestId": "G066",
+        "tableId": "T06",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 6 (2 seat-units reserved); seated together with all 4 FAM-018 members."
+      },
+      {
+        "guestId": "G067",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 6 (warmth 10/10); seated together with all 4 FAM-018 members."
+      },
+      {
+        "guestId": "G068",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 6 (warmth 10/10); seated together with all 4 FAM-018 members."
+      },
+      {
+        "guestId": "G069",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 6 (warmth 10/10); seated together with all 4 FAM-018 members."
+      },
+      {
+        "guestId": "G070",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-019 members."
+      },
+      {
+        "guestId": "G071",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-019 members."
+      },
+      {
+        "guestId": "G072",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10); seated together with all 3 FAM-019 members."
+      },
+      {
+        "guestId": "G073",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 2 FAM-020 members."
+      },
+      {
+        "guestId": "G074",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 2 FAM-020 members."
+      },
+      {
+        "guestId": "G075",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 5 FAM-021 members."
+      },
+      {
+        "guestId": "G076",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-021 members."
+      },
+      {
+        "guestId": "G077",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 5 FAM-021 members."
+      },
+      {
+        "guestId": "G078",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 5 FAM-021 members."
+      },
+      {
+        "guestId": "G079",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 5 FAM-021 members."
+      },
+      {
+        "guestId": "G080",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10); seated together with all 4 FAM-022 members."
+      },
+      {
+        "guestId": "G081",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-022 members."
+      },
+      {
+        "guestId": "G082",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-022 members."
+      },
+      {
+        "guestId": "G083",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10); seated together with all 4 FAM-022 members."
+      },
+      {
+        "guestId": "G084",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-023 members."
+      },
+      {
+        "guestId": "G085",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-023 members."
+      },
+      {
+        "guestId": "G086",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-023 members."
+      },
+      {
+        "guestId": "G087",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-023 members."
+      },
+      {
+        "guestId": "G088",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-023 members."
+      },
+      {
+        "guestId": "G089",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-024 members."
+      },
+      {
+        "guestId": "G090",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-024 members."
+      },
+      {
+        "guestId": "G091",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-024 members."
+      },
+      {
+        "guestId": "G092",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-024 members."
+      },
+      {
+        "guestId": "G093",
+        "tableId": "T14",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to accessible Table 14 (2 seat-units reserved); seated together with all 2 FAM-025 members."
+      },
+      {
+        "guestId": "G094",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10); seated together with all 2 FAM-025 members."
+      },
+      {
+        "guestId": "G095",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10, draught-free) for grandparent comfort; seated together with all 4 FAM-026 members."
+      },
+      {
+        "guestId": "G096",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10, draught-free) for grandparent comfort; seated together with all 4 FAM-026 members."
+      },
+      {
+        "guestId": "G097",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-026 members."
+      },
+      {
+        "guestId": "G098",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10); seated together with all 4 FAM-026 members."
+      },
+      {
+        "guestId": "G099",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 4 FAM-027 members."
+      },
+      {
+        "guestId": "G100",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 4 FAM-027 members."
+      },
+      {
+        "guestId": "G101",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10); seated together with all 4 FAM-027 members."
+      },
+      {
+        "guestId": "G102",
+        "tableId": "T01",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 1 (warmth 10/10); seated together with all 4 FAM-027 members."
+      },
+      {
+        "guestId": "G103",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-028 members."
+      },
+      {
+        "guestId": "G104",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10); seated together with all 2 FAM-028 members."
+      },
+      {
+        "guestId": "G105",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10); seated together with all 3 FAM-029 members."
+      },
+      {
+        "guestId": "G106",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-029 members."
+      },
+      {
+        "guestId": "G107",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-029 members."
+      },
+      {
+        "guestId": "G108",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-030 members."
+      },
+      {
+        "guestId": "G109",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-030 members."
+      },
+      {
+        "guestId": "G110",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-030 members."
+      },
+      {
+        "guestId": "G111",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-030 members."
+      },
+      {
+        "guestId": "G112",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-031 members."
+      },
+      {
+        "guestId": "G113",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10); seated together with all 4 FAM-031 members."
+      },
+      {
+        "guestId": "G114",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10); seated together with all 4 FAM-031 members."
+      },
+      {
+        "guestId": "G115",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-031 members."
+      },
+      {
+        "guestId": "G116",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-032 members."
+      },
+      {
+        "guestId": "G117",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-032 members."
+      },
+      {
+        "guestId": "G118",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-032 members."
+      },
+      {
+        "guestId": "G119",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-032 members."
+      },
+      {
+        "guestId": "G120",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 12 (warm zone, warmth 9/10); seated together with all 5 FAM-032 members."
+      },
+      {
+        "guestId": "G121",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10); seated together with all 2 FAM-033 members."
+      },
+      {
+        "guestId": "G122",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-033 members."
+      },
+      {
+        "guestId": "G123",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 4 FAM-034 members."
+      },
+      {
+        "guestId": "G124",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10); seated together with all 4 FAM-034 members."
+      },
+      {
+        "guestId": "G125",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-034 members."
+      },
+      {
+        "guestId": "G126",
+        "tableId": "T30",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 30 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-034 members."
+      },
+      {
+        "guestId": "G127",
+        "tableId": "T06",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 6 (2 seat-units reserved); seated together with all 4 FAM-035 members."
+      },
+      {
+        "guestId": "G128",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 6 (warmth 10/10); seated together with all 4 FAM-035 members."
+      },
+      {
+        "guestId": "G129",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 6 (warmth 10/10); seated together with all 4 FAM-035 members."
+      },
+      {
+        "guestId": "G130",
+        "tableId": "T06",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 6 (warm zone, warmth 10/10); seated together with all 4 FAM-035 members."
+      },
+      {
+        "guestId": "G131",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 3 FAM-036 members."
+      },
+      {
+        "guestId": "G132",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 3 FAM-036 members."
+      },
+      {
+        "guestId": "G133",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 3 FAM-036 members."
+      },
+      {
+        "guestId": "G134",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10); seated together with all 2 FAM-037 members."
+      },
+      {
+        "guestId": "G135",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-037 members."
+      },
+      {
+        "guestId": "G136",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 10 (warm zone, warmth 9/10); seated together with all 2 FAM-038 members."
+      },
+      {
+        "guestId": "G137",
+        "tableId": "T10",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 10 (warmth 9/10, draught-free) for grandparent comfort; seated together with all 2 FAM-038 members."
+      },
+      {
+        "guestId": "G138",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10); seated together with all 2 FAM-039 members."
+      },
+      {
+        "guestId": "G139",
+        "tableId": "T21",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 21 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-039 members."
+      },
+      {
+        "guestId": "G140",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-040 members."
+      },
+      {
+        "guestId": "G141",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10); seated together with all 5 FAM-040 members."
+      },
+      {
+        "guestId": "G142",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-040 members."
+      },
+      {
+        "guestId": "G143",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10); seated together with all 5 FAM-040 members."
+      },
+      {
+        "guestId": "G144",
+        "tableId": "T13",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 13 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-040 members."
+      },
+      {
+        "guestId": "G145",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10); seated together with all 2 FAM-041 members."
+      },
+      {
+        "guestId": "G146",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-041 members."
+      },
+      {
+        "guestId": "G147",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-042 members."
+      },
+      {
+        "guestId": "G148",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-042 members."
+      },
+      {
+        "guestId": "G149",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-042 members."
+      },
+      {
+        "guestId": "G150",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-042 members."
+      },
+      {
+        "guestId": "G151",
+        "tableId": "T12",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 12 (warmth 9/10); seated together with all 5 FAM-042 members."
+      },
+      {
+        "guestId": "G152",
+        "tableId": "T14",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to accessible Table 14 (2 seat-units reserved); seated together with all 3 FAM-043 members."
+      },
+      {
+        "guestId": "G153",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10); seated together with all 3 FAM-043 members."
+      },
+      {
+        "guestId": "G154",
+        "tableId": "T14",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 14 (neutral zone, warmth 6/10); seated together with all 3 FAM-043 members."
+      },
+      {
+        "guestId": "G155",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-044 members."
+      },
+      {
+        "guestId": "G156",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-044 members."
+      },
+      {
+        "guestId": "G157",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-044 members."
+      },
+      {
+        "guestId": "G158",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-044 members."
+      },
+      {
+        "guestId": "G159",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-045 members."
+      },
+      {
+        "guestId": "G160",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 4 FAM-045 members."
+      },
+      {
+        "guestId": "G161",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-045 members."
+      },
+      {
+        "guestId": "G162",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 4 FAM-045 members."
+      },
+      {
+        "guestId": "G163",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-046 members."
+      },
+      {
+        "guestId": "G164",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-046 members."
+      },
+      {
+        "guestId": "G165",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-046 members."
+      },
+      {
+        "guestId": "G166",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-046 members."
+      },
+      {
+        "guestId": "G167",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-046 members."
+      },
+      {
+        "guestId": "G168",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-047 members."
+      },
+      {
+        "guestId": "G169",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 3 (warm zone, warmth 10/10); seated together with all 5 FAM-047 members."
+      },
+      {
+        "guestId": "G170",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10); seated together with all 5 FAM-047 members."
+      },
+      {
+        "guestId": "G171",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10); seated together with all 5 FAM-047 members."
+      },
+      {
+        "guestId": "G172",
+        "tableId": "T03",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 3 (warmth 10/10); seated together with all 5 FAM-047 members."
+      },
+      {
+        "guestId": "G173",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-048 members."
+      },
+      {
+        "guestId": "G174",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10, draught-free) for grandparent comfort; seated together with all 5 FAM-048 members."
+      },
+      {
+        "guestId": "G175",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10); seated together with all 5 FAM-048 members."
+      },
+      {
+        "guestId": "G176",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10); seated together with all 5 FAM-048 members."
+      },
+      {
+        "guestId": "G177",
+        "tableId": "T07",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 7 (warmth 10/10); seated together with all 5 FAM-048 members."
+      },
+      {
+        "guestId": "G178",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 9 (warm zone, warmth 10/10); seated together with all 4 FAM-049 members."
+      },
+      {
+        "guestId": "G179",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 9 (warm zone, warmth 10/10); seated together with all 4 FAM-049 members."
+      },
+      {
+        "guestId": "G180",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10); seated together with all 4 FAM-049 members."
+      },
+      {
+        "guestId": "G181",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10); seated together with all 4 FAM-049 members."
+      },
+      {
+        "guestId": "G182",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-050 members."
+      },
+      {
+        "guestId": "G183",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-050 members."
+      },
+      {
+        "guestId": "G184",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-050 members."
+      },
+      {
+        "guestId": "G185",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 9 (warm zone, warmth 10/10); seated together with all 4 FAM-051 members."
+      },
+      {
+        "guestId": "G186",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 9 (warm zone, warmth 10/10); seated together with all 4 FAM-051 members."
+      },
+      {
+        "guestId": "G187",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10); seated together with all 4 FAM-051 members."
+      },
+      {
+        "guestId": "G188",
+        "tableId": "T09",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 9 (warmth 10/10); seated together with all 4 FAM-051 members."
+      },
+      {
+        "guestId": "G189",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 2 FAM-052 members."
+      },
+      {
+        "guestId": "G190",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 2 FAM-052 members."
+      },
+      {
+        "guestId": "G191",
+        "tableId": "T17",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 17 (2 seat-units reserved); seated together with all 4 FAM-053 members."
+      },
+      {
+        "guestId": "G192",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 4 FAM-053 members."
+      },
+      {
+        "guestId": "G193",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 4 FAM-053 members."
+      },
+      {
+        "guestId": "G194",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 4 FAM-053 members."
+      },
+      {
+        "guestId": "G195",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-054 members."
+      },
+      {
+        "guestId": "G196",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-054 members."
+      },
+      {
+        "guestId": "G197",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-054 members."
+      },
+      {
+        "guestId": "G198",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10); seated together with all 5 FAM-054 members."
+      },
+      {
+        "guestId": "G199",
+        "tableId": "T25",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 25 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-054 members."
+      },
+      {
+        "guestId": "G200",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-055 members."
+      },
+      {
+        "guestId": "G201",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-055 members."
+      },
+      {
+        "guestId": "G202",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-055 members."
+      },
+      {
+        "guestId": "G203",
+        "tableId": "T18",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 18 (warmth 9/10); seated together with all 4 FAM-055 members."
+      },
+      {
+        "guestId": "G204",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-056 members."
+      },
+      {
+        "guestId": "G205",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10); seated together with all 5 FAM-056 members."
+      },
+      {
+        "guestId": "G206",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10); seated together with all 5 FAM-056 members."
+      },
+      {
+        "guestId": "G207",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-056 members."
+      },
+      {
+        "guestId": "G208",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-056 members."
+      },
+      {
+        "guestId": "G209",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-057 members."
+      },
+      {
+        "guestId": "G210",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-057 members."
+      },
+      {
+        "guestId": "G211",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10); seated together with all 3 FAM-057 members."
+      },
+      {
+        "guestId": "G212",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 4 FAM-058 members."
+      },
+      {
+        "guestId": "G213",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-058 members."
+      },
+      {
+        "guestId": "G214",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 4 FAM-058 members."
+      },
+      {
+        "guestId": "G215",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-058 members."
+      },
+      {
+        "guestId": "G216",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-059 members."
+      },
+      {
+        "guestId": "G217",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-059 members."
+      },
+      {
+        "guestId": "G218",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-059 members."
+      },
+      {
+        "guestId": "G219",
+        "tableId": "T27",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 27 (neutral zone, warmth 6/10); seated together with all 4 FAM-059 members."
+      },
+      {
+        "guestId": "G220",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10); seated together with all 3 FAM-060 members."
+      },
+      {
+        "guestId": "G221",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-060 members."
+      },
+      {
+        "guestId": "G222",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-060 members."
+      },
+      {
+        "guestId": "G223",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-061 members."
+      },
+      {
+        "guestId": "G224",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10); seated together with all 5 FAM-061 members."
+      },
+      {
+        "guestId": "G225",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10); seated together with all 5 FAM-061 members."
+      },
+      {
+        "guestId": "G226",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-061 members."
+      },
+      {
+        "guestId": "G227",
+        "tableId": "T15",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 15 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-061 members."
+      },
+      {
+        "guestId": "G228",
+        "tableId": "T08",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 8 (2 seat-units reserved); seated together with all 2 FAM-063 members."
+      },
+      {
+        "guestId": "G229",
+        "tableId": "T08",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 8 (warmth 10/10); seated together with all 2 FAM-063 members."
+      },
+      {
+        "guestId": "G230",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-064 members."
+      },
+      {
+        "guestId": "G231",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10); seated together with all 4 FAM-064 members."
+      },
+      {
+        "guestId": "G232",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10); seated together with all 4 FAM-064 members."
+      },
+      {
+        "guestId": "G233",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-064 members."
+      },
+      {
+        "guestId": "G234",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 3 FAM-065 members."
+      },
+      {
+        "guestId": "G235",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 3 FAM-065 members."
+      },
+      {
+        "guestId": "G236",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 3 FAM-065 members."
+      },
+      {
+        "guestId": "G237",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-066 members."
+      },
+      {
+        "guestId": "G238",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-066 members."
+      },
+      {
+        "guestId": "G239",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-066 members."
+      },
+      {
+        "guestId": "G240",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-066 members."
+      },
+      {
+        "guestId": "G241",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-067 members."
+      },
+      {
+        "guestId": "G242",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-067 members."
+      },
+      {
+        "guestId": "G243",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-067 members."
+      },
+      {
+        "guestId": "G244",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 2 FAM-068 members."
+      },
+      {
+        "guestId": "G245",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 2 FAM-068 members."
+      },
+      {
+        "guestId": "G246",
+        "tableId": "T11",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 11 (2 seat-units reserved); seated together with all 4 FAM-069 members."
+      },
+      {
+        "guestId": "G247",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-069 members."
+      },
+      {
+        "guestId": "G248",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-069 members."
+      },
+      {
+        "guestId": "G249",
+        "tableId": "T11",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 11 (warmth 9/10); seated together with all 4 FAM-069 members."
+      },
+      {
+        "guestId": "G250",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-070 members."
+      },
+      {
+        "guestId": "G251",
+        "tableId": "T20",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 20 (neutral zone, warmth 6/10); seated together with all 2 FAM-070 members."
+      },
+      {
+        "guestId": "G252",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10); seated together with all 2 FAM-071 members."
+      },
+      {
+        "guestId": "G253",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-071 members."
+      },
+      {
+        "guestId": "G254",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-072 members."
+      },
+      {
+        "guestId": "G255",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10); seated together with all 4 FAM-072 members."
+      },
+      {
+        "guestId": "G256",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-072 members."
+      },
+      {
+        "guestId": "G257",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10); seated together with all 4 FAM-072 members."
+      },
+      {
+        "guestId": "G258",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10); seated together with all 4 FAM-073 members."
+      },
+      {
+        "guestId": "G259",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-073 members."
+      },
+      {
+        "guestId": "G260",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-073 members."
+      },
+      {
+        "guestId": "G261",
+        "tableId": "T29",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 29 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-073 members."
+      },
+      {
+        "guestId": "G262",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-074 members."
+      },
+      {
+        "guestId": "G263",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10); seated together with all 5 FAM-074 members."
+      },
+      {
+        "guestId": "G264",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-074 members."
+      },
+      {
+        "guestId": "G265",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10); seated together with all 5 FAM-074 members."
+      },
+      {
+        "guestId": "G266",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-074 members."
+      },
+      {
+        "guestId": "G267",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10); seated together with all 3 FAM-075 members."
+      },
+      {
+        "guestId": "G268",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-075 members."
+      },
+      {
+        "guestId": "G269",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10); seated together with all 3 FAM-075 members."
+      },
+      {
+        "guestId": "G270",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-076 members."
+      },
+      {
+        "guestId": "G271",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-076 members."
+      },
+      {
+        "guestId": "G272",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10); seated together with all 4 FAM-076 members."
+      },
+      {
+        "guestId": "G273",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-076 members."
+      },
+      {
+        "guestId": "G274",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-077 members."
+      },
+      {
+        "guestId": "G275",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-077 members."
+      },
+      {
+        "guestId": "G276",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-077 members."
+      },
+      {
+        "guestId": "G277",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10); seated together with all 4 FAM-078 members."
+      },
+      {
+        "guestId": "G278",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10); seated together with all 4 FAM-078 members."
+      },
+      {
+        "guestId": "G279",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-078 members."
+      },
+      {
+        "guestId": "G280",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-078 members."
+      },
+      {
+        "guestId": "G281",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10); seated together with all 4 FAM-079 members."
+      },
+      {
+        "guestId": "G282",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10); seated together with all 4 FAM-079 members."
+      },
+      {
+        "guestId": "G283",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-079 members."
+      },
+      {
+        "guestId": "G284",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-079 members."
+      },
+      {
+        "guestId": "G285",
+        "tableId": "T17",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 17 (2 seat-units reserved); seated together with all 2 FAM-080 members."
+      },
+      {
+        "guestId": "G286",
+        "tableId": "T17",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 17 (warmth 9/10); seated together with all 2 FAM-080 members."
+      },
+      {
+        "guestId": "G287",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-081 members."
+      },
+      {
+        "guestId": "G288",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10); seated together with all 4 FAM-081 members."
+      },
+      {
+        "guestId": "G289",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10); seated together with all 4 FAM-081 members."
+      },
+      {
+        "guestId": "G290",
+        "tableId": "T31",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 31 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-081 members."
+      },
+      {
+        "guestId": "G291",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-082 members."
+      },
+      {
+        "guestId": "G292",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-082 members."
+      },
+      {
+        "guestId": "G293",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-082 members."
+      },
+      {
+        "guestId": "G294",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 2 FAM-083 members."
+      },
+      {
+        "guestId": "G295",
+        "tableId": "T23",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 23 (neutral zone, warmth 6/10); seated together with all 2 FAM-083 members."
+      },
+      {
+        "guestId": "G296",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-084 members."
+      },
+      {
+        "guestId": "G297",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-084 members."
+      },
+      {
+        "guestId": "G298",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-084 members."
+      },
+      {
+        "guestId": "G299",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 3 FAM-085 members."
+      },
+      {
+        "guestId": "G300",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 3 FAM-085 members."
+      },
+      {
+        "guestId": "G301",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-085 members."
+      },
+      {
+        "guestId": "G302",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-086 members."
+      },
+      {
+        "guestId": "G303",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-086 members."
+      },
+      {
+        "guestId": "G304",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-086 members."
+      },
+      {
+        "guestId": "G305",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 4 FAM-086 members."
+      },
+      {
+        "guestId": "G306",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10); seated together with all 5 FAM-087 members."
+      },
+      {
+        "guestId": "G307",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-087 members."
+      },
+      {
+        "guestId": "G308",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10); seated together with all 5 FAM-087 members."
+      },
+      {
+        "guestId": "G309",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10); seated together with all 5 FAM-087 members."
+      },
+      {
+        "guestId": "G310",
+        "tableId": "T35",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 35 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-087 members."
+      },
+      {
+        "guestId": "G311",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-088 members."
+      },
+      {
+        "guestId": "G312",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-088 members."
+      },
+      {
+        "guestId": "G313",
+        "tableId": "T33",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 33 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-088 members."
+      },
+      {
+        "guestId": "G314",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-089 members."
+      },
+      {
+        "guestId": "G315",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-089 members."
+      },
+      {
+        "guestId": "G316",
+        "tableId": "T26",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 26 (neutral zone, warmth 6/10); seated together with all 3 FAM-089 members."
+      },
+      {
+        "guestId": "G317",
+        "tableId": "T02",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 2 (2 seat-units reserved); seated together with all 3 FAM-090 members."
+      },
+      {
+        "guestId": "G318",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10); seated together with all 3 FAM-090 members."
+      },
+      {
+        "guestId": "G319",
+        "tableId": "T02",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 2 (warmth 10/10); seated together with all 3 FAM-090 members."
+      },
+      {
+        "guestId": "G320",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-091 members."
+      },
+      {
+        "guestId": "G321",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-091 members."
+      },
+      {
+        "guestId": "G322",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-091 members."
+      },
+      {
+        "guestId": "G323",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-091 members."
+      },
+      {
+        "guestId": "G324",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-092 members."
+      },
+      {
+        "guestId": "G325",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-092 members."
+      },
+      {
+        "guestId": "G326",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-092 members."
+      },
+      {
+        "guestId": "G327",
+        "tableId": "T22",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 22 (neutral zone, warmth 6/10); seated together with all 4 FAM-092 members."
+      },
+      {
+        "guestId": "G328",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-093 members."
+      },
+      {
+        "guestId": "G329",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10); seated together with all 4 FAM-093 members."
+      },
+      {
+        "guestId": "G330",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-093 members."
+      },
+      {
+        "guestId": "G331",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-093 members."
+      },
+      {
+        "guestId": "G332",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-094 members."
+      },
+      {
+        "guestId": "G333",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-094 members."
+      },
+      {
+        "guestId": "G334",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-094 members."
+      },
+      {
+        "guestId": "G335",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-094 members."
+      },
+      {
+        "guestId": "G336",
+        "tableId": "T16",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 16 (warmth 9/10); seated together with all 5 FAM-094 members."
+      },
+      {
+        "guestId": "G337",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-095 members."
+      },
+      {
+        "guestId": "G338",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10); seated together with all 2 FAM-095 members."
+      },
+      {
+        "guestId": "G339",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-096 members."
+      },
+      {
+        "guestId": "G340",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 5 FAM-096 members."
+      },
+      {
+        "guestId": "G341",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10); seated together with all 5 FAM-096 members."
+      },
+      {
+        "guestId": "G342",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10); seated together with all 5 FAM-096 members."
+      },
+      {
+        "guestId": "G343",
+        "tableId": "T19",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 19 (neutral zone, warmth 6/10); seated together with all 5 FAM-096 members."
+      },
+      {
+        "guestId": "G344",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-097 members."
+      },
+      {
+        "guestId": "G345",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10); seated together with all 3 FAM-097 members."
+      },
+      {
+        "guestId": "G346",
+        "tableId": "T41",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 41 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-097 members."
+      },
+      {
+        "guestId": "G347",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-098 members."
+      },
+      {
+        "guestId": "G348",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10); seated together with all 4 FAM-098 members."
+      },
+      {
+        "guestId": "G349",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-098 members."
+      },
+      {
+        "guestId": "G350",
+        "tableId": "T24",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 24 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-098 members."
+      },
+      {
+        "guestId": "G351",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 3 FAM-100 members."
+      },
+      {
+        "guestId": "G352",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 3 FAM-100 members."
+      },
+      {
+        "guestId": "G353",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 3 FAM-100 members."
+      },
+      {
+        "guestId": "G354",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-101 members."
+      },
+      {
+        "guestId": "G355",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-101 members."
+      },
+      {
+        "guestId": "G356",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 3 FAM-101 members."
+      },
+      {
+        "guestId": "G357",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10); seated together with all 2 FAM-102 members."
+      },
+      {
+        "guestId": "G358",
+        "tableId": "T32",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 32 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-102 members."
+      },
+      {
+        "guestId": "G359",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-103 members."
+      },
+      {
+        "guestId": "G360",
+        "tableId": "T36",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 36 (draught zone, warmth 3/10); seated together with all 2 FAM-103 members."
+      },
+      {
+        "guestId": "G361",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 2 FAM-104 members."
+      },
+      {
+        "guestId": "G362",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 2 FAM-104 members."
+      },
+      {
+        "guestId": "G363",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-105 members."
+      },
+      {
+        "guestId": "G364",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10); seated together with all 4 FAM-105 members."
+      },
+      {
+        "guestId": "G365",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10); seated together with all 4 FAM-105 members."
+      },
+      {
+        "guestId": "G366",
+        "tableId": "T34",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 34 (neutral zone, warmth 5/10); seated together with all 4 FAM-105 members."
+      },
+      {
+        "guestId": "G367",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-106 members."
+      },
+      {
+        "guestId": "G368",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-106 members."
+      },
+      {
+        "guestId": "G369",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-106 members."
+      },
+      {
+        "guestId": "G370",
+        "tableId": "T05",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 5 (neutral zone, warmth 6/10) because warm tables were prioritized for grandparents and wheelchair elders; seated together with all 4 FAM-106 members."
+      },
+      {
+        "guestId": "G371",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 4 FAM-107 members."
+      },
+      {
+        "guestId": "G372",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 4 FAM-107 members."
+      },
+      {
+        "guestId": "G373",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 4 FAM-107 members."
+      },
+      {
+        "guestId": "G374",
+        "tableId": "T42",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 42 (draught zone, warmth 2/10); seated together with all 4 FAM-107 members."
+      },
+      {
+        "guestId": "G375",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 5 FAM-108 members."
+      },
+      {
+        "guestId": "G376",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 5 FAM-108 members."
+      },
+      {
+        "guestId": "G377",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 5 FAM-108 members."
+      },
+      {
+        "guestId": "G378",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 5 FAM-108 members."
+      },
+      {
+        "guestId": "G379",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 5 FAM-108 members."
+      },
+      {
+        "guestId": "G380",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 4 FAM-109 members."
+      },
+      {
+        "guestId": "G381",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 4 FAM-109 members."
+      },
+      {
+        "guestId": "G382",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 4 FAM-109 members."
+      },
+      {
+        "guestId": "G383",
+        "tableId": "T43",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 43 (draught zone, warmth 2/10); seated together with all 4 FAM-109 members."
+      },
+      {
+        "guestId": "G384",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-110 members."
+      },
+      {
+        "guestId": "G385",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-110 members."
+      },
+      {
+        "guestId": "G386",
+        "tableId": "T39",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 39 (draught zone, warmth 2/10); seated together with all 3 FAM-110 members."
+      },
+      {
+        "guestId": "G387",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-111 members."
+      },
+      {
+        "guestId": "G388",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-111 members."
+      },
+      {
+        "guestId": "G389",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-111 members."
+      },
+      {
+        "guestId": "G390",
+        "tableId": "T37",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 37 (draught zone, warmth 2/10); seated together with all 4 FAM-111 members."
+      },
+      {
+        "guestId": "G391",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 4 FAM-112 members."
+      },
+      {
+        "guestId": "G392",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 4 FAM-112 members."
+      },
+      {
+        "guestId": "G393",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 4 FAM-112 members."
+      },
+      {
+        "guestId": "G394",
+        "tableId": "T38",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 38 (draught zone, warmth 2/10); seated together with all 4 FAM-112 members."
+      },
+      {
+        "guestId": "G395",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 2 FAM-113 members."
+      },
+      {
+        "guestId": "G396",
+        "tableId": "T40",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 40 (draught zone, warmth 2/10); seated together with all 2 FAM-113 members."
+      },
+      {
+        "guestId": "G397",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 4 FAM-062 members."
+      },
+      {
+        "guestId": "G398",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 4 FAM-062 members."
+      },
+      {
+        "guestId": "G399",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 4 FAM-062 members."
+      },
+      {
+        "guestId": "G400",
+        "tableId": "T28",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "medium",
+        "explanation": "Assigned to Table 28 (draught zone, warmth 3/10); seated together with all 4 FAM-062 members."
+      },
+      {
+        "guestId": "G401",
+        "tableId": "T04",
+        "seatUnits": 2,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to accessible Table 4 (2 seat-units reserved); seated together with all 5 FAM-099 members."
+      },
+      {
+        "guestId": "G402",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 4 (warm zone, warmth 10/10); seated together with all 5 FAM-099 members."
+      },
+      {
+        "guestId": "G403",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 4 (warmth 10/10); seated together with all 5 FAM-099 members."
+      },
+      {
+        "guestId": "G404",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to warm Table 4 (warmth 10/10); seated together with all 5 FAM-099 members."
+      },
+      {
+        "guestId": "G405",
+        "tableId": "T04",
+        "seatUnits": 1,
+        "pinned": false,
+        "satisfaction": "high",
+        "explanation": "Assigned to draught-free Table 4 (warm zone, warmth 10/10); seated together with all 5 FAM-099 members."
+      }
+    ]
+  },
+  "diff": {
+    "previousPlanId": "plan-001",
+    "newPlanId": "plan-002",
+    "summary": {
+      "addedCount": 5,
+      "removedCount": 0,
+      "movedCount": 4,
+      "unchangedCount": 396,
+      "tablesImpacted": [
+        "T04",
+        "T28"
+      ]
+    },
+    "added": [
+      {
+        "guestId": "G401",
+        "name": "Bua Sunita Malhotra",
+        "familyId": "FAM-099",
+        "toTableId": "T04",
+        "reason": "Late RSVP family (5 guests, 1 wheelchair = 6 seat-units) placed together at warm accessible Table 4 after shifting 4 flexible friends (FAM-062) to Table 28."
+      },
+      {
+        "guestId": "G402",
+        "name": "Fufaji Rajeev Malhotra",
+        "familyId": "FAM-099",
+        "toTableId": "T04",
+        "reason": "Late RSVP family (5 guests, 1 wheelchair = 6 seat-units) placed together at warm accessible Table 4 after shifting 4 flexible friends (FAM-062) to Table 28."
+      },
+      {
+        "guestId": "G403",
+        "name": "Nikhil Malhotra",
+        "familyId": "FAM-099",
+        "toTableId": "T04",
+        "reason": "Late RSVP family (5 guests, 1 wheelchair = 6 seat-units) placed together at warm accessible Table 4 after shifting 4 flexible friends (FAM-062) to Table 28."
+      },
+      {
+        "guestId": "G404",
+        "name": "Sonal Malhotra",
+        "familyId": "FAM-099",
+        "toTableId": "T04",
+        "reason": "Late RSVP family (5 guests, 1 wheelchair = 6 seat-units) placed together at warm accessible Table 4 after shifting 4 flexible friends (FAM-062) to Table 28."
+      },
+      {
+        "guestId": "G405",
+        "name": "Aarohi Malhotra",
+        "familyId": "FAM-099",
+        "toTableId": "T04",
+        "reason": "Late RSVP family (5 guests, 1 wheelchair = 6 seat-units) placed together at warm accessible Table 4 after shifting 4 flexible friends (FAM-062) to Table 28."
+      }
+    ],
+    "removed": [],
+    "moved": [
+      {
+        "guestId": "G397",
+        "name": "Rohan Khanna",
+        "familyId": "FAM-062",
+        "fromTableId": "T04",
+        "toTableId": "T28",
+        "reason": "Shifted together as FAM-062 from Table 4 to nearby neutral Table 28 to free warm wheelchair-accessible space for late-RSVP Malhotra family (FAM-099)."
+      },
+      {
+        "guestId": "G398",
+        "name": "Tanvi Nair",
+        "familyId": "FAM-062",
+        "fromTableId": "T04",
+        "toTableId": "T28",
+        "reason": "Shifted together as FAM-062 from Table 4 to nearby neutral Table 28 to free warm wheelchair-accessible space for late-RSVP Malhotra family (FAM-099)."
+      },
+      {
+        "guestId": "G399",
+        "name": "Kabir Bhatia",
+        "familyId": "FAM-062",
+        "fromTableId": "T04",
+        "toTableId": "T28",
+        "reason": "Shifted together as FAM-062 from Table 4 to nearby neutral Table 28 to free warm wheelchair-accessible space for late-RSVP Malhotra family (FAM-099)."
+      },
+      {
+        "guestId": "G400",
+        "name": "Ishita Rao",
+        "familyId": "FAM-062",
+        "fromTableId": "T04",
+        "toTableId": "T28",
+        "reason": "Shifted together as FAM-062 from Table 4 to nearby neutral Table 28 to free warm wheelchair-accessible space for late-RSVP Malhotra family (FAM-099)."
+      }
+    ]
+  }
+}
