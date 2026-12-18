@@ -131,6 +131,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
               </span>
               <span className="font-label text-label-lg text-light-on-secondary-container tabular-nums">
                 {diff.summary.unchangedCount} unchanged &middot; +{diff.summary.addedCount} added
+                {diff.summary.removedCount > 0 ? ` · -${diff.summary.removedCount} dropped` : ""}{" "}
                 &middot; {diff.summary.movedCount} shifted
               </span>
             </div>
@@ -169,9 +170,15 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-md pt-sm border-t border-light-outline-variant">
               <div className="flex flex-col gap-xs">
                 <span className="font-label text-label-sm text-light-on-secondary-container">
-                  Added Late Family (+{diff.added.length})
+                  Added Guests (+{diff.added.length})
+                  {diff.removed.length > 0 ? ` / Dropped (-${diff.removed.length})` : ""}
                 </span>
                 <div className="flex flex-wrap gap-xs">
+                  {diff.added.length === 0 && diff.removed.length === 0 && (
+                    <span className="text-body-sm text-light-on-secondary-container">
+                      No guest additions or dropouts.
+                    </span>
+                  )}
                   {diff.added.map((item) => (
                     <button
                       key={item.guestId}
@@ -187,6 +194,21 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
                       </span>
                     </button>
                   ))}
+                  {diff.removed.map((item) => (
+                    <button
+                      key={item.guestId}
+                      type="button"
+                      onClick={() => onSelectGuest(item.guestId)}
+                      className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary"
+                    >
+                      <span className="px-xs rounded-sm bg-light-error-container text-light-on-error-container">
+                        Dropped
+                      </span>
+                      <span>
+                        {item.name} ({item.fromTableId ?? "—"})
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -195,19 +217,25 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
                   Shifted Guests ({diff.moved.length} minimal-perturbation moves)
                 </span>
                 <div className="flex flex-wrap gap-xs">
-                  {diff.moved.map((item) => (
-                    <button
-                      key={item.guestId}
-                      type="button"
-                      onClick={() => onSelectGuest(item.guestId)}
-                      className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary"
-                    >
-                      <span>{item.name}:</span>
-                      <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                        {item.fromTableId} &rarr; {item.toTableId}
-                      </span>
-                    </button>
-                  ))}
+                  {diff.moved.length === 0 ? (
+                    <span className="text-body-sm text-light-on-secondary-container">
+                      Zero existing guests had to move.
+                    </span>
+                  ) : (
+                    diff.moved.map((item) => (
+                      <button
+                        key={item.guestId}
+                        type="button"
+                        onClick={() => onSelectGuest(item.guestId)}
+                        className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary"
+                      >
+                        <span>{item.name}:</span>
+                        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                          {item.fromTableId} &rarr; {item.toTableId}
+                        </span>
+                      </button>
+                    ))
+                  )}
                 </div>
               </div>
             </div>

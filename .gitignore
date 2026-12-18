@@ -7,9 +7,11 @@ __pycache__/
 dist/
 build/
 
-# Node / Frontend
+# Node / Frontend / CDK
 node_modules/
 web/dist/
+infra/dist/
+infra/cdk.out/
 .vite/
 
 # Local env & OS

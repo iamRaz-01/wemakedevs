@@ -11,12 +11,21 @@ import type {
   WeddingEvent,
 } from "./types";
 
-const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/$/, "");
+const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000")
+  .trim()
+  .replace(/\/$/, "");
 const FORCE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
+const ALLOW_MOCK_FALLBACK = import.meta.env.VITE_ALLOW_MOCK_FALLBACK !== "false";
 
-export const USE_MOCK_DATA = FORCE_MOCK || RAW_BASE_URL.length === 0;
-export const API_BASE_URL = RAW_BASE_URL;
+export const API_BASE_URL = RAW_BASE_URL || "http://localhost:8000";
+export const USE_MOCK_DATA = FORCE_MOCK;
 export const DEFAULT_EVENT_ID = (import.meta.env.VITE_EVENT_ID ?? "shaadi-2026-winter").trim();
+
+let activeMockFallback = FORCE_MOCK;
+
+export function isUsingMockMode(): boolean {
+  return FORCE_MOCK || activeMockFallback;
+}
 
 function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -115,6 +124,14 @@ const mockStore: MockStoreState = {
   lateApplied: false,
 };
 
+class ApiHttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
@@ -125,9 +142,38 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `HTTP ${response.status} on ${path}`);
+    let msg = text || `HTTP ${response.status} on ${path}`;
+    try {
+      const parsed = JSON.parse(text) as {
+        message?: string;
+        conflicts?: Array<{ detail?: string }>;
+      };
+      if (parsed.message) {
+        const extra = parsed.conflicts?.map((c) => c.detail).filter(Boolean).join(" ");
+        msg = extra ? `${parsed.message} ${extra}` : parsed.message;
+      }
+    } catch {
+      // keep raw text
+    }
+    throw new ApiHttpError(response.status, msg);
   }
   return (await response.json()) as T;
+}
+
+async function withMockFallback<T>(liveCall: () => Promise<T>, mockCall: () => Promise<T>): Promise<T> {
+  if (FORCE_MOCK || activeMockFallback) {
+    return mockCall();
+  }
+  try {
+    return await liveCall();
+  } catch (err) {
+    // Only fall back on network/connection errors (not 4xx/5xx API validation errors)
+    if (ALLOW_MOCK_FALLBACK && !(err instanceof ApiHttpError)) {
+      activeMockFallback = true;
+      return mockCall();
+    }
+    throw err;
+  }
 }
 
 function recomputeMockPlanFromState(basePlan: SeatingPlan, event: WeddingEvent): SeatingPlan {
@@ -244,34 +290,43 @@ function recomputeMockPlanFromState(basePlan: SeatingPlan, event: WeddingEvent):
   return plan;
 }
 
-export async function bootstrapEvent(eventId: string = DEFAULT_EVENT_ID): Promise<BootstrapResponse> {
-  if (USE_MOCK_DATA) {
-    return {
+export async function bootstrapEvent(
+  eventId: string = DEFAULT_EVENT_ID
+): Promise<BootstrapResponse> {
+  return withMockFallback(
+    async () => {
+      const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+      const plan = event.latestPlanId
+        ? await fetchJson<SeatingPlan>(`/api/events/${eventId}/plans/${event.latestPlanId}`)
+        : await fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
+            method: "POST",
+            body: JSON.stringify({}),
+          });
+      return { event, plan, diff: null };
+    },
+    async () => ({
       event: deepClone(mockStore.event),
       plan: deepClone(mockStore.plan),
       diff: mockStore.diff ? deepClone(mockStore.diff) : null,
-    };
-  }
-  const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
-  const plan = event.latestPlanId
-    ? await fetchJson<SeatingPlan>(`/api/events/${eventId}/plans/${event.latestPlanId}`)
-    : await fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
-  return { event, plan, diff: null };
+    })
+  );
 }
 
-export async function solveSeatingPlan(eventId: string = DEFAULT_EVENT_ID): Promise<SeatingPlan> {
-  if (USE_MOCK_DATA) {
-    await new Promise((r) => setTimeout(r, 250));
-    mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
-    return deepClone(mockStore.plan);
-  }
-  return fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+export async function solveSeatingPlan(
+  eventId: string = DEFAULT_EVENT_ID
+): Promise<SeatingPlan> {
+  return withMockFallback(
+    () =>
+      fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      }),
+    async () => {
+      await new Promise((r) => setTimeout(r, 250));
+      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      return deepClone(mockStore.plan);
+    }
+  );
 }
 
 export async function triggerLateRsvp(
@@ -279,55 +334,70 @@ export async function triggerLateRsvp(
   addGuests: Guest[] = DEFAULT_LATE_RSVP_FAMILY,
   cancelGuestIds: string[] = []
 ): Promise<LateRsvpResponse> {
-  if (USE_MOCK_DATA) {
-    await new Promise((r) => setTimeout(r, 300));
-    const fixture = deepClone(mockLateRsvpJson as LateRsvpResponse);
-    if (!mockStore.lateApplied) {
-      const existingIds = new Set(mockStore.event.guests.map((g) => g.guestId));
-      for (const g of addGuests) {
-        if (!existingIds.has(g.guestId)) {
-          mockStore.event.guests.push(deepClone(g));
+  return withMockFallback(
+    () =>
+      fetchJson<LateRsvpResponse>(`/api/events/${eventId}/rsvp/late`, {
+        method: "POST",
+        body: JSON.stringify({
+          basePlanId: null,
+          stabilityPenaltyPerMove: 500,
+          addGuests,
+          cancelGuestIds,
+        }),
+      }),
+    async () => {
+      await new Promise((r) => setTimeout(r, 300));
+      const fixture = deepClone(mockLateRsvpJson as LateRsvpResponse);
+      if (!mockStore.lateApplied) {
+        const existingIds = new Set(mockStore.event.guests.map((g) => g.guestId));
+        for (const g of addGuests) {
+          if (!existingIds.has(g.guestId)) {
+            mockStore.event.guests.push(deepClone(g));
+          }
         }
+        mockStore.lateApplied = true;
       }
-      mockStore.lateApplied = true;
+      mockStore.plan = recomputeMockPlanFromState(fixture.newPlan, mockStore.event);
+      mockStore.diff = fixture.diff;
+      mockStore.event.latestPlanId = mockStore.plan.planId;
+      return {
+        previousPlanId: fixture.previousPlanId,
+        newPlan: deepClone(mockStore.plan),
+        diff: deepClone(fixture.diff),
+      };
     }
-    mockStore.plan = recomputeMockPlanFromState(fixture.newPlan, mockStore.event);
-    mockStore.diff = fixture.diff;
-    mockStore.event.latestPlanId = mockStore.plan.planId;
-    return {
-      previousPlanId: fixture.previousPlanId,
-      newPlan: deepClone(mockStore.plan),
-      diff: deepClone(fixture.diff),
-    };
-  }
-
-  return fetchJson<LateRsvpResponse>(`/api/events/${eventId}/rsvp/late`, {
-    method: "POST",
-    body: JSON.stringify({
-      basePlanId: null,
-      stabilityPenaltyPerMove: 100,
-      addGuests,
-      cancelGuestIds,
-    }),
-  });
+  );
 }
 
 export async function pinGuestToTable(
   eventId: string,
   guestId: string,
   pinnedTableId: string | null
-): Promise<WeddingEvent> {
-  if (USE_MOCK_DATA) {
-    const g = mockStore.event.guests.find((x) => x.guestId === guestId);
-    if (g) g.pinnedTableId = pinnedTableId;
-    mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
-    return deepClone(mockStore.event);
-  }
-  await fetchJson(`/api/events/${eventId}/guests/${guestId}/pin`, {
-    method: "PATCH",
-    body: JSON.stringify({ pinnedTableId }),
-  });
-  return fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+): Promise<BootstrapResponse> {
+  return withMockFallback(
+    async () => {
+      await fetchJson(`/api/events/${eventId}/guests/${guestId}/pin`, {
+        method: "PATCH",
+        body: JSON.stringify({ pinnedTableId }),
+      });
+      const plan = await fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+      return { event, plan, diff: null };
+    },
+    async () => {
+      const g = mockStore.event.guests.find((x) => x.guestId === guestId);
+      if (g) g.pinnedTableId = pinnedTableId;
+      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      return {
+        event: deepClone(mockStore.event),
+        plan: deepClone(mockStore.plan),
+        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+      };
+    }
+  );
 }
 
 export async function updateGuestRsvpStatus(
@@ -335,26 +405,44 @@ export async function updateGuestRsvpStatus(
   guestId: string,
   rsvpStatus: RsvpStatus
 ): Promise<BootstrapResponse> {
-  if (USE_MOCK_DATA) {
-    const g = mockStore.event.guests.find((x) => x.guestId === guestId);
-    if (g) g.rsvpStatus = rsvpStatus;
-    mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
-    return {
-      event: deepClone(mockStore.event),
-      plan: deepClone(mockStore.plan),
-      diff: mockStore.diff ? deepClone(mockStore.diff) : null,
-    };
-  }
+  return withMockFallback(
+    async () => {
+      if (rsvpStatus === "cancelled") {
+        const res = await fetchJson<LateRsvpResponse>(`/api/events/${eventId}/rsvp/late`, {
+          method: "POST",
+          body: JSON.stringify({
+            basePlanId: null,
+            stabilityPenaltyPerMove: 500,
+            addGuests: [],
+            cancelGuestIds: [guestId],
+          }),
+        });
+        const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+        return { event, plan: res.newPlan, diff: res.diff };
+      }
 
-  // In live backend mode, translate cancellation or re-confirmation through /rsvp/late or /solve
-  if (rsvpStatus === "cancelled") {
-    const res = await triggerLateRsvp(eventId, [], [guestId]);
-    const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
-    return { event, plan: res.newPlan, diff: res.diff };
-  }
-  const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
-  const plan = await solveSeatingPlan(eventId);
-  return { event, plan, diff: null };
+      await fetchJson(`/api/events/${eventId}/guests/${guestId}/rsvp`, {
+        method: "PATCH",
+        body: JSON.stringify({ rsvpStatus }),
+      });
+      const plan = await fetchJson<SeatingPlan>(`/api/events/${eventId}/solve`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+      return { event, plan, diff: null };
+    },
+    async () => {
+      const g = mockStore.event.guests.find((x) => x.guestId === guestId);
+      if (g) g.rsvpStatus = rsvpStatus;
+      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      return {
+        event: deepClone(mockStore.event),
+        plan: deepClone(mockStore.plan),
+        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+      };
+    }
+  );
 }
 
 export async function addSeparationConstraint(
@@ -362,41 +450,59 @@ export async function addSeparationConstraint(
   guestAId: string,
   guestBId: string
 ): Promise<BootstrapResponse> {
-  if (USE_MOCK_DATA) {
-    const a = mockStore.event.guests.find((x) => x.guestId === guestAId);
-    const b = mockStore.event.guests.find((x) => x.guestId === guestBId);
-    if (a && b && a.guestId !== b.guestId) {
-      if (!a.avoidGuestIds.includes(b.guestId)) a.avoidGuestIds.push(b.guestId);
-      if (!b.avoidGuestIds.includes(a.guestId)) b.avoidGuestIds.push(a.guestId);
+  return withMockFallback(
+    async () => {
+      const res = await fetchJson<LateRsvpResponse>(`/api/events/${eventId}/rsvp/late`, {
+        method: "POST",
+        body: JSON.stringify({
+          basePlanId: null,
+          stabilityPenaltyPerMove: 500,
+          addGuests: [],
+          cancelGuestIds: [],
+          addSeparatePairs: [[guestAId, guestBId]],
+        }),
+      });
+      const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
+      return { event, plan: res.newPlan, diff: res.diff };
+    },
+    async () => {
+      const a = mockStore.event.guests.find((x) => x.guestId === guestAId);
+      const b = mockStore.event.guests.find((x) => x.guestId === guestBId);
+      if (a && b && a.guestId !== b.guestId) {
+        if (!a.avoidGuestIds.includes(b.guestId)) a.avoidGuestIds.push(b.guestId);
+        if (!b.avoidGuestIds.includes(a.guestId)) b.avoidGuestIds.push(a.guestId);
+      }
+      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      return {
+        event: deepClone(mockStore.event),
+        plan: deepClone(mockStore.plan),
+        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+      };
     }
-    mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
-    return {
-      event: deepClone(mockStore.event),
-      plan: deepClone(mockStore.plan),
-      diff: mockStore.diff ? deepClone(mockStore.diff) : null,
-    };
-  }
-  // Live backend fallback: re-fetch and solve
-  const event = await fetchJson<WeddingEvent>(`/api/events/${eventId}`);
-  const plan = await solveSeatingPlan(eventId);
-  return { event, plan, diff: null };
+  );
 }
 
-export async function resetDemoEvent(eventId: string = DEFAULT_EVENT_ID): Promise<BootstrapResponse> {
-  if (USE_MOCK_DATA) {
-    mockStore.event = deepClone(mockEventJson as WeddingEvent);
-    mockStore.plan = deepClone(mockSolvedPlanJson as SeatingPlan);
-    mockStore.diff = null;
-    mockStore.lateApplied = false;
-    return {
-      event: deepClone(mockStore.event),
-      plan: deepClone(mockStore.plan),
-      diff: null,
-    };
-  }
-  await fetchJson(`/api/events/${eventId}/reset`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
-  return bootstrapEvent(eventId);
+export async function resetDemoEvent(
+  eventId: string = DEFAULT_EVENT_ID
+): Promise<BootstrapResponse> {
+  return withMockFallback(
+    async () => {
+      await fetchJson(`/api/events/${eventId}/reset`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      return bootstrapEvent(eventId);
+    },
+    async () => {
+      mockStore.event = deepClone(mockEventJson as WeddingEvent);
+      mockStore.plan = deepClone(mockSolvedPlanJson as SeatingPlan);
+      mockStore.diff = null;
+      mockStore.lateApplied = false;
+      return {
+        event: deepClone(mockStore.event),
+        plan: deepClone(mockStore.plan),
+        diff: null,
+      };
+    }
+  );
 }

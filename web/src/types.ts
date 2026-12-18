@@ -143,7 +143,13 @@ export interface LateRsvpDiffPayload {
     tablesImpacted: string[];
   };
   added: LateRsvpAddedItem[];
-  removed: Array<{ guestId: string; name: string; fromTableId: string }>;
+  removed: Array<{
+    guestId: string;
+    name: string;
+    familyId?: string;
+    fromTableId: string | null;
+    reason?: string;
+  }>;
   moved: LateRsvpMovedItem[];
 }
 

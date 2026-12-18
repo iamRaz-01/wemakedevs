@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
-  USE_MOCK_DATA,
   addSeparationConstraint,
   bootstrapEvent,
+  isUsingMockMode,
   pinGuestToTable,
   resetDemoEvent,
   solveSeatingPlan,
@@ -123,10 +123,9 @@ export function App() {
     if (!event) return;
     setErrorMsg(null);
     try {
-      const updatedEvent = await pinGuestToTable(event.eventId, guestId, tableId);
-      const refreshed = await bootstrapEvent(event.eventId);
-      setEvent(updatedEvent);
-      setPlan(refreshed.plan);
+      const res = await pinGuestToTable(event.eventId, guestId, tableId);
+      setEvent(res.event);
+      setPlan(res.plan);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to update pin.");
     }
@@ -152,6 +151,7 @@ export function App() {
       const res = await addSeparationConstraint(event.eventId, guestAId, guestBId);
       setEvent(res.event);
       setPlan(res.plan);
+      if (res.diff) setDiff(res.diff);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to add separation rule.");
     }
@@ -172,6 +172,8 @@ export function App() {
       </div>
     );
   }
+
+  const usingMock = isUsingMockMode();
 
   return (
     <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
@@ -220,14 +222,18 @@ export function App() {
                 </span>
                 <span
                   title={
-                    USE_MOCK_DATA
-                      ? "Reading from /web/mock/*.json"
+                    usingMock
+                      ? "Using /web/mock/*.json fallback fixtures"
                       : `Connected to ${API_BASE_URL}`
                   }
                   className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant"
                 >
-                  <span className="w-2 h-2 rounded-full bg-light-primary" />
-                  <span>{USE_MOCK_DATA ? "Mock Mode" : `Live API (${API_BASE_URL})`}</span>
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      usingMock ? "bg-warning" : "bg-success"
+                    }`}
+                  />
+                  <span>{usingMock ? "Mock Fallback" : `Live API (${API_BASE_URL})`}</span>
                 </span>
               </div>
               <p className="text-body-sm text-light-on-surface-variant">
