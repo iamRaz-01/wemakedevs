@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Accessibility, AlertCircle, Ban, CheckCircle2, Pin, Thermometer } from "lucide-react";
 import type { GuestAssignment, SeatingPlan, WeddingEvent } from "../types";
 
 interface ConstraintsPanelProps {
@@ -118,9 +119,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
                 Guests who must never share a banquet table
               </p>
             </div>
-            <span className="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">
-              block
-            </span>
+            <Ban className="w-5 h-5 text-light-secondary shrink-0" aria-hidden="true" />
           </header>
 
           <div className="flex flex-col gap-sm">
@@ -209,9 +208,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
               2 seat-units reserved per guest at aisle-accessible tables
             </p>
           </div>
-          <span className="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">
-            accessible
-          </span>
+          <Accessibility className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
         </header>
 
         <div className="flex flex-col gap-xs max-h-72 overflow-y-auto pr-xs scrollbar-thin">
@@ -235,14 +232,11 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">
                     {t?.tableId ?? "—"} &middot; {t?.zone ?? "—"}
                   </span>
-                  <span
-                    className={`material-symbols-outlined text-[16px] ${
-                      ok ? "text-success" : "text-light-error"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {ok ? "check_circle" : "error"}
-                  </span>
+                  {ok ? (
+                    <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-light-error" aria-hidden="true" />
+                  )}
                 </div>
               </div>
             );
@@ -261,9 +255,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
               Elder draught protection &amp; radiant heater allocation
             </p>
           </div>
-          <span className="material-symbols-outlined text-[20px] text-warm-zone" aria-hidden="true">
-            thermostat
-          </span>
+          <Thermometer className="w-5 h-5 text-warm-zone shrink-0" aria-hidden="true" />
         </header>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
           <div className="bg-success-container rounded-md p-md flex flex-col gap-xs">
@@ -300,9 +292,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
               Hard table overrides locked by planner
             </p>
           </div>
-          <span className="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">
-            push_pin
-          </span>
+          <Pin className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
         </header>
 
         <div className="flex flex-col gap-xs">

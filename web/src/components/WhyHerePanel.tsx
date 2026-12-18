@@ -1,4 +1,5 @@
 import React from "react";
+import { Lightbulb, Sparkles } from "lucide-react";
 import type {
   Guest,
   GuestAssignment,
@@ -56,12 +57,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
     >
       <div className="flex items-center justify-between gap-sm border-b border-light-outline-variant pb-md">
         <div className="flex items-center gap-xs">
-          <span
-            className="material-symbols-outlined text-[20px] text-light-primary"
-            aria-hidden="true"
-          >
-            psychology
-          </span>
+          <Sparkles className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
           <h2 className="font-headline text-headline-sm text-light-on-surface">Why Here?</h2>
         </div>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">
@@ -135,12 +131,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
       {/* Plain-English Solver Rationale */}
       <div className="bg-light-primary-tint border border-light-outline-variant rounded-md p-md flex flex-col gap-xs">
         <div className="flex items-center gap-xs">
-          <span
-            className="material-symbols-outlined text-[16px] text-light-on-primary-tint"
-            aria-hidden="true"
-          >
-            lightbulb
-          </span>
+          <Lightbulb className="w-4 h-4 text-light-on-primary-tint shrink-0" aria-hidden="true" />
           <span className="font-label text-label-md text-light-on-primary-tint">
             Solver Rationale
           </span>

@@ -1,4 +1,15 @@
 import React, { useState } from "react";
+import {
+  Accessibility,
+  BadgeCheck,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  Scale,
+  Shield,
+  Users,
+  Zap,
+} from "lucide-react";
 import type { LateRsvpDiffPayload, SeatingPlan } from "../types";
 
 interface ScoreCardProps {
@@ -29,9 +40,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Solver Status &amp; Speed
             </span>
-            <span className="material-symbols-outlined text-[18px] text-success" aria-hidden="true">
-              verified
-            </span>
+            <BadgeCheck className="w-[18px] h-[18px] text-success shrink-0" aria-hidden="true" />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {plan.solverStatus} &middot; {plan.solveTimeMs} ms
@@ -43,12 +52,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Guests Seated &amp; Capacity
             </span>
-            <span
-              className="material-symbols-outlined text-[18px] text-light-primary"
-              aria-hidden="true"
-            >
-              groups
-            </span>
+            <Users className="w-[18px] h-[18px] text-light-primary shrink-0" aria-hidden="true" />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {metrics.totalGuests} guests &middot; {metrics.totalSeatUnitsUsed} /{" "}
@@ -61,14 +65,12 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Hard Violations &amp; Splits
             </span>
-            <span
-              className={`material-symbols-outlined text-[18px] ${
+            <Scale
+              className={`w-[18px] h-[18px] shrink-0 ${
                 metrics.hardViolations === 0 ? "text-success" : "text-light-error"
               }`}
               aria-hidden="true"
-            >
-              gavel
-            </span>
+            />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {metrics.hardViolations} violations &middot; {metrics.familiesSplit} families split
@@ -80,12 +82,10 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Wheelchairs Seated
             </span>
-            <span
-              className="material-symbols-outlined text-[18px] text-light-primary"
+            <Accessibility
+              className="w-[18px] h-[18px] text-light-primary shrink-0"
               aria-hidden="true"
-            >
-              accessible
-            </span>
+            />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {metrics.wheelchairsSeated} seated at accessible tables
@@ -97,12 +97,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Draught Shielded
             </span>
-            <span
-              className="material-symbols-outlined text-[18px] text-warm-zone"
-              aria-hidden="true"
-            >
-              shield
-            </span>
+            <Shield className="w-[18px] h-[18px] text-warm-zone shrink-0" aria-hidden="true" />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {metrics.noDraughtProtected} elders away from doors
@@ -114,12 +109,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Warm Requests Satisfied
             </span>
-            <span
-              className="material-symbols-outlined text-[18px] text-warm-zone"
-              aria-hidden="true"
-            >
-              local_fire_department
-            </span>
+            <Flame className="w-[18px] h-[18px] text-warm-zone shrink-0" aria-hidden="true" />
           </div>
           <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
             {metrics.warmRequestsSatisfied} / {metrics.warmRequestsTotal} &middot; 140 warm cap
@@ -136,9 +126,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-md">
             <div className="flex items-center gap-sm flex-wrap">
               <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
-                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                  bolt
-                </span>
+                <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Late RSVP Re-Solved</span>
               </span>
               <span className="font-label text-label-lg text-light-on-secondary-container tabular-nums">
@@ -168,9 +156,11 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
                 className="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low"
               >
                 <span>{diffExpanded ? "Collapse details" : "Expand details"}</span>
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  {diffExpanded ? "expand_less" : "expand_more"}
-                </span>
+                {diffExpanded ? (
+                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

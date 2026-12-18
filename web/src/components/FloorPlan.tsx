@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Accessibility, Ban, Flame, Landmark, Pin, Search, Snowflake } from "lucide-react";
 import type {
   Guest,
   GuestAssignment,
@@ -139,31 +140,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         className={`inline-flex items-center gap-xs px-sm py-xs rounded-sm border ${chipClass} font-label text-label-sm hover:border-light-primary transition-colors duration-state-change`}
       >
         {guest.wheelchair && (
-          <span
-            className="material-symbols-outlined text-[13px] text-light-primary"
-            title="Wheelchair (2 seat-units)"
-            aria-hidden="true"
-          >
-            accessible
-          </span>
+          <Accessibility className="w-3.5 h-3.5 text-light-primary shrink-0" aria-hidden="true" />
         )}
         {isConflict && (
-          <span
-            className="material-symbols-outlined text-[13px] text-light-secondary"
-            title="Separation rule"
-            aria-hidden="true"
-          >
-            block
-          </span>
+          <Ban className="w-3.5 h-3.5 text-light-secondary shrink-0" aria-hidden="true" />
         )}
         {assignment?.pinned && (
-          <span
-            className="material-symbols-outlined text-[13px] text-light-primary"
-            title="Pinned"
-            aria-hidden="true"
-          >
-            push_pin
-          </span>
+          <Pin className="w-3 h-3 text-light-primary shrink-0" aria-hidden="true" />
         )}
         <span>{shortName}</span>
         {isAdded && (
@@ -219,12 +202,10 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         </div>
 
         <div className="relative min-w-[240px] flex-1 sm:flex-initial">
-          <span
-            className="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          <Search
+            className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
-          >
-            search
-          </span>
+          />
           <input
             type="search"
             value={searchQuery}
@@ -238,12 +219,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
       {/* North Architectural Header: Mandap / Stage flanked by 2 Patio Heaters */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-md items-stretch">
         <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
-          <span
-            className="material-symbols-outlined text-[20px] text-on-warm-zone-container"
-            aria-hidden="true"
-          >
-            local_fire_department
-          </span>
+          <Flame className="w-5 h-5 text-on-warm-zone-container shrink-0" aria-hidden="true" />
           <div>
             <p className="font-label text-label-md text-on-warm-zone-container">
               {event.venue.heaters[0]?.label ?? "Patio Heater West"}
@@ -253,12 +229,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         </div>
 
         <div className="md:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex items-center justify-center gap-sm text-center">
-          <span
-            className="material-symbols-outlined text-[22px] text-light-primary"
-            aria-hidden="true"
-          >
-            temple_hindu
-          </span>
+          <Landmark className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
           <div>
             <p className="font-headline text-headline-sm text-light-on-surface">
               {event.venue.stage.label} (North)
@@ -270,12 +241,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         </div>
 
         <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
-          <span
-            className="material-symbols-outlined text-[20px] text-on-warm-zone-container"
-            aria-hidden="true"
-          >
-            local_fire_department
-          </span>
+          <Flame className="w-5 h-5 text-on-warm-zone-container shrink-0" aria-hidden="true" />
           <div>
             <p className="font-label text-label-md text-on-warm-zone-container">
               {event.venue.heaters[1]?.label ?? "Patio Heater East"}
@@ -333,12 +299,11 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
 
                   <div className="flex items-center gap-xs shrink-0">
                     {table.wheelchairAccessible && (
-                      <span
-                        className="material-symbols-outlined text-[16px] text-light-primary"
-                        title={`Wheelchair Accessible (max ${table.maxWheelchairs})`}
-                        aria-hidden="true"
-                      >
-                        accessible
+                      <span title={`Wheelchair Accessible (max ${table.maxWheelchairs})`}>
+                        <Accessibility
+                          className="w-4 h-4 text-light-primary"
+                          aria-hidden="true"
+                        />
                       </span>
                     )}
                     <span
@@ -389,12 +354,10 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
           <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
             <div className="flex items-center gap-sm">
-              <span
-                className="material-symbols-outlined text-[20px] text-on-draught-zone-container"
+              <Snowflake
+                className="w-5 h-5 text-on-draught-zone-container shrink-0"
                 aria-hidden="true"
-              >
-                ac_unit
-              </span>
+              />
               <div>
                 <p className="font-label text-label-md text-on-draught-zone-container">
                   {event.venue.doors[0]?.label ?? "Cold Entrance Door West (South)"}
@@ -411,12 +374,10 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
 
           <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
             <div className="flex items-center gap-sm">
-              <span
-                className="material-symbols-outlined text-[20px] text-on-draught-zone-container"
+              <Snowflake
+                className="w-5 h-5 text-on-draught-zone-container shrink-0"
                 aria-hidden="true"
-              >
-                ac_unit
-              </span>
+              />
               <div>
                 <p className="font-label text-label-md text-on-draught-zone-container">
                   {event.venue.doors[1]?.label ?? "Cold Entrance Door East (South)"}
@@ -435,30 +396,15 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-lg py-md flex flex-wrap items-center gap-lg">
           <span className="font-label text-label-md text-light-on-surface">Legend:</span>
           <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <span
-              className="material-symbols-outlined text-[16px] text-light-primary"
-              aria-hidden="true"
-            >
-              accessible
-            </span>
+            <Accessibility className="w-4 h-4 text-light-primary" aria-hidden="true" />
             Wheelchair (2 seat-units)
           </span>
           <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <span
-              className="material-symbols-outlined text-[16px] text-light-secondary"
-              aria-hidden="true"
-            >
-              block
-            </span>
+            <Ban className="w-4 h-4 text-light-secondary" aria-hidden="true" />
             Conflict Rule
           </span>
           <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <span
-              className="material-symbols-outlined text-[16px] text-light-primary"
-              aria-hidden="true"
-            >
-              push_pin
-            </span>
+            <Pin className="w-4 h-4 text-light-primary" aria-hidden="true" />
             Manual Pin
           </span>
           <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">

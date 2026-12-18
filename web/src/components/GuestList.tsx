@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Accessibility, Pin, Search } from "lucide-react";
 import type {
   GuestAssignment,
   LateRsvpDiffPayload,
@@ -115,12 +116,10 @@ export const GuestList: React.FC<GuestListProps> = ({
         </div>
 
         <div className="relative min-w-[240px] flex-1 sm:flex-initial">
-          <span
-            className="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          <Search
+            className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
-          >
-            search
-          </span>
+          />
           <input
             type="search"
             value={query}
@@ -206,9 +205,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                       <div className="flex flex-wrap gap-xs">
                         {g.wheelchair && (
                           <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">
-                            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                              accessible
-                            </span>
+                            <Accessibility className="w-3.5 h-3.5" aria-hidden="true" />
                             Wheelchair
                           </span>
                         )}
@@ -230,11 +227,7 @@ export const GuestList: React.FC<GuestListProps> = ({
 
                     <td className="px-md py-sm">
                       <span className="inline-flex items-center gap-xs font-mono text-mono-md text-light-primary">
-                        {g.pinnedTableId && (
-                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-                            push_pin
-                          </span>
-                        )}
+                        {g.pinnedTableId && <Pin className="w-3.5 h-3.5" aria-hidden="true" />}
                         {g.rsvpStatus === "cancelled" ? "—" : assignment?.tableId ?? "—"}
                       </span>
                     </td>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Utensils, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
   USE_MOCK_DATA,
@@ -178,9 +179,7 @@ export function App() {
         <div className="max-w-[1600px] mx-auto px-xl py-md flex flex-wrap items-center justify-between gap-lg">
           <div className="flex items-center gap-md">
             <div className="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                table_restaurant
-              </span>
+              <Utensils className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-sm flex-wrap">
@@ -212,9 +211,7 @@ export function App() {
               onClick={handleSolve}
               className="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                auto_fix_high
-              </span>
+              <Wand2 className="w-4 h-4" aria-hidden="true" />
               <span>{busyAction === "solve" ? "Solving..." : "Re-Solve"}</span>
             </button>
 
@@ -224,9 +221,7 @@ export function App() {
               onClick={handleLateRsvp}
               className="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                person_add
-              </span>
+              <UserPlus className="w-4 h-4" aria-hidden="true" />
               <span>
                 {busyAction === "late" ? "Re-Solving..." : "Late RSVP (+5 Malhotra Family)"}
               </span>
@@ -238,9 +233,7 @@ export function App() {
               onClick={handleReset}
               className="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-transparent text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                restart_alt
-              </span>
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
               <span>Reset</span>
             </button>
           </div>
@@ -270,34 +263,50 @@ export function App() {
             aria-label="Workspace views"
             className="inline-flex items-center gap-xs p-xs rounded-lg bg-light-surface-container border border-light-outline-variant"
           >
-            {(
-              [
-                ["floor", "Hall Floor Plan", "grid_view"],
-                ["guests", `Guest List (${event.guests.length})`, "group"],
-                ["rules", "Constraints & Rules", "rule"],
-              ] as const
-            ).map(([key, label, icon]) => {
-              const active = activeTab === key;
-              return (
-                <button
-                  key={key}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(key)}
-                  className={`inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                    active
-                      ? "bg-light-surface-container-lowest text-light-primary shadow-sm"
-                      : "text-light-on-surface-variant hover:text-light-on-surface"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    {icon}
-                  </span>
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === "floor"}
+              onClick={() => setActiveTab("floor")}
+              className={`inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                activeTab === "floor"
+                  ? "bg-light-surface-container-lowest text-light-primary shadow-sm"
+                  : "text-light-on-surface-variant hover:text-light-on-surface"
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              <span>Hall Floor Plan</span>
+            </button>
+
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === "guests"}
+              onClick={() => setActiveTab("guests")}
+              className={`inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                activeTab === "guests"
+                  ? "bg-light-surface-container-lowest text-light-primary shadow-sm"
+                  : "text-light-on-surface-variant hover:text-light-on-surface"
+              }`}
+            >
+              <Users className="w-4 h-4" aria-hidden="true" />
+              <span>Guest List ({event.guests.length})</span>
+            </button>
+
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === "rules"}
+              onClick={() => setActiveTab("rules")}
+              className={`inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                activeTab === "rules"
+                  ? "bg-light-surface-container-lowest text-light-primary shadow-sm"
+                  : "text-light-on-surface-variant hover:text-light-on-surface"
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Constraints &amp; Rules</span>
+            </button>
           </div>
 
           {activeTab === "floor" && (
