@@ -68,7 +68,7 @@ export const GuestList: React.FC<GuestListProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Minimal Filter + Search */}
+      {/* Filter + Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
@@ -85,10 +85,10 @@ export const GuestList: React.FC<GuestListProps> = ({
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 filter === key
-                  ? "bg-maroon-900 text-gold-200"
-                  : "border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900"
+                  ? "bg-maroon-900 text-white shadow-sm"
+                  : "border border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:text-stone-900"
               }`}
             >
               {label}
@@ -109,17 +109,17 @@ export const GuestList: React.FC<GuestListProps> = ({
       </div>
 
       {/* Editorial Guest Table */}
-      <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_1px_3px_rgba(43,6,16,0.04)]">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_1px_3px_rgba(43,6,16,0.05)]">
         <div className="max-h-[640px] overflow-auto scrollbar-thin">
           <table className="min-w-full divide-y divide-stone-100 text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-stone-200 bg-ivory/95 backdrop-blur">
-              <tr className="text-[11px] uppercase tracking-wider text-stone-500">
-                <th className="px-4 py-3 font-semibold">Guest</th>
-                <th className="px-4 py-3 font-semibold">Family</th>
-                <th className="px-4 py-3 font-semibold">Needs</th>
-                <th className="px-4 py-3 font-semibold">Table</th>
-                <th className="px-4 py-3 font-semibold">RSVP</th>
-                <th className="px-4 py-3 font-semibold">Pin</th>
+            <thead className="sticky top-0 z-10 border-b border-stone-200 bg-ivory">
+              <tr className="text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                <th className="px-4 py-3">Guest</th>
+                <th className="px-4 py-3">Family</th>
+                <th className="px-4 py-3">Needs</th>
+                <th className="px-4 py-3">Table</th>
+                <th className="px-4 py-3">RSVP</th>
+                <th className="px-4 py-3">Pin</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -135,17 +135,17 @@ export const GuestList: React.FC<GuestListProps> = ({
                     onClick={() => onSelectGuest(g.guestId)}
                     className={`cursor-pointer transition ${
                       isSelected
-                        ? "bg-maroon-50/90"
+                        ? "bg-maroon-50"
                         : isAdded
-                          ? "bg-emerald-50/40 hover:bg-emerald-50/70"
+                          ? "bg-emerald-50/50 hover:bg-emerald-50"
                           : isMoved
-                            ? "bg-amber-50/40 hover:bg-amber-50/70"
-                            : "hover:bg-stone-50/80"
+                            ? "bg-amber-50/50 hover:bg-amber-50"
+                            : "hover:bg-stone-50"
                     }`}
                   >
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2 font-medium text-stone-900">
-                        <span className="font-mono text-[10px] text-stone-400">{g.guestId}</span>
+                        <span className="font-mono text-[10px] text-stone-500">{g.guestId}</span>
                         <span>{g.name}</span>
                         {isAdded && (
                           <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-800">
@@ -158,7 +158,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] capitalize text-stone-400">
+                      <div className="text-[11px] capitalize text-stone-500">
                         {g.side} &middot; {g.role}
                       </div>
                     </td>
@@ -213,7 +213,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                       <select
                         value={g.rsvpStatus}
                         onChange={(e) => onChangeRsvp(g.guestId, e.target.value as RsvpStatus)}
-                        className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 focus:border-maroon-700 focus:outline-none"
+                        className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-800 focus:border-maroon-700 focus:outline-none"
                       >
                         <option value="confirmed">Confirmed</option>
                         <option value="late_add">Late RSVP</option>
@@ -228,7 +228,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                         onChange={(e) =>
                           onPinGuest(g.guestId, e.target.value ? e.target.value : null)
                         }
-                        className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-700 disabled:opacity-40 focus:border-maroon-700 focus:outline-none"
+                        className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-800 disabled:opacity-40 focus:border-maroon-700 focus:outline-none"
                       >
                         <option value="">Auto</option>
                         {event.tables.map((t) => (
@@ -244,7 +244,7 @@ export const GuestList: React.FC<GuestListProps> = ({
             </tbody>
           </table>
         </div>
-        <div className="border-t border-stone-100 bg-ivory/60 px-4 py-2 text-[11px] text-stone-500">
+        <div className="border-t border-stone-200 bg-ivory px-4 py-2 text-[11px] text-stone-600">
           Showing {filteredGuests.length} of {event.guests.length} guests
         </div>
       </div>

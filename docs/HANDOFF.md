@@ -1,6 +1,6 @@
 # Shaadi Seating Solver — Shift Handoff
 
-**Last updated:** 2026-12-18 22:28 IST  
+**Last updated:** 2026-12-18 22:40 IST  
 **Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `adcb8b5`)  
 **Deadline context:** 53-hour hackathon, 3-person shifts, local-first (no AWS creds needed locally).
 
@@ -27,7 +27,7 @@
     4. `web/src/components/WhyHerePanel.tsx`: Sticky `"Why Here"` inspector with solver rationale, Late-RSVP `fromTableId -> toTableId` diff card, pin override, and family member chips.
     5. `web/src/components/ScoreCard.tsx`: Unified editorial live metric strip + calm Late-RSVP diff banner.
     6. `web/src/App.tsx`: Header actions (`Re-Solve`, `Late RSVP (+5 Family)`, `Reset`), tabs, and layout.
-  - Verified `npm run typecheck` (`tsc --noEmit`) and `npm run build` (`vite build`) pass with `0` errors (`dist/` built in `4.83s`).
+  - Verified `npm run typecheck` (`tsc --noEmit`) and `npm run build` (`vite build`) pass with `0` errors (`dist/` built in `4.61s`), with full `maroon`/`gold` Tailwind color scales and high-contrast white/light-gold text on all dark maroon surfaces plus smooth scroll-to-table focus.
 
 ---
 

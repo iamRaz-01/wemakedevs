@@ -61,6 +61,17 @@ export function App() {
     };
   }, []);
 
+  const focusTable = (tableId: string) => {
+    setFocusedTableId(tableId);
+    setActiveTab("floorplan");
+    requestAnimationFrame(() => {
+      document.getElementById(`table-${tableId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+  };
+
   const handleSolve = async () => {
     if (!event) return;
     setBusyAction("solve");
@@ -86,7 +97,8 @@ export function App() {
       setPlan(res.newPlan);
       setDiff(res.diff);
       setSelectedGuestId(res.diff.added[0]?.guestId ?? "G401");
-      setFocusedTableId(res.diff.summary.tablesImpacted[0] ?? null);
+      const firstImpacted = res.diff.summary.tablesImpacted[0] ?? null;
+      setFocusedTableId(firstImpacted);
       setActiveTab("floorplan");
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Late RSVP re-solve failed.");
@@ -167,23 +179,23 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-ivory text-stone-800">
-      {/* Sleek Maroon & Gold Header */}
-      <header className="border-b-2 border-gold-500/80 bg-maroon-900 text-ivory">
+      {/* Crisp Maroon & Gold Header with High-Contrast White / Light-Gold Text */}
+      <header className="border-b-2 border-gold-500 bg-maroon-900 text-white shadow-sm">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-400/40 bg-maroon-950/60 text-gold-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold-300/40 bg-maroon-950 text-gold-300">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-xl font-bold tracking-tight text-gold-200">
+                <h1 className="font-display text-xl font-bold tracking-tight text-white">
                   Shaadi Seating Solver
                 </h1>
-                <span className="rounded-full border border-gold-400/30 bg-maroon-950/50 px-2.5 py-0.5 text-[11px] text-gold-200/90">
+                <span className="rounded-full border border-gold-300/40 bg-maroon-950 px-2.5 py-0.5 text-[11px] font-medium text-gold-200">
                   {USE_MOCK_DATA ? "Mock Mode" : `Live · ${API_BASE_URL}`}
                 </span>
               </div>
-              <p className="text-xs text-gold-100/70">
+              <p className="text-xs text-gold-100/90">
                 {event.name} &middot; {event.date}
               </p>
             </div>
@@ -194,9 +206,9 @@ export function App() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleSolve}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-400/35 bg-maroon-950/40 px-3 py-1.5 text-xs font-medium text-gold-200 transition hover:bg-maroon-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-300/40 bg-maroon-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-maroon-700 disabled:opacity-50"
             >
-              <Play className="h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5 text-gold-300" />
               {busyAction === "solve" ? "Solving..." : "Re-Solve"}
             </button>
 
@@ -204,7 +216,7 @@ export function App() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleLateRsvp}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gold-400 px-3.5 py-1.5 text-xs font-semibold text-maroon-950 shadow-sm transition hover:bg-gold-300 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gold-400 px-3.5 py-1.5 text-xs font-bold text-maroon-950 shadow-sm transition hover:bg-gold-300 disabled:opacity-50"
             >
               <UserPlus className="h-3.5 w-3.5" />
               {busyAction === "late" ? "Re-Solving..." : "Late RSVP (+5 Family)"}
@@ -214,7 +226,7 @@ export function App() {
               type="button"
               disabled={busyAction !== null}
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gold-200/80 transition hover:bg-maroon-800 hover:text-gold-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-gold-100 transition hover:bg-maroon-800 hover:text-white disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -234,13 +246,10 @@ export function App() {
           plan={plan}
           diff={diff}
           onSelectGuest={(gid) => setSelectedGuestId(gid)}
-          onFocusTable={(tid) => {
-            setFocusedTableId(tid);
-            setActiveTab("floorplan");
-          }}
+          onFocusTable={focusTable}
         />
 
-        {/* Minimal Underline Navigation Tabs */}
+        {/* Clean Pill/Underline Tabs */}
         <div className="flex flex-wrap items-center gap-6 border-b border-stone-200">
           {(
             [
@@ -258,7 +267,7 @@ export function App() {
                 className={`inline-flex items-center gap-2 border-b-2 pb-2.5 text-xs font-semibold transition ${
                   active
                     ? "border-maroon-900 text-maroon-900"
-                    : "border-transparent text-stone-500 hover:text-stone-800"
+                    : "border-transparent text-stone-500 hover:text-stone-900"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
