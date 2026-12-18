@@ -1,7 +1,7 @@
 # Shaadi Seating Solver — Shift Handoff
 
-**Last updated:** 2026-12-18 22:40 IST  
-**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `adcb8b5`)  
+**Last updated:** 2026-12-18 22:47 IST  
+**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `222a733`)  
 **Deadline context:** 53-hour hackathon, 3-person shifts, local-first (no AWS creds needed locally).
 
 ---
@@ -49,16 +49,23 @@
 
 ## 3. Commands to Run Tests and the App
 
+### How to Switch `web/src/api.ts` to a Live Backend URL
+All frontend reads and mutations go exclusively through `web/src/api.ts` (zero components import `/web/mock/*.json` directly). To flip from mock fixtures to a live FastAPI or AWS API Gateway backend **without touching any React component**:
+1. Copy `web/.env.example` to `web/.env`:
+   ```env
+   VITE_API_BASE_URL=http://localhost:8000
+   VITE_USE_MOCK=false
+   VITE_EVENT_ID=shaadi-2026-winter
+   ```
+   *(For AWS API Gateway, set `VITE_API_BASE_URL=https://<api-id>.execute-api.<region>.amazonaws.com` with no trailing slash.)*
+2. Restart `npm run dev` (or rebuild `npm run build`). When `VITE_USE_MOCK` is `"false"` and `VITE_API_BASE_URL` is non-empty, `USE_MOCK_DATA` in `web/src/api.ts` automatically evaluates to `false` and routes `bootstrapEvent`, `solveSeatingPlan`, `triggerLateRsvp`, `pinGuestToTable`, `updateGuestRsvpStatus`, `addSeparationConstraint`, and `resetDemoEvent` over `fetch` to `API_BASE_URL`.
+
 ### Run the Web App (Mock Mode Ready Now)
 ```powershell
 cd c:\Users\admin\Desktop\MyBuilds\wemakedevs\web
 npm run dev
 ```
-Open `http://localhost:5173`. To point at a live backend later, create `web/.env` from `web/.env.example` with:
-```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_USE_MOCK=false
-```
+Open `http://localhost:5173`.
 
 ### Typecheck & Build Web App
 ```powershell
@@ -108,7 +115,7 @@ node -e "const e=require('./web/mock/event.json'), p=require('./web/mock/solved-
 
 ## 6. Manual Steps Still Pending
 
-- **Browser smoke check of `/web`:** Run `cd web && npm run dev`, open `http://localhost:5173`, and click through **Floor Plan**, **Guest List**, **Constraints**, **Why Here**, and **Late RSVP (+5 Family)** -> **Reset**.
+- **Browser smoke check of `/web` (visual click-through):** Vite dev server is already running on `http://localhost:5173` (Chrome remote debugging was not active for automated DevTools inspection). Open `http://localhost:5173` in your browser and verify all 6 screens (**Floor Plan**, **Guest List**, **Constraints**, **Why Here**, **Score Card**, and **Late RSVP (+5 Family)** -> **Reset**) and dark-maroon text readability by eye.
 - **Verify GitHub push:** Confirm latest commit is visible on `https://github.com/preethz2567/wemakedevs`.
 - **On fresh machines:** When installing `/solver`, use `pip install --default-timeout=180 --retries 10 -e ".[dev]"` if on a slow network (`ortools` wheel is ~24 MB).
 - **AWS Deployment (final stage):** Configure AWS credentials and run `cdk bootstrap` + `cdk deploy` in `/infra`.
