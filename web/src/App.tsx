@@ -37,6 +37,7 @@ export function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    document.title = "Bandhan · Shaadi Seating Solver";
     let active = true;
     bootstrapEvent()
       .then((res) => {
