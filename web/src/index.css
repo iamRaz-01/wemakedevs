@@ -4,13 +4,23 @@
 
 @layer base {
   body {
-    background-color: #f4f6fb;
-    background-image:
-      radial-gradient(at 15% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 45%),
-      radial-gradient(at 85% 5%, rgba(244, 63, 94, 0.06) 0px, transparent 40%);
-    color: #0f172a;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #f7faf8;
+    color: #181c1c;
+    font-family: "Geist", system-ui, -apple-system, sans-serif;
   }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
 @layer utilities {
@@ -22,7 +32,7 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.28);
+    background-color: rgba(110, 121, 119, 0.35);
     border-radius: 9999px;
   }
 }

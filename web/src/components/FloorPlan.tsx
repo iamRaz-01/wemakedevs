@@ -1,5 +1,4 @@
-import React, { useMemo, useState } from "react";
-import { Accessibility, Flame, Pin, Search, Sparkles, Wind, Zap } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
 import type {
   Guest,
   GuestAssignment,
@@ -17,14 +16,22 @@ interface FloorPlanProps {
   selectedGuestId: string | null;
   focusedTableId: string | null;
   onSelectGuest: (guestId: string) => void;
+  onVisibleCountChange?: (count: number) => void;
 }
 
-type ZoneFilter = "all" | "warm" | "neutral" | "draught" | "wheelchair" | "impacted";
+type ZoneFilter = "all" | "warm" | "neutral" | "draughty" | "wheelchair" | "impacted";
 
-function normalizeZone(zone: string): "warm" | "neutral" | "draught" {
-  if (zone === "draughty" || zone === "draught") return "draught";
+function normalizeZone(zone: string): "warm" | "neutral" | "draughty" {
+  if (zone === "draughty" || zone === "draught") return "draughty";
   if (zone === "warm") return "warm";
   return "neutral";
+}
+
+function getZoneRowLabel(table: WeddingTable): string {
+  const nz = normalizeZone(table.zone);
+  if (nz === "warm") return table.warmthScore >= 10 ? "Mandap Front" : "Heater Row";
+  if (nz === "draughty") return "South Aisle";
+  return table.warmthScore >= 6 ? "Center Pavilion" : "Garden Wing";
 }
 
 export const FloorPlan: React.FC<FloorPlanProps> = ({
@@ -34,6 +41,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
   selectedGuestId,
   focusedTableId,
   onSelectGuest,
+  onVisibleCountChange,
 }) => {
   const [zoneFilter, setZoneFilter] = useState<ZoneFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -75,7 +83,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
       const nz = normalizeZone(t.zone);
       if (zoneFilter === "warm" && nz !== "warm") return false;
       if (zoneFilter === "neutral" && nz !== "neutral") return false;
-      if (zoneFilter === "draught" && nz !== "draught") return false;
+      if (zoneFilter === "draughty" && nz !== "draughty") return false;
       if (zoneFilter === "wheelchair" && !t.wheelchairAccessible) return false;
       if (zoneFilter === "impacted" && !impactedTables.has(t.tableId)) return false;
 
@@ -99,22 +107,9 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
     });
   }, [orderedTables, zoneFilter, impactedTables, trimmedQuery, summaryByTable, guestById]);
 
-  const getTableClasses = (table: WeddingTable, isImpacted: boolean, isFocused: boolean) => {
-    const nz = normalizeZone(table.zone);
-    let classes =
-      nz === "warm"
-        ? "border-amber-200/90 border-l-4 border-l-amber-500 bg-gradient-to-br from-amber-50/50 via-white to-white"
-        : nz === "draught"
-          ? "border-sky-200/90 border-l-4 border-l-sky-500 bg-gradient-to-br from-sky-50/50 via-white to-white"
-          : "border-slate-200 border-l-4 border-l-indigo-400 bg-white";
-
-    if (isImpacted) {
-      classes += " ring-2 ring-rose-500 shadow-md";
-    } else if (isFocused) {
-      classes += " ring-2 ring-indigo-600 shadow-md";
-    }
-    return classes;
-  };
+  useEffect(() => {
+    onVisibleCountChange?.(visibleTables.length);
+  }, [visibleTables.length, onVisibleCountChange]);
 
   const renderGuestChip = (guest: Guest) => {
     const isSelected = guest.guestId === selectedGuestId;
@@ -127,22 +122,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         guest.familyId.toLowerCase().includes(trimmedQuery));
     const assignment = assignmentByGuest.get(guest.guestId);
     const isConflict = guest.avoidGuestIds.length > 0;
+    const shortName = guest.name.split(" ").slice(0, 2).join(" ");
 
-    let style =
-      "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-900";
-    if (isAdded) {
-      style = "border-emerald-300 bg-emerald-50 text-emerald-900 font-semibold";
-    } else if (isMoved) {
-      style = "border-amber-300 bg-amber-50 text-amber-950 font-semibold";
-    } else if (guest.role === "grandparent") {
-      style = "border-indigo-200 bg-indigo-50/80 text-indigo-900 font-medium";
-    }
-
-    if (isSelected) {
-      style = "border-indigo-600 bg-indigo-600 text-white font-semibold shadow-sm";
-    } else if (isMatch) {
-      style += " ring-2 ring-rose-500";
-    }
+    const chipClass = isSelected
+      ? "border-light-primary bg-light-primary-tint text-light-on-primary-tint"
+      : isMatch
+        ? "border-light-primary bg-light-surface-container-low text-light-on-surface ring-1 ring-light-primary"
+        : "border-light-outline-variant bg-light-surface-container-low text-light-on-surface";
 
     return (
       <button
@@ -150,39 +136,43 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         type="button"
         onClick={() => onSelectGuest(guest.guestId)}
         title={`${guest.name} (${guest.familyId})`}
-        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] leading-4 transition ${style}`}
+        className={`inline-flex items-center gap-xs px-sm py-xs rounded-sm border ${chipClass} font-label text-label-sm hover:border-light-primary transition-colors duration-state-change`}
       >
         {guest.wheelchair && (
-          <Accessibility
-            className={`h-3 w-3 shrink-0 ${isSelected ? "text-teal-200" : "text-teal-600"}`}
-          />
+          <span
+            className="material-symbols-outlined text-[13px] text-light-primary"
+            title="Wheelchair (2 seat-units)"
+            aria-hidden="true"
+          >
+            accessible
+          </span>
         )}
         {isConflict && (
-          <Zap
-            className={`h-3 w-3 shrink-0 ${isSelected ? "text-rose-200" : "text-rose-500"}`}
-          />
+          <span
+            className="material-symbols-outlined text-[13px] text-light-secondary"
+            title="Separation rule"
+            aria-hidden="true"
+          >
+            block
+          </span>
         )}
         {assignment?.pinned && (
-          <Pin
-            className={`h-3 w-3 shrink-0 ${isSelected ? "text-amber-200" : "text-indigo-500"}`}
-          />
-        )}
-        <span className="max-w-[112px] truncate">{guest.name}</span>
-        {isAdded && (
           <span
-            className={`rounded px-1 text-[9px] font-bold uppercase ${
-              isSelected ? "bg-emerald-500 text-white" : "bg-emerald-600 text-white"
-            }`}
+            className="material-symbols-outlined text-[13px] text-light-primary"
+            title="Pinned"
+            aria-hidden="true"
           >
+            push_pin
+          </span>
+        )}
+        <span>{shortName}</span>
+        {isAdded && (
+          <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">
             New
           </span>
         )}
         {isMoved && (
-          <span
-            className={`rounded px-1 text-[9px] font-bold uppercase ${
-              isSelected ? "bg-amber-500 text-white" : "bg-amber-500 text-white"
-            }`}
-          >
+          <span className="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
             Moved
           </span>
         )}
@@ -191,203 +181,300 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Filter & Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <section className="flex flex-col gap-lg">
+      {/* Floor Plan Filter & Search Toolbar */}
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+        <div
+          className="flex flex-wrap items-center gap-xs"
+          role="group"
+          aria-label="Floor plan zone filters"
+        >
           {(
             [
-              ["all", "All Tables"],
+              ["all", "All"],
               ["warm", "Warm Zone"],
               ["neutral", "Neutral"],
-              ["draught", "Draughty"],
-              ["wheelchair", "Wheelchair"],
-              ...(diff ? [["impacted", "Impacted"]] : []),
+              ["draughty", "Draughty"],
+              ["wheelchair", "Wheelchair Accessible"],
+              ["impacted", "Impacted"],
             ] as Array<[ZoneFilter, string]>
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setZoneFilter(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                zoneFilter === key
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          ).map(([key, label]) => {
+            const pressed = zoneFilter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={pressed}
+                onClick={() => setZoneFilter(key)}
+                className={`px-md py-xs rounded-full font-label text-label-md transition-colors duration-state-change ${
+                  pressed
+                    ? "bg-light-primary text-light-on-primary"
+                    : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="relative min-w-[240px]">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+        <div className="relative min-w-[240px] flex-1 sm:flex-initial">
+          <span
+            className="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          >
+            search
+          </span>
           <input
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search guest, family, or T04..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            placeholder="Search guest, family, or T01–T45..."
+            className="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
           />
         </div>
       </div>
 
-      {/* Architectural Hall Floor Canvas */}
-      <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-4 shadow-sm sm:p-5">
-        {/* North Heaters & Mandap / Stage */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/60 bg-gradient-to-r from-amber-50/80 via-indigo-50/60 to-amber-50/80 p-3">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-sm">
-            <Flame className="h-3.5 w-3.5 text-amber-500" />
-            <span>{event.venue.heaters[0]?.label ?? "North-West Heater"}</span>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-900 px-6 py-2 font-display text-xs font-bold uppercase tracking-[0.18em] text-white shadow-md">
-            <Sparkles className="h-3.5 w-3.5 text-rose-300" />
-            <span>{event.venue.stage.label}</span>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 shadow-sm">
-            <Flame className="h-3.5 w-3.5 text-amber-500" />
-            <span>{event.venue.heaters[1]?.label ?? "North-East Heater"}</span>
+      {/* North Architectural Header: Mandap / Stage flanked by 2 Patio Heaters */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-md items-stretch">
+        <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
+          <span
+            className="material-symbols-outlined text-[20px] text-on-warm-zone-container"
+            aria-hidden="true"
+          >
+            local_fire_department
+          </span>
+          <div>
+            <p className="font-label text-label-md text-on-warm-zone-container">
+              {event.venue.heaters[0]?.label ?? "Patio Heater West"}
+            </p>
+            <p className="text-body-sm text-on-warm-zone-container">North-West Radiant Arc</p>
           </div>
         </div>
 
-        {/* 45 Tables Grid */}
-        {visibleTables.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
-            No tables match the current filter.
+        <div className="md:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex items-center justify-center gap-sm text-center">
+          <span
+            className="material-symbols-outlined text-[22px] text-light-primary"
+            aria-hidden="true"
+          >
+            temple_hindu
+          </span>
+          <div>
+            <p className="font-headline text-headline-sm text-light-on-surface">
+              {event.venue.stage.label} (North)
+            </p>
+            <p className="text-body-sm text-light-on-surface-variant">
+              High-warmth focal rows &middot; T01&ndash;T15
+            </p>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-            {visibleTables.map((table) => {
-              const summary = summaryByTable.get(table.tableId);
-              const guestIds = summary?.guestIds ?? [];
-              const seatUnitsUsed = summary?.seatUnitsUsed ?? 0;
-              const nz = normalizeZone(table.zone);
-              const isImpacted = impactedTables.has(table.tableId);
-              const isFocused = focusedTableId === table.tableId;
-              const fillPct = Math.min(100, Math.round((seatUnitsUsed / table.capacity) * 100));
+        </div>
 
-              return (
-                <div
-                  key={table.tableId}
-                  id={`table-${table.tableId}`}
-                  className={`flex flex-col rounded-2xl border p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${getTableClasses(
-                    table,
-                    isImpacted,
-                    isFocused
-                  )}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
-                          nz === "warm"
-                            ? "bg-amber-100 text-amber-800"
-                            : nz === "draught"
-                              ? "bg-sky-100 text-sky-800"
-                              : "bg-indigo-100 text-indigo-800"
-                        }`}
-                      >
-                        {table.tableId.replace("T", "")}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-display text-sm font-bold text-slate-900">
-                            {table.label}
-                          </span>
-                          {nz === "warm" && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                              <Flame className="h-2.5 w-2.5" /> Warm
-                            </span>
-                          )}
-                          {nz === "draught" && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
-                              <Wind className="h-2.5 w-2.5" /> Draughty
-                            </span>
-                          )}
-                          {nz === "neutral" && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                              Neutral
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[11px]">
-                      {table.wheelchairAccessible && (
-                        <span
-                          title={`Wheelchair accessible (max ${table.maxWheelchairs})`}
-                          className="inline-flex items-center gap-0.5 rounded-md bg-teal-50 px-1.5 py-0.5 font-semibold text-teal-700"
-                        >
-                          <Accessibility className="h-3 w-3" />
-                        </span>
-                      )}
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-slate-700">
-                        {seatUnitsUsed}/{table.capacity}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Occupancy Meter */}
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        seatUnitsUsed > table.capacity
-                          ? "bg-rose-500"
-                          : nz === "warm"
-                            ? "bg-amber-500"
-                            : nz === "draught"
-                              ? "bg-sky-500"
-                              : "bg-indigo-500"
-                      }`}
-                      style={{ width: `${fillPct}%` }}
-                    />
-                  </div>
-
-                  {/* Guest Pills */}
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {guestIds.length === 0 ? (
-                      <span className="text-[11px] italic text-slate-400">Open table</span>
-                    ) : (
-                      guestIds.map((gid) => {
-                        const g = guestById.get(gid);
-                        return g ? renderGuestChip(g) : null;
-                      })
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* South Cold Doors & Legend */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/70 bg-sky-50/50 px-4 py-2.5 text-xs">
-          <div className="inline-flex items-center gap-1.5 font-semibold text-sky-800">
-            <Wind className="h-3.5 w-3.5 text-sky-600" />
-            <span>{event.venue.doors[0]?.label ?? "Main Entrance"} (Draught Zone)</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1">
-              <Accessibility className="h-3.5 w-3.5 text-teal-600" /> Wheelchair (2u)
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-rose-500" /> Separated
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Pin className="h-3.5 w-3.5 text-indigo-500" /> Pinned
-            </span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 font-semibold text-sky-800">
-            <Wind className="h-3.5 w-3.5 text-sky-600" />
-            <span>{event.venue.doors[1]?.label ?? "Courtyard Door"} (Draught Zone)</span>
+        <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
+          <span
+            className="material-symbols-outlined text-[20px] text-on-warm-zone-container"
+            aria-hidden="true"
+          >
+            local_fire_department
+          </span>
+          <div>
+            <p className="font-label text-label-md text-on-warm-zone-container">
+              {event.venue.heaters[1]?.label ?? "Patio Heater East"}
+            </p>
+            <p className="text-body-sm text-on-warm-zone-container">North-East Radiant Arc</p>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* 45 Interactive Banquet Table Cards */}
+      {visibleTables.length === 0 ? (
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg py-2xl text-center text-body-md text-light-on-surface-variant">
+          No tables match the current filter.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md items-stretch">
+          {visibleTables.map((table) => {
+            const summary = summaryByTable.get(table.tableId);
+            const guestIds = summary?.guestIds ?? [];
+            const used = summary?.seatUnitsUsed ?? 0;
+            const pct = Math.min(100, Math.round((used / table.capacity) * 100));
+            const nz = normalizeZone(table.zone);
+            const isImpacted = impactedTables.has(table.tableId);
+            const isFocused = focusedTableId === table.tableId;
+
+            const zoneBadgeClass =
+              nz === "warm"
+                ? "bg-warm-zone-container text-on-warm-zone-container"
+                : nz === "draughty"
+                  ? "bg-draught-zone-container text-on-draught-zone-container"
+                  : "bg-light-surface-container text-light-on-surface-variant";
+            const zoneLabel = nz === "warm" ? "Warm" : nz === "draughty" ? "Draughty" : "Neutral";
+
+            return (
+              <article
+                key={table.tableId}
+                id={`table-card-${table.tableId}`}
+                className={`h-full bg-light-surface-container-lowest border rounded-lg p-md shadow-sm flex flex-col gap-sm transition-shadow ${
+                  isImpacted
+                    ? "border-light-secondary ring-2 ring-light-secondary/30"
+                    : isFocused
+                      ? "border-light-primary ring-2 ring-light-primary/30"
+                      : "border-light-outline-variant"
+                }`}
+              >
+                <header className="flex items-center justify-between gap-sm">
+                  <div className="flex items-center gap-xs min-w-0">
+                    <span className="font-mono text-mono-md font-bold text-light-on-surface">
+                      {table.tableId}
+                    </span>
+                    <span className="text-body-sm text-light-on-surface-variant truncate">
+                      {getZoneRowLabel(table)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-xs shrink-0">
+                    {table.wheelchairAccessible && (
+                      <span
+                        className="material-symbols-outlined text-[16px] text-light-primary"
+                        title={`Wheelchair Accessible (max ${table.maxWheelchairs})`}
+                        aria-hidden="true"
+                      >
+                        accessible
+                      </span>
+                    )}
+                    <span
+                      className={`px-sm py-xs rounded-full ${zoneBadgeClass} font-label text-label-sm`}
+                    >
+                      {zoneLabel}
+                    </span>
+                  </div>
+                </header>
+
+                <div className="flex flex-col gap-xs">
+                  <div className="flex items-center justify-between text-body-sm text-light-on-surface-variant tabular-nums">
+                    <span>Capacity</span>
+                    <span className="font-mono text-mono-sm">
+                      {used} / {table.capacity} units
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        used > table.capacity ? "bg-light-error" : "bg-light-primary"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-xs pt-xs">
+                  {guestIds.length === 0 ? (
+                    <span className="text-body-sm italic text-light-on-surface-variant">
+                      Open table
+                    </span>
+                  ) : (
+                    guestIds.map((gid) => {
+                      const g = guestById.get(gid);
+                      return g ? renderGuestChip(g) : null;
+                    })
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* South Footer: 2 Cold Entrance Doors & Legend */}
+      <footer className="flex flex-col gap-md">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
+            <div className="flex items-center gap-sm">
+              <span
+                className="material-symbols-outlined text-[20px] text-on-draught-zone-container"
+                aria-hidden="true"
+              >
+                ac_unit
+              </span>
+              <div>
+                <p className="font-label text-label-md text-on-draught-zone-container">
+                  {event.venue.doors[0]?.label ?? "Cold Entrance Door West (South)"}
+                </p>
+                <p className="text-body-sm text-on-draught-zone-container">
+                  Draught corridor &middot; No elders seated here
+                </p>
+              </div>
+            </div>
+            <span className="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">
+              Draughty
+            </span>
+          </div>
+
+          <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
+            <div className="flex items-center gap-sm">
+              <span
+                className="material-symbols-outlined text-[20px] text-on-draught-zone-container"
+                aria-hidden="true"
+              >
+                ac_unit
+              </span>
+              <div>
+                <p className="font-label text-label-md text-on-draught-zone-container">
+                  {event.venue.doors[1]?.label ?? "Cold Entrance Door East (South)"}
+                </p>
+                <p className="text-body-sm text-on-draught-zone-container">
+                  Draught corridor &middot; No elders seated here
+                </p>
+              </div>
+            </div>
+            <span className="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">
+              Draughty
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-lg py-md flex flex-wrap items-center gap-lg">
+          <span className="font-label text-label-md text-light-on-surface">Legend:</span>
+          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+            <span
+              className="material-symbols-outlined text-[16px] text-light-primary"
+              aria-hidden="true"
+            >
+              accessible
+            </span>
+            Wheelchair (2 seat-units)
+          </span>
+          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+            <span
+              className="material-symbols-outlined text-[16px] text-light-secondary"
+              aria-hidden="true"
+            >
+              block
+            </span>
+            Conflict Rule
+          </span>
+          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+            <span
+              className="material-symbols-outlined text-[16px] text-light-primary"
+              aria-hidden="true"
+            >
+              push_pin
+            </span>
+            Manual Pin
+          </span>
+          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+            <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">
+              New
+            </span>
+            Late RSVP Added
+          </span>
+          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+            <span className="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+              Moved
+            </span>
+            Solver Shifted
+          </span>
+        </div>
+      </footer>
+    </section>
   );
 };

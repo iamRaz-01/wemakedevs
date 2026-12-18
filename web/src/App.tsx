@@ -1,14 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  LayoutGrid,
-  Play,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  UserPlus,
-  Users,
-} from "lucide-react";
-import {
   API_BASE_URL,
   USE_MOCK_DATA,
   addSeparationConstraint,
@@ -31,7 +22,7 @@ import type {
   WeddingEvent,
 } from "./types";
 
-type ActiveTab = "floorplan" | "guests" | "constraints";
+type ActiveTab = "floor" | "guests" | "rules";
 
 export function App() {
   const [event, setEvent] = useState<WeddingEvent | null>(null);
@@ -39,7 +30,8 @@ export function App() {
   const [diff, setDiff] = useState<LateRsvpDiffPayload | null>(null);
   const [selectedGuestId, setSelectedGuestId] = useState<string | null>("G001");
   const [focusedTableId, setFocusedTableId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<ActiveTab>("floorplan");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("floor");
+  const [visibleTablesCount, setVisibleTablesCount] = useState<number>(45);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -51,6 +43,7 @@ export function App() {
         setEvent(res.event);
         setPlan(res.plan);
         setDiff(res.diff);
+        setVisibleTablesCount(res.event.tables.length);
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -63,9 +56,9 @@ export function App() {
 
   const focusTable = (tableId: string) => {
     setFocusedTableId(tableId);
-    setActiveTab("floorplan");
+    setActiveTab("floor");
     requestAnimationFrame(() => {
-      document.getElementById(`table-${tableId}`)?.scrollIntoView({
+      document.getElementById(`table-card-${tableId}`)?.scrollIntoView({
         behavior: "smooth",
         block: "center",
       });
@@ -98,7 +91,7 @@ export function App() {
       setDiff(res.diff);
       setSelectedGuestId(res.diff.added[0]?.guestId ?? "G401");
       setFocusedTableId(res.diff.summary.tablesImpacted[0] ?? null);
-      setActiveTab("floorplan");
+      setActiveTab("floor");
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Late RSVP re-solve failed.");
     } finally {
@@ -164,12 +157,12 @@ export function App() {
 
   if (!event || !plan) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-800">
-        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-md">
+      <div className="min-h-screen flex items-center justify-center bg-light-background text-light-on-background">
+        <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-xl py-lg shadow-sm">
           {errorMsg ? (
-            <span className="text-sm font-medium text-rose-600">{errorMsg}</span>
+            <span className="text-body-md font-medium text-light-error">{errorMsg}</span>
           ) : (
-            <span className="font-display text-lg font-semibold">
+            <span className="font-headline text-headline-md">
               Loading Shaadi Seating Solver...
             </span>
           )}
@@ -179,71 +172,90 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen text-slate-900">
-      {/* Midnight Indigo & Rose Command Header */}
-      <header className="sticky top-0 z-30 border-b border-indigo-900/60 bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white shadow-lg shadow-slate-950/10">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-rose-500 text-white shadow-md shadow-indigo-500/30">
-              <Sparkles className="h-5 w-5" />
+    <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body">
+      {/* Top Application Bar */}
+      <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+        <div className="max-w-[1600px] mx-auto px-xl py-md flex flex-wrap items-center justify-between gap-lg">
+          <div className="flex items-center gap-md">
+            <div className="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                table_restaurant
+              </span>
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-xl font-bold tracking-tight text-white">
+              <div className="flex items-center gap-sm flex-wrap">
+                <h1 className="font-headline text-headline-md text-light-on-surface">
                   Shaadi Seating Solver
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-indigo-100">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  {USE_MOCK_DATA ? "Mock Mode" : `Live · ${API_BASE_URL}`}
+                <span
+                  title={
+                    USE_MOCK_DATA
+                      ? "Reading from /web/mock/*.json"
+                      : `Connected to ${API_BASE_URL}`
+                  }
+                  className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant"
+                >
+                  <span className="w-2 h-2 rounded-full bg-light-primary" />
+                  <span>{USE_MOCK_DATA ? "Mock Mode" : `Live API (${API_BASE_URL})`}</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
-                {event.name} &middot; {event.date} &middot; Winter Reception Floor Planner
+              <p className="text-body-sm text-light-on-surface-variant">
+                {event.name} &middot; {event.date}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-sm flex-wrap">
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={handleSolve}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/30 bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <Play className="h-3.5 w-3.5" />
-              {busyAction === "solve" ? "Solving..." : "Re-Solve"}
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                auto_fix_high
+              </span>
+              <span>{busyAction === "solve" ? "Solving..." : "Re-Solve"}</span>
             </button>
 
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={handleLateRsvp}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-rose-500/25 transition hover:from-rose-400 hover:to-amber-400 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <UserPlus className="h-3.5 w-3.5" />
-              {busyAction === "late" ? "Re-Solving..." : "Late RSVP (+5 Family)"}
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                person_add
+              </span>
+              <span>
+                {busyAction === "late" ? "Re-Solving..." : "Late RSVP (+5 Malhotra Family)"}
+              </span>
             </button>
 
             <button
               type="button"
               disabled={busyAction !== null}
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/20 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-transparent text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                restart_alt
+              </span>
+              <span>Reset</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1520px] space-y-6 px-5 py-6 sm:px-8">
+      {/* Main Content Shell */}
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-xl py-lg flex flex-col gap-lg">
         {errorMsg && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 shadow-sm">
+          <div className="rounded-lg border border-light-outline-variant bg-light-error-container px-lg py-md text-body-md font-medium text-light-on-error-container">
             {errorMsg}
           </div>
         )}
 
+        {/* Top KPI Score Strip + Expandable Late RSVP Diff Banner */}
         <ScoreCard
           plan={plan}
           diff={diff}
@@ -251,40 +263,54 @@ export function App() {
           onFocusTable={focusTable}
         />
 
-        {/* Segmented Pill Navigation Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-1 shadow-sm">
+        {/* Workspace Navigation Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-md">
+          <div
+            role="tablist"
+            aria-label="Workspace views"
+            className="inline-flex items-center gap-xs p-xs rounded-lg bg-light-surface-container border border-light-outline-variant"
+          >
             {(
               [
-                ["floorplan", `Floor Plan (${event.tables.length})`, LayoutGrid],
-                ["guests", `Guest List (${event.guests.length})`, Users],
-                ["constraints", "Constraints & Rules", ShieldCheck],
+                ["floor", "Hall Floor Plan", "grid_view"],
+                ["guests", `Guest List (${event.guests.length})`, "group"],
+                ["rules", "Constraints & Rules", "rule"],
               ] as const
-            ).map(([key, label, Icon]) => {
+            ).map(([key, label, icon]) => {
               const active = activeTab === key;
               return (
                 <button
                   key={key}
+                  role="tab"
                   type="button"
+                  aria-selected={active}
                   onClick={() => setActiveTab(key)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change ${
                     active
-                      ? "bg-indigo-600 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-light-surface-container-lowest text-light-primary shadow-sm"
+                      : "text-light-on-surface-variant hover:text-light-on-surface"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    {icon}
+                  </span>
+                  <span>{label}</span>
                 </button>
               );
             })}
           </div>
+
+          {activeTab === "floor" && (
+            <p className="text-body-sm text-light-on-surface-variant tabular-nums">
+              Showing {visibleTablesCount} of {event.tables.length} banquet tables
+            </p>
+          )}
         </div>
 
-        {/* Workspace + Sticky "Why Here?" Inspector */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8 xl:col-span-9">
-            {activeTab === "floorplan" && (
+        {/* Main Split Layout: Primary Workspace + Persistent Right Inspector Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+          <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-lg min-w-0">
+            {activeTab === "floor" && (
               <FloorPlan
                 event={event}
                 plan={plan}
@@ -292,6 +318,7 @@ export function App() {
                 selectedGuestId={selectedGuestId}
                 focusedTableId={focusedTableId}
                 onSelectGuest={(gid) => setSelectedGuestId(gid)}
+                onVisibleCountChange={setVisibleTablesCount}
               />
             )}
 
@@ -307,7 +334,7 @@ export function App() {
               />
             )}
 
-            {activeTab === "constraints" && (
+            {activeTab === "rules" && (
               <ConstraintsPanel
                 event={event}
                 plan={plan}
@@ -318,17 +345,15 @@ export function App() {
             )}
           </div>
 
-          <div className="lg:col-span-4 xl:col-span-3">
-            <div className="lg:sticky lg:top-20">
-              <WhyHerePanel
-                event={event}
-                plan={plan}
-                diff={diff}
-                selectedGuestId={selectedGuestId}
-                onSelectGuest={(gid) => setSelectedGuestId(gid)}
-                onPinGuest={handlePinGuest}
-              />
-            </div>
+          <div className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24">
+            <WhyHerePanel
+              event={event}
+              plan={plan}
+              diff={diff}
+              selectedGuestId={selectedGuestId}
+              onSelectGuest={(gid) => setSelectedGuestId(gid)}
+              onPinGuest={handlePinGuest}
+            />
           </div>
         </div>
       </main>

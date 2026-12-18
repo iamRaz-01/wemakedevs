@@ -1,0 +1,1325 @@
+
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shaadi Seating Solver — Aarav &amp; Meera Winter Reception</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-zone': '#8F4C30',
+        'on-warm-zone': '#FFFFFF',
+        'warm-zone-container': '#FFEDE7',
+        'on-warm-zone-container': '#552007',
+        'draught-zone': '#1D5B85',
+        'on-draught-zone': '#FFFFFF',
+        'draught-zone-container': '#E3F0FA',
+        'on-draught-zone-container': '#0F3854',
+        'success': '#136F43',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF5E7',
+        'on-success-container': '#0A4227',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF0D6',
+        'on-warning-container': '#5C3500',
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E6F4F2',
+        'light-on-primary-tint': '#003733',
+        'light-secondary': '#AB3425',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDEA',
+        'light-on-secondary-container': '#680200',
+        'light-tertiary': '#7F4025',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCE',
+        'light-on-tertiary-container': '#370E00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#F7FAF8',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF8',
+        'light-surface-dim': '#D7DBD9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEFED',
+        'light-surface-container-high': '#E5E9E7',
+        'light-surface-container-highest': '#E0E3E1',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#D9E5E2',
+        'light-on-surface-variant': '#3E4947',
+        'light-outline': '#6E7977',
+        'light-outline-variant': '#BDC9C6',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#80D5CB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Application Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1600px] mx-auto px-xl py-md flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex items-center gap-md">
+          <div class="w-10 h-10 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">table_restaurant</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-sm flex-wrap">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Shaadi Seating Solver</h1>
+              <button id="data-mode-toggle" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container-high transition-colors duration-state-change" title="Toggle data source mode">
+                <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                <span id="data-mode-label" data-design-text-token="label-sm">Mock Mode</span>
+              </button>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Aarav &amp; Meera Winter Reception · 2026-12-20</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-sm flex-wrap">
+          <button id="btn-resolve" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_fix_high</span>
+            <span data-design-text-token="label-lg">Re-Solve</span>
+          </button>
+
+          <button id="btn-late-rsvp" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">Late RSVP (+5 Malhotra Family)</span>
+          </button>
+
+          <button id="btn-reset" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-transparent text-light-on-surface-variant font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-lg">Reset</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Shell -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-xl py-lg flex flex-col gap-lg">
+      <!-- Top KPI Score Strip (6 Metrics) -->
+      <section aria-label="Solver Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-md items-stretch">
+        <!-- KPI 1 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Solver Status &amp; Speed</span>
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">verified</span>
+          </div>
+          <p id="kpi-solver-status" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">OPTIMAL · 412 ms</p>
+        </article>
+
+        <!-- KPI 2 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Guests Seated &amp; Capacity</span>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">groups</span>
+          </div>
+          <p id="kpi-capacity" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">400 guests · 412 / 450 units</p>
+        </article>
+
+        <!-- KPI 3 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Hard Violations &amp; Splits</span>
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">gavel</span>
+          </div>
+          <p id="kpi-violations" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">0 violations · 0 families split</p>
+        </article>
+
+        <!-- KPI 4 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Wheelchairs Seated</span>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">accessible</span>
+          </div>
+          <p id="kpi-wheelchairs" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">12 seated at accessible tables</p>
+        </article>
+
+        <!-- KPI 5 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Draught Shielded</span>
+            <span class="material-symbols-outlined text-[18px] text-warm-zone" aria-hidden="true">shield</span>
+          </div>
+          <p id="kpi-draught" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">40 elders away from doors</p>
+        </article>
+
+        <!-- KPI 6 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Warm Requests Satisfied</span>
+            <span class="material-symbols-outlined text-[18px] text-warm-zone" aria-hidden="true">local_fire_department</span>
+          </div>
+          <p id="kpi-warm" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">95 / 224 · 140 warm cap</p>
+        </article>
+      </section>
+
+      <!-- Expandable "Late RSVP Re-Solved" Diff Banner (shown after clicking Late RSVP) -->
+      <section id="late-rsvp-banner" hidden aria-label="Late RSVP Re-Solved Diff Summary" class="bg-light-secondary-container border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm flex-wrap">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-sm">Late RSVP Re-Solved</span>
+            </span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-secondary-container tabular-nums">396 unchanged · +5 added · 4 shifted</span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-secondary-container">Impacted tables:</span>
+            <button type="button" data-jump-table="T04" class="px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface hover:border-light-primary transition-colors">T04</button>
+            <button type="button" data-jump-table="T28" class="px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface hover:border-light-primary transition-colors">T28</button>
+            <button id="toggle-diff-details" type="button" aria-expanded="true" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+              <span id="toggle-diff-label" data-design-text-token="label-sm">Collapse details</span>
+              <span id="toggle-diff-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_less</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="diff-details-body" class="grid grid-cols-1 lg:grid-cols-2 gap-md pt-sm border-t border-light-outline-variant">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">Added Malhotra Family (+5 at T04)</span>
+            <div id="added-guests-pills" class="flex flex-wrap gap-xs"></div>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">Shifted Guests (4 minimal-perturbation moves)</span>
+            <div id="moved-guests-pills" class="flex flex-wrap gap-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Navigation Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" aria-label="Workspace views" class="inline-flex items-center gap-xs p-xs rounded-lg bg-light-surface-container border border-light-outline-variant">
+          <button role="tab" id="tab-floor" aria-selected="true" aria-controls="panel-floor" tabindex="0" class="workspace-tab inline-flex items-center gap-sm px-lg py-sm rounded-md bg-light-surface-container-lowest text-light-primary shadow-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+            <span data-design-text-token="label-lg">Hall Floor Plan</span>
+          </button>
+          <button role="tab" id="tab-guests" aria-selected="false" aria-controls="panel-guests" tabindex="-1" class="workspace-tab inline-flex items-center gap-sm px-lg py-sm rounded-md text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Guest List (400+)</span>
+          </button>
+          <button role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" tabindex="-1" class="workspace-tab inline-flex items-center gap-sm px-lg py-sm rounded-md text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rule</span>
+            <span data-design-text-token="label-lg">Constraints &amp; Rules</span>
+          </button>
+        </div>
+
+        <p id="active-filter-summary" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">Showing 45 of 45 banquet tables</p>
+      </div>
+
+      <!-- Main Split Layout: Primary Workspace + Persistent Right Inspector Sidebar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Primary View Column (8/12 on lg, 9/12 on xl) -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-lg min-w-0">
+          <!-- TAB 1: HALL FLOOR PLAN -->
+          <section id="panel-floor" role="tabpanel" aria-labelledby="tab-floor" tabindex="0" class="flex flex-col gap-lg">
+            <!-- Floor Plan Filter & Search Toolbar -->
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Floor plan zone filters">
+                <button type="button" data-floor-filter="all" aria-pressed="true" class="floor-filter-chip px-md py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">All</button>
+                <button type="button" data-floor-filter="warm" aria-pressed="false" class="floor-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">Warm Zone</button>
+                <button type="button" data-floor-filter="neutral" aria-pressed="false" class="floor-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">Neutral</button>
+                <button type="button" data-floor-filter="draughty" aria-pressed="false" class="floor-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">Draughty</button>
+                <button type="button" data-floor-filter="wheelchair" aria-pressed="false" class="floor-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">Wheelchair Accessible</button>
+                <button type="button" data-floor-filter="impacted" aria-pressed="false" class="floor-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">Impacted</button>
+              </div>
+
+              <div class="relative min-w-[240px] flex-1 sm:flex-initial">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="floor-search" type="search" placeholder="Search guest, family, or T01–T45..." class="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- North Architectural Header: Mandap / Stage flanked by 2 Patio Heaters -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-md items-stretch">
+              <div class="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-on-warm-zone-container" aria-hidden="true">local_fire_department</span>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-warm-zone-container">Patio Heater West</p>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-warm-zone-container">North-West Radiant Arc</p>
+                </div>
+              </div>
+
+              <div class="md:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex items-center justify-center gap-sm text-center">
+                <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">temple_hindu</span>
+                <div>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Mandap / Stage (North)</p>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">High-warmth focal rows · T01–T15</p>
+                </div>
+              </div>
+
+              <div class="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-on-warm-zone-container" aria-hidden="true">local_fire_department</span>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-warm-zone-container">Patio Heater East</p>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-warm-zone-container">North-East Radiant Arc</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 45 Interactive Banquet Table Cards -->
+            <div id="tables-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md items-stretch">
+              <!-- Populated by script -->
+            </div>
+
+            <!-- South Footer: 2 Cold Entrance Doors & Legend -->
+            <footer class="flex flex-col gap-md">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <div class="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-draught-zone-container" aria-hidden="true">ac_unit</span>
+                    <div>
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-draught-zone-container">Cold Entrance Door West (South)</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-draught-zone-container">Draught corridor · No elders seated here</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">Draughty</span>
+                </div>
+
+                <div class="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[20px] text-on-draught-zone-container" aria-hidden="true">ac_unit</span>
+                    <div>
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-draught-zone-container">Cold Entrance Door East (South)</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-draught-zone-container">Draught corridor · No elders seated here</p>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">Draughty</span>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-lg py-md flex flex-wrap items-center gap-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Legend:</span>
+                <span class="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">accessible</span>
+                  Wheelchair (2 seat-units)
+                </span>
+                <span class="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">block</span>
+                  Conflict Rule
+                </span>
+                <span class="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">push_pin</span>
+                  Manual Pin
+                </span>
+                <span class="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+                  <span class="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">New</span>
+                  Late RSVP Added
+                </span>
+                <span class="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
+                  <span class="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Moved</span>
+                  Solver Shifted
+                </span>
+              </div>
+            </footer>
+          </section>
+
+          <!-- TAB 2: GUEST LIST (400+ GUESTS) -->
+          <section id="panel-guests" role="tabpanel" aria-labelledby="tab-guests" tabindex="0" hidden class="flex flex-col gap-lg">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Guest list filters">
+                <button type="button" data-guest-filter="all" aria-pressed="true" class="guest-filter-chip px-md py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md">All</button>
+                <button type="button" data-guest-filter="wheelchair" aria-pressed="false" class="guest-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Wheelchair</button>
+                <button type="button" data-guest-filter="elder" aria-pressed="false" class="guest-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Elderly / No-Draught</button>
+                <button type="button" data-guest-filter="late" aria-pressed="false" class="guest-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Late RSVP</button>
+                <button type="button" data-guest-filter="changed" aria-pressed="false" class="guest-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Moved / Added</button>
+                <button type="button" data-guest-filter="cancelled" aria-pressed="false" class="guest-filter-chip px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-md">Cancelled</button>
+              </div>
+
+              <div class="relative min-w-[240px] flex-1 sm:flex-initial">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="guest-search" type="search" placeholder="Search guest name, ID, or family..." class="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </div>
+
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">Guest</th>
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">Family ID</th>
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">Needs</th>
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">Assigned Table</th>
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">RSVP</th>
+                      <th scope="col" class="px-md py-md font-label text-label-md text-light-on-surface-variant">Pin Table</th>
+                    </tr>
+                  </thead>
+                  <tbody id="guest-table-body" class="divide-y divide-light-outline-variant">
+                    <!-- Populated by script -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="px-lg py-md border-t border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-md">
+                <p id="guest-pagination-info" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">Showing 1–25 of 400 guests</p>
+                <div class="flex items-center gap-sm">
+                  <button id="guest-prev-page" type="button" class="px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface disabled:opacity-40">Previous</button>
+                  <button id="guest-next-page" type="button" class="px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface disabled:opacity-40">Next</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: CONSTRAINTS & RULES -->
+          <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" tabindex="0" hidden class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+            <!-- Card 1: Hard Separation Pairs -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-md">
+                <header class="flex items-center justify-between gap-sm">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Hard Separation Pairs</h2>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Guests who must never share a banquet table</p>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">block</span>
+                </header>
+
+                <div id="separation-pairs-list" class="flex flex-col gap-sm">
+                  <!-- Populated by script -->
+                </div>
+              </div>
+
+              <form id="add-separation-form" class="pt-md border-t border-light-outline-variant flex flex-col gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Add New Separation Pair</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+                  <input id="sep-guest-a" type="text" placeholder="Guest A (e.g. Vikram Sethi)" class="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                  <input id="sep-guest-b" type="text" placeholder="Guest B (e.g. Harish Nair)" class="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                </div>
+                <button type="submit" class="self-start px-md py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors">Add Separation Pair</button>
+              </form>
+            </article>
+
+            <!-- Card 2: Wheelchair Accessibility List -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col gap-md">
+              <header class="flex items-center justify-between gap-sm">
+                <div>
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Wheelchair Accessibility (12)</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">2 seat-units reserved per guest at aisle-accessible tables</p>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">accessible</span>
+              </header>
+              <div id="wheelchair-rules-list" class="flex flex-col gap-xs max-h-72 overflow-y-auto pr-xs">
+                <!-- Populated by script -->
+              </div>
+            </article>
+
+            <!-- Card 3: Winter Thermal Policy Summary -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col gap-md">
+              <header class="flex items-center justify-between gap-sm">
+                <div>
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Winter Thermal Policy</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Elder draught protection &amp; radiant heater allocation</p>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-warm-zone" aria-hidden="true">thermostat</span>
+              </header>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                <div class="bg-success-container rounded-md p-md flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container">Draught Protected</span>
+                  <p id="policy-draught-ratio" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-success-container tabular-nums">40 / 40 elders</p>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-success-container">0 elders near South doors</p>
+                </div>
+                <div class="bg-warm-zone-container rounded-md p-md flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warm-zone-container">Warm Allocated</span>
+                  <p id="policy-warm-ratio" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warm-zone-container tabular-nums">95 / 140 cap</p>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-warm-zone-container">Out of 224 warm requests</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4: Active Manual Pins -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col gap-md">
+              <header class="flex items-center justify-between gap-sm">
+                <div>
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Active Manual Pins</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Hard table overrides locked by planner</p>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">push_pin</span>
+              </header>
+              <div id="active-pins-list" class="flex flex-col gap-xs">
+                <!-- Populated by script -->
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <!-- Persistent Right Inspector Sidebar ("Why Here?") -->
+        <aside aria-label="Why Here Guest Inspector" class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm border-b border-light-outline-variant pb-md">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">psychology</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Why Here?</h2>
+            </div>
+            <span id="inspector-guest-id" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">G-001</span>
+          </div>
+
+          <!-- Guest Header -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <h3 id="inspector-guest-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Dadi Kamla Malhotra</h3>
+            </div>
+            <p id="inspector-guest-meta" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">FAM-001 · Bride Side · Matriarch / Elder</p>
+            <div id="inspector-traits" class="flex flex-wrap gap-xs pt-xs">
+              <!-- Trait badges -->
+            </div>
+          </div>
+
+          <!-- Assigned Table Card -->
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Assigned Table</span>
+              <span id="inspector-table-zone" data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-warm-zone-container text-on-warm-zone-container font-label text-label-sm">Warm Zone</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-sm">
+              <p id="inspector-table-name" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">T01 · Mandap Front</p>
+              <span id="inspector-warmth-score" data-design-text-token="mono-md" class="font-mono text-mono-md text-warm-zone tabular-nums">Warmth 10/10</span>
+            </div>
+          </div>
+
+          <!-- Plain-English Solver Rationale -->
+          <div class="bg-light-primary-tint border border-light-outline-variant rounded-md p-md flex flex-col gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-on-primary-tint" aria-hidden="true">lightbulb</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary-tint">Solver Rationale</span>
+            </div>
+            <p id="inspector-rationale" data-design-text-token="body-md" class="text-body-md text-light-on-primary-tint text-pretty">
+              Seated at T01 (Warm Zone, 10/10) directly beside Patio Heater West. Satisfies wheelchair aisle clearance (2 seat-units), shields elder from South entrance draught, and keeps FAM-001 united.
+            </p>
+          </div>
+
+          <!-- Manual Pin Override -->
+          <div class="flex flex-col gap-xs">
+            <label for="inspector-pin-select" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Manual Pin Override</label>
+            <select id="inspector-pin-select" class="w-full px-md py-sm rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <!-- Populated by script -->
+            </select>
+          </div>
+
+          <!-- Clickable Family Member Chips -->
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Family Members (<span id="inspector-family-code">FAM-001</span>)</span>
+            <div id="inspector-family-chips" class="flex flex-wrap gap-xs">
+              <!-- Populated by script -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const FIRST_NAMES = [
+        "Aarav", "Meera", "Kamla", "Ramesh", "Suresh", "Sunita", "Rajesh", "Kavita",
+        "Vikram", "Priya", "Ananya", "Rohan", "Neha", "Arjun", "Siddharth", "Pooja",
+        "Deepak", "Nisha", "Karan", "Divya", "Amit", "Shreya", "Gaurav", "Aditi",
+        "Manish", "Ritu", "Nikhil", "Swati", "Harish", "Meenakshi", "Pranav", "Ishita"
+      ];
+      const LAST_NAMES = [
+        "Malhotra", "Verma", "Kapoor", "Sharma", "Gupta", "Mehta", "Joshi", "Sethi",
+        "Khanna", "Agarwal", "Bhatia", "Chopra", "Nair", "Patel", "Rao", "Singhania"
+      ];
+      const ROLES = ["Elder", "Aunt / Uncle", "Cousin", "Family Friend", "VIP Guest", "College Friend"];
+      const ROW_LABELS = ["Mandap Front", "Heater Row", "Center Pavilion", "Garden Wing", "South Aisle"];
+
+      const tables = [];
+      for (let i = 1; i <= 45; i++) {
+        const id = "T" + String(i).padStart(2, "0");
+        let zone = "neutral";
+        let warmth = 6;
+        if (i <= 14) {
+          zone = "warm";
+          warmth = i <= 6 ? 10 : 9;
+        } else if (i >= 36) {
+          zone = "draughty";
+          warmth = i >= 41 ? 2 : 3;
+        } else {
+          zone = "neutral";
+          warmth = i <= 25 ? 7 : 5;
+        }
+        const accessible = i <= 12 || i === 18 || i === 24 || i === 28 || i === 32;
+        const rowLabel = ROW_LABELS[Math.floor((i - 1) / 9)] || "Banquet Hall";
+        tables.push({
+          id,
+          name: `${id} · ${rowLabel}`,
+          zone,
+          warmth,
+          accessible,
+          capacity: 10
+        });
+      }
+
+      const guests = [];
+      let gCounter = 1;
+
+      function makeGuest(opts) {
+        const id = "G-" + String(gCounter++).padStart(3, "0");
+        return Object.assign({
+          id,
+          name: "",
+          familyId: "FAM-001",
+          side: "Bride",
+          role: "Family Friend",
+          wheelchair: false,
+          elder: false,
+          warmRequest: false,
+          conflictWith: null,
+          pinnedTable: null,
+          rsvp: "Confirmed",
+          tableId: "T01",
+          isNew: false,
+          isMoved: false,
+          movedFrom: null,
+          rationale: ""
+        }, opts);
+      }
+
+      // Seed key named guests for constraints & inspector richness
+      guests.push(makeGuest({
+        name: "Dadi Kamla Malhotra",
+        familyId: "FAM-001",
+        side: "Bride",
+        role: "Matriarch / Elder",
+        wheelchair: true,
+        elder: true,
+        warmRequest: true,
+        pinnedTable: "T01",
+        tableId: "T01",
+        rationale: "Seated at T01 (Warm Zone, 10/10) directly beside Patio Heater West. Satisfies wheelchair aisle clearance (2 seat-units), shields elder from South entrance draught, and keeps FAM-001 united."
+      }));
+      guests.push(makeGuest({
+        name: "Chacha Ramesh Verma",
+        familyId: "FAM-002",
+        side: "Groom",
+        role: "Uncle / Elder",
+        elder: true,
+        warmRequest: true,
+        conflictWith: "Mama Suresh Kapoor",
+        tableId: "T02",
+        rationale: "Placed at T02 (Warm Zone, 10/10) to satisfy hard separation from Mama Suresh Kapoor (seated at T19) while keeping elder shielded from South doors."
+      }));
+      guests.push(makeGuest({
+        name: "Mama Suresh Kapoor",
+        familyId: "FAM-003",
+        side: "Bride",
+        role: "Uncle / Elder",
+        elder: true,
+        warmRequest: true,
+        conflictWith: "Chacha Ramesh Verma",
+        tableId: "T19",
+        rationale: "Placed at T19 (Neutral Zone, 7/10) across the center aisle from T02 to guarantee 0 hard separation violations with Chacha Ramesh Verma."
+      }));
+
+      // Populate remaining guests up to 400 across 45 tables
+      let tIdx = 0;
+      const tableUnits = {};
+      tables.forEach(t => { tableUnits[t.id] = 0; });
+      guests.forEach(g => { tableUnits[g.tableId] += g.wheelchair ? 2 : 1; });
+
+      let wheelchairCount = 1;
+      let elderCount = 3;
+      let warmReqCount = 3;
+
+      while (guests.length < 400) {
+        const famNum = Math.floor((guests.length) / 5) + 1;
+        const familyId = "FAM-" + String(famNum).padStart(3, "0");
+        const firstName = FIRST_NAMES[(guests.length * 7 + 3) % FIRST_NAMES.length];
+        const lastName = LAST_NAMES[(famNum * 3) % LAST_NAMES.length];
+        const side = famNum % 2 === 0 ? "Groom" : "Bride";
+        const isWheelchair = wheelchairCount < 12 && guests.length % 31 === 5;
+        const isElder = !isWheelchair && elderCount < 40 && guests.length % 9 === 2;
+        const isWarmReq = isElder || (warmReqCount < 224 && guests.length % 2 === 0);
+
+        if (isWheelchair) wheelchairCount++;
+        if (isElder) elderCount++;
+        if (isWarmReq) warmReqCount++;
+
+        const unitsNeeded = isWheelchair ? 2 : 1;
+        let assigned = null;
+
+        // Find suitable table respecting thermal & accessibility rules
+        for (let pass = 0; pass < 2 && !assigned; pass++) {
+          for (let k = 0; k < tables.length; k++) {
+            const candidate = tables[(tIdx + k) % tables.length];
+            if (isWheelchair && !candidate.accessible) continue;
+            if (isElder && candidate.zone === "draughty") continue;
+            if (tableUnits[candidate.id] + unitsNeeded <= candidate.capacity) {
+              assigned = candidate;
+              tIdx = (tIdx + k) % tables.length;
+              break;
+            }
+          }
+          if (!assigned) {
+            for (let k = 0; k < tables.length; k++) {
+              const candidate = tables[k];
+              if (tableUnits[candidate.id] + unitsNeeded <= candidate.capacity) {
+                assigned = candidate;
+                break;
+              }
+            }
+          }
+        }
+
+        const t = assigned || tables[0];
+        tableUnits[t.id] += unitsNeeded;
+
+        const role = isElder ? "Elder" : ROLES[guests.length % ROLES.length];
+        guests.push(makeGuest({
+          name: `${firstName} ${lastName}`,
+          familyId,
+          side,
+          role,
+          wheelchair: isWheelchair,
+          elder: isElder,
+          warmRequest: isWarmReq,
+          tableId: t.id,
+          rationale: `Assigned to ${t.name} (${t.zone.toUpperCase()} zone, warmth ${t.warmth}/10) to keep ${familyId} together${isWheelchair ? " with 2-unit wheelchair clearance" : ""}${isElder ? " and shielded from South entrance draught" : ""}.`
+        }));
+      }
+
+      const separationPairs = [
+        { a: "Chacha Ramesh Verma", b: "Mama Suresh Kapoor" }
+      ];
+
+      let state = {
+        mockMode: true,
+        lateRsvpApplied: false,
+        diffExpanded: true,
+        activeTab: "floor",
+        floorFilter: "all",
+        floorSearch: "",
+        guestFilter: "all",
+        guestSearch: "",
+        guestPage: 1,
+        selectedGuestId: guests[0].id
+      };
+
+      function getTable(tableId) {
+        return tables.find(t => t.id === tableId) || tables[0];
+      }
+
+      function getTableGuests(tableId) {
+        return guests.filter(g => g.rsvp !== "Cancelled" && g.tableId === tableId);
+      }
+
+      function getTableUsedUnits(tableId) {
+        return getTableGuests(tableId).reduce((sum, g) => sum + (g.wheelchair ? 2 : 1), 0);
+      }
+
+      function updateKPIs() {
+        const activeGuests = guests.filter(g => g.rsvp !== "Cancelled");
+        const totalUnits = activeGuests.reduce((sum, g) => sum + (g.wheelchair ? 2 : 1), 0);
+        const wcCount = activeGuests.filter(g => g.wheelchair).length;
+        const elders = activeGuests.filter(g => g.elder);
+        const eldersSafe = elders.filter(g => getTable(g.tableId).zone !== "draughty").length;
+        const warmReqs = activeGuests.filter(g => g.warmRequest);
+        const warmSatisfied = warmReqs.filter(g => getTable(g.tableId).zone === "warm").length;
+
+        document.getElementById("kpi-solver-status").textContent = state.lateRsvpApplied ? "OPTIMAL · 184 ms" : "OPTIMAL · 412 ms";
+        document.getElementById("kpi-capacity").textContent = `${activeGuests.length} guests · ${totalUnits} / 450 units`;
+        document.getElementById("kpi-violations").textContent = "0 violations · 0 families split";
+        document.getElementById("kpi-wheelchairs").textContent = `${wcCount} seated at accessible tables`;
+        document.getElementById("kpi-draught").textContent = `${eldersSafe} elders away from doors`;
+        document.getElementById("kpi-warm").textContent = `${warmSatisfied} / ${warmReqs.length} · 140 warm cap`;
+
+        document.getElementById("policy-draught-ratio").textContent = `${eldersSafe} / ${elders.length} elders`;
+        document.getElementById("policy-warm-ratio").textContent = `${warmSatisfied} / 140 cap`;
+      }
+
+      function renderFloorPlan() {
+        const grid = document.getElementById("tables-grid");
+        const q = state.floorSearch.trim().toLowerCase();
+
+        const filteredTables = tables.filter(t => {
+          const tGuests = getTableGuests(t.id);
+          if (state.floorFilter === "warm" && t.zone !== "warm") return false;
+          if (state.floorFilter === "neutral" && t.zone !== "neutral") return false;
+          if (state.floorFilter === "draughty" && t.zone !== "draughty") return false;
+          if (state.floorFilter === "wheelchair" && !t.accessible) return false;
+          if (state.floorFilter === "impacted" && !tGuests.some(g => g.isNew || g.isMoved)) return false;
+
+          if (q) {
+            const matchTable = t.id.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+            const matchGuest = tGuests.some(g => g.name.toLowerCase().includes(q) || g.familyId.toLowerCase().includes(q));
+            if (!matchTable && !matchGuest) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("active-filter-summary").textContent = `Showing ${filteredTables.length} of 45 banquet tables`;
+
+        grid.innerHTML = filteredTables.map(t => {
+          const tGuests = getTableGuests(t.id);
+          const used = getTableUsedUnits(t.id);
+          const pct = Math.min(100, Math.round((used / t.capacity) * 100));
+
+          const zoneBadgeClass =
+            t.zone === "warm"
+              ? "bg-warm-zone-container text-on-warm-zone-container"
+              : t.zone === "draughty"
+                ? "bg-draught-zone-container text-on-draught-zone-container"
+                : "bg-light-surface-container text-light-on-surface-variant";
+          const zoneLabel = t.zone === "warm" ? "Warm" : t.zone === "draughty" ? "Draughty" : "Neutral";
+
+          const chipsHtml = tGuests.map(g => {
+            const isSelected = g.id === state.selectedGuestId;
+            const ringClass = isSelected ? "border-light-primary bg-light-primary-tint text-light-on-primary-tint" : "border-light-outline-variant bg-light-surface-container-low text-light-on-surface";
+            const icons = [];
+            if (g.wheelchair) icons.push(`<span class="material-symbols-outlined text-[13px] text-light-primary" title="Wheelchair (2 seat-units)" aria-hidden="true">accessible</span>`);
+            if (g.conflictWith) icons.push(`<span class="material-symbols-outlined text-[13px] text-light-secondary" title="Separation rule" aria-hidden="true">block</span>`);
+            if (g.pinnedTable) icons.push(`<span class="material-symbols-outlined text-[13px] text-light-primary" title="Pinned to ${g.pinnedTable}" aria-hidden="true">push_pin</span>`);
+            const badge = g.isNew
+              ? `<span class="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">New</span>`
+              : g.isMoved
+                ? `<span class="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Moved</span>`
+                : "";
+            const shortName = g.name.split(" ").slice(0, 2).join(" ");
+            return `
+              <button
+                type="button"
+                data-select-guest="${g.id}"
+                class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border ${ringClass} font-label text-label-sm hover:border-light-primary transition-colors duration-state-change"
+              >
+                ${icons.join("")}
+                <span>${shortName}</span>
+                ${badge}
+              </button>
+            `;
+          }).join("");
+
+          return `
+            <article
+              id="table-card-${t.id}"
+              data-component-id="card-interactive-2"
+              data-component-type="card"
+              data-component-variant="interactive"
+              class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col gap-sm"
+            >
+              <header class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="font-mono text-mono-md font-bold text-light-on-surface">${t.id}</span>
+                  <span class="text-body-sm text-light-on-surface-variant truncate">${t.name.split("·")[1].trim()}</span>
+                </div>
+                <div class="flex items-center gap-xs shrink-0">
+                  ${t.accessible ? `<span class="material-symbols-outlined text-[16px] text-light-primary" title="Wheelchair Accessible" aria-hidden="true">accessible</span>` : ""}
+                  <span class="px-sm py-xs rounded-full ${zoneBadgeClass} font-label text-label-sm">${zoneLabel}</span>
+                </div>
+              </header>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-body-sm text-light-on-surface-variant tabular-nums">
+                  <span>Capacity</span>
+                  <span class="font-mono text-mono-sm">${used} / ${t.capacity} units</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-xs pt-xs">
+                ${chipsHtml}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderGuestList() {
+        const q = state.guestSearch.trim().toLowerCase();
+        const filtered = guests.filter(g => {
+          if (state.guestFilter === "wheelchair" && !g.wheelchair) return false;
+          if (state.guestFilter === "elder" && !g.elder) return false;
+          if (state.guestFilter === "late" && g.rsvp !== "Late RSVP" && !g.isNew) return false;
+          if (state.guestFilter === "changed" && !g.isNew && !g.isMoved) return false;
+          if (state.guestFilter === "cancelled" && g.rsvp !== "Cancelled") return false;
+          if (q) {
+            const m = g.name.toLowerCase().includes(q) || g.id.toLowerCase().includes(q) || g.familyId.toLowerCase().includes(q) || g.tableId.toLowerCase().includes(q);
+            if (!m) return false;
+          }
+          return true;
+        });
+
+        const pageSize = 25;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (state.guestPage > totalPages) state.guestPage = totalPages;
+        const start = (state.guestPage - 1) * pageSize;
+        const slice = filtered.slice(start, start + pageSize);
+
+        const tbody = document.getElementById("guest-table-body");
+        tbody.innerHTML = slice.map(g => {
+          const tableOptions = [`<option value="">Auto</option>`]
+            .concat(tables.map(t => `<option value="${t.id}" ${g.pinnedTable === t.id ? "selected" : ""}>${t.id}</option>`))
+            .join("");
+
+          const needsBadges = [];
+          if (g.wheelchair) needsBadges.push(`<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">accessible</span>Wheelchair</span>`);
+          if (g.elder) needsBadges.push(`<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warm-zone-container text-on-warm-zone-container font-label text-label-sm">No Draught</span>`);
+          if (g.conflictWith) needsBadges.push(`<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Conflict</span>`);
+
+          const statusChip = g.isNew
+            ? `<span class="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">New</span>`
+            : g.isMoved
+              ? `<span class="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Moved</span>`
+              : "";
+
+          return `
+            <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <td class="px-md py-sm">
+                <button type="button" data-select-guest="${g.id}" class="text-left group">
+                  <div class="flex items-center gap-xs">
+                    <span class="font-medium text-body-md text-light-on-surface group-hover:text-light-primary">${g.name}</span>
+                    ${statusChip}
+                  </div>
+                  <span class="text-body-sm text-light-on-surface-variant font-mono">${g.id} · ${g.side} · ${g.role}</span>
+                </button>
+              </td>
+              <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant">${g.familyId}</td>
+              <td class="px-md py-sm">
+                <div class="flex flex-wrap gap-xs">${needsBadges.join("") || `<span class="text-body-sm text-light-on-surface-variant">—</span>`}</div>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-xs font-mono text-mono-md text-light-primary">
+                  ${g.pinnedTable ? `<span class="material-symbols-outlined text-[15px]" aria-hidden="true">push_pin</span>` : ""}
+                  ${g.rsvp === "Cancelled" ? "—" : g.tableId}
+                </span>
+              </td>
+              <td class="px-md py-sm">
+                <select data-rsvp-guest="${g.id}" class="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                  <option value="Confirmed" ${g.rsvp === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                  <option value="Late RSVP" ${g.rsvp === "Late RSVP" ? "selected" : ""}>Late RSVP</option>
+                  <option value="Cancelled" ${g.rsvp === "Cancelled" ? "selected" : ""}>Cancelled</option>
+                </select>
+              </td>
+              <td class="px-md py-sm">
+                <select data-pin-guest="${g.id}" class="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface">
+                  ${tableOptions}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        const end = Math.min(filtered.length, start + slice.length);
+        document.getElementById("guest-pagination-info").textContent = filtered.length
+          ? `Showing ${start + 1}–${end} of ${filtered.length} guests`
+          : "No matching guests";
+        document.getElementById("guest-prev-page").disabled = state.guestPage <= 1;
+        document.getElementById("guest-next-page").disabled = state.guestPage >= totalPages;
+      }
+
+      function renderRules() {
+        const sepList = document.getElementById("separation-pairs-list");
+        sepList.innerHTML = separationPairs.map(pair => {
+          const ga = guests.find(g => g.name.toLowerCase() === pair.a.toLowerCase());
+          const gb = guests.find(g => g.name.toLowerCase() === pair.b.toLowerCase());
+          const violated = ga && gb && ga.tableId === gb.tableId;
+          const badgeClass = violated
+            ? "bg-light-error-container text-light-on-error-container"
+            : "bg-success-container text-on-success-container";
+          return `
+            <div class="flex items-center justify-between gap-md bg-light-surface-container-low rounded-md p-md">
+              <span class="text-body-md text-light-on-surface font-medium">${pair.a} ≠ ${pair.b}</span>
+              <span class="px-sm py-xs rounded-full ${badgeClass} font-label text-label-sm">${violated ? "Violation" : "Separated"}</span>
+            </div>
+          `;
+        }).join("");
+
+        const wcList = document.getElementById("wheelchair-rules-list");
+        const wcGuests = guests.filter(g => g.wheelchair && g.rsvp !== "Cancelled");
+        wcList.innerHTML = wcGuests.map(g => {
+          const t = getTable(g.tableId);
+          return `
+            <div class="flex items-center justify-between gap-sm px-md py-sm rounded-md bg-light-surface-container-low">
+              <button type="button" data-select-guest="${g.id}" class="text-left text-body-sm font-medium text-light-on-surface hover:text-light-primary">${g.name}</button>
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">${t.id} · ${t.zone}</span>
+                <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const pinsList = document.getElementById("active-pins-list");
+        const pinned = guests.filter(g => g.pinnedTable);
+        pinsList.innerHTML = pinned.length
+          ? pinned.map(g => `
+            <div class="flex items-center justify-between gap-sm px-md py-sm rounded-md bg-light-surface-container-low">
+              <button type="button" data-select-guest="${g.id}" class="text-left text-body-sm font-medium text-light-on-surface hover:text-light-primary">${g.name} → <span class="font-mono">${g.pinnedTable}</span></button>
+              <button type="button" data-unpin-guest="${g.id}" class="px-sm py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container">Unpin</button>
+            </div>
+          `).join("")
+          : `<p class="text-body-sm text-light-on-surface-variant">No active manual table pins.</p>`;
+      }
+
+      function renderInspector() {
+        const g = guests.find(item => item.id === state.selectedGuestId) || guests[0];
+        if (!g) return;
+        const t = getTable(g.tableId);
+
+        document.getElementById("inspector-guest-id").textContent = g.id;
+        document.getElementById("inspector-guest-name").textContent = g.name;
+        document.getElementById("inspector-guest-meta").textContent = `${g.familyId} · ${g.side} Side · ${g.role}`;
+
+        const traits = [];
+        if (g.wheelchair) traits.push(`<span class="px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">Wheelchair (2 units)</span>`);
+        if (g.elder) traits.push(`<span class="px-sm py-xs rounded-full bg-warm-zone-container text-on-warm-zone-container font-label text-label-sm">Elder · No Draught</span>`);
+        if (g.warmRequest) traits.push(`<span class="px-sm py-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Warm Request</span>`);
+        if (g.isNew) traits.push(`<span class="px-sm py-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">New Late RSVP</span>`);
+        if (g.isMoved) traits.push(`<span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Moved (${g.movedFrom} → ${g.tableId})</span>`);
+        document.getElementById("inspector-traits").innerHTML = traits.join("");
+
+        const zoneBadge = document.getElementById("inspector-table-zone");
+        zoneBadge.textContent = t.zone === "warm" ? "Warm Zone" : t.zone === "draughty" ? "Draughty Zone" : "Neutral Zone";
+        zoneBadge.className = "px-sm py-xs rounded-full font-label text-label-sm " + (
+          t.zone === "warm"
+            ? "bg-warm-zone-container text-on-warm-zone-container"
+            : t.zone === "draughty"
+              ? "bg-draught-zone-container text-on-draught-zone-container"
+              : "bg-light-surface-container text-light-on-surface-variant"
+        );
+        document.getElementById("inspector-table-name").textContent = t.name;
+        document.getElementById("inspector-warmth-score").textContent = `Warmth ${t.warmth}/10`;
+        document.getElementById("inspector-rationale").textContent = g.rationale;
+
+        const pinSelect = document.getElementById("inspector-pin-select");
+        pinSelect.innerHTML = [`<option value="">Auto (Solver Optimized)</option>`]
+          .concat(tables.map(tbl => `<option value="${tbl.id}" ${g.pinnedTable === tbl.id ? "selected" : ""}>Pin to ${tbl.name}</option>`))
+          .join("");
+        pinSelect.dataset.guestId = g.id;
+
+        document.getElementById("inspector-family-code").textContent = g.familyId;
+        const family = guests.filter(item => item.familyId === g.familyId);
+        document.getElementById("inspector-family-chips").innerHTML = family.map(rel => {
+          const active = rel.id === g.id;
+          return `
+            <button
+              type="button"
+              data-select-guest="${rel.id}"
+              class="px-sm py-xs rounded-full border font-label text-label-sm transition-colors ${active ? "bg-light-primary text-light-on-primary border-light-primary" : "bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-primary"}"
+            >
+              ${rel.name.split(" ")[0]} (${rel.tableId})
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderDiffBanner() {
+        const banner = document.getElementById("late-rsvp-banner");
+        if (!state.lateRsvpApplied) {
+          banner.hidden = true;
+          return;
+        }
+        banner.hidden = false;
+
+        const added = guests.filter(g => g.isNew);
+        const moved = guests.filter(g => g.isMoved);
+
+        document.getElementById("added-guests-pills").innerHTML = added.map(g => `
+          <button type="button" data-select-guest="${g.id}" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">
+            <span class="px-xs rounded-sm bg-light-secondary text-light-on-secondary">+New</span>
+            <span>${g.name} → ${g.tableId}</span>
+          </button>
+        `).join("");
+
+        document.getElementById("moved-guests-pills").innerHTML = moved.map(g => `
+          <button type="button" data-select-guest="${g.id}" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary">
+            <span>${g.name.split(" ")[0]}:</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">${g.movedFrom} → ${g.tableId}</span>
+          </button>
+        `).join("");
+      }
+
+      function renderAll() {
+        updateKPIs();
+        renderDiffBanner();
+        renderFloorPlan();
+        renderGuestList();
+        renderRules();
+        renderInspector();
+      }
+
+      function applyLateRsvp() {
+        if (state.lateRsvpApplied) return;
+        state.lateRsvpApplied = true;
+
+        // Shift 4 guests from T04 to T28 to make room for +5 Malhotra Family at T04
+        const t04Guests = guests.filter(g => g.tableId === "T04" && !g.pinnedTable).slice(0, 4);
+        t04Guests.forEach(g => {
+          g.movedFrom = "T04";
+          g.tableId = "T28";
+          g.isMoved = true;
+          g.rationale = `Moved from T04 to T28 (Neutral Zone, 5/10) during incremental Late RSVP re-solve to keep the 5 incoming Malhotra Family members together at warm-zone T04.`;
+        });
+
+        const malhotraAdditions = [
+          { name: "Raghav Malhotra", role: "Cousin", elder: false, wheelchair: false },
+          { name: "Tara Malhotra", role: "Aunt / Uncle", elder: true, wheelchair: false },
+          { name: "Kabir Malhotra", role: "Cousin", elder: false, wheelchair: false },
+          { name: "Nandini Malhotra", role: "Aunt / Uncle", elder: false, wheelchair: false },
+          { name: "Aryan Malhotra", role: "Cousin", elder: false, wheelchair: false }
+        ];
+
+        malhotraAdditions.forEach(m => {
+          const newG = makeGuest({
+            name: m.name,
+            familyId: "FAM-001",
+            side: "Bride",
+            role: m.role,
+            elder: m.elder,
+            warmRequest: true,
+            rsvp: "Late RSVP",
+            tableId: "T04",
+            isNew: true,
+            rationale: `Added via Late RSVP (+5 Malhotra Family) and placed at T04 (Warm Zone, 10/10) adjacent to matriarch Dadi Kamla (T01), with 4 non-elder guests shifted minimally to T28.`
+          });
+          guests.push(newG);
+          state.selectedGuestId = newG.id;
+        });
+
+        renderAll();
+      }
+
+      function resetAll() {
+        while (guests.length > 400) guests.pop();
+        guests.forEach(g => {
+          if (g.isMoved && g.movedFrom) {
+            g.tableId = g.movedFrom;
+            g.isMoved = false;
+            g.movedFrom = null;
+          }
+        });
+        state.lateRsvpApplied = false;
+        state.selectedGuestId = guests[0].id;
+        renderAll();
+      }
+
+      // Event Listeners
+      document.getElementById("data-mode-toggle").addEventListener("click", () => {
+        state.mockMode = !state.mockMode;
+        document.getElementById("data-mode-label").textContent = state.mockMode ? "Mock Mode" : "Live API";
+      });
+
+      document.getElementById("btn-late-rsvp").addEventListener("click", applyLateRsvp);
+      document.getElementById("btn-resolve").addEventListener("click", renderAll);
+      document.getElementById("btn-reset").addEventListener("click", resetAll);
+
+      document.getElementById("toggle-diff-details").addEventListener("click", () => {
+        state.diffExpanded = !state.diffExpanded;
+        document.getElementById("diff-details-body").hidden = !state.diffExpanded;
+        document.getElementById("toggle-diff-label").textContent = state.diffExpanded ? "Collapse details" : "Expand details";
+        document.getElementById("toggle-diff-icon").textContent = state.diffExpanded ? "expand_less" : "expand_more";
+      });
+
+      // Tabs
+      document.querySelectorAll(".workspace-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const targetId = tab.getAttribute("aria-controls");
+          document.querySelectorAll(".workspace-tab").forEach(t => {
+            const active = t === tab;
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.tabIndex = active ? 0 : -1;
+            t.className = "workspace-tab inline-flex items-center gap-sm px-lg py-sm rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change " +
+              (active ? "bg-light-surface-container-lowest text-light-primary shadow-sm" : "text-light-on-surface-variant hover:text-light-on-surface");
+          });
+          ["panel-floor", "panel-guests", "panel-rules"].forEach(pid => {
+            document.getElementById(pid).hidden = pid !== targetId;
+          });
+        });
+      });
+
+      // Floor Filters & Search
+      document.querySelectorAll(".floor-filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.floorFilter = chip.dataset.floorFilter;
+          document.querySelectorAll(".floor-filter-chip").forEach(c => {
+            const pressed = c === chip;
+            c.setAttribute("aria-pressed", pressed ? "true" : "false");
+            c.className = "floor-filter-chip px-md py-xs rounded-full font-label text-label-md transition-colors duration-state-change " +
+              (pressed ? "bg-light-primary text-light-on-primary" : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low");
+          });
+          renderFloorPlan();
+        });
+      });
+
+      document.getElementById("floor-search").addEventListener("input", e => {
+        state.floorSearch = e.target.value;
+        renderFloorPlan();
+      });
+
+      // Guest Filters & Search
+      document.querySelectorAll(".guest-filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.guestFilter = chip.dataset.guestFilter;
+          state.guestPage = 1;
+          document.querySelectorAll(".guest-filter-chip").forEach(c => {
+            const pressed = c === chip;
+            c.setAttribute("aria-pressed", pressed ? "true" : "false");
+            c.className = "guest-filter-chip px-md py-xs rounded-full font-label text-label-md " +
+              (pressed ? "bg-light-primary text-light-on-primary" : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant");
+          });
+          renderGuestList();
+        });
+      });
+
+      document.getElementById("guest-search").addEventListener("input", e => {
+        state.guestSearch = e.target.value;
+        state.guestPage = 1;
+        renderGuestList();
+      });
+
+      document.getElementById("guest-prev-page").addEventListener("click", () => {
+        if (state.guestPage > 1) { state.guestPage--; renderGuestList(); }
+      });
+      document.getElementById("guest-next-page").addEventListener("click", () => {
+        state.guestPage++;
+        renderGuestList();
+      });
+
+      // Delegated clicks & changes
+      document.addEventListener("click", e => {
+        const guestBtn = e.target.closest("[data-select-guest]");
+        if (guestBtn) {
+          state.selectedGuestId = guestBtn.dataset.selectGuest;
+          renderFloorPlan();
+          renderInspector();
+          return;
+        }
+        const jumpBtn = e.target.closest("[data-jump-table]");
+        if (jumpBtn) {
+          document.getElementById("tab-floor").click();
+          const card = document.getElementById("table-card-" + jumpBtn.dataset.jumpTable);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        const unpinBtn = e.target.closest("[data-unpin-guest]");
+        if (unpinBtn) {
+          const g = guests.find(item => item.id === unpinBtn.dataset.unpinGuest);
+          if (g) { g.pinnedTable = null; renderAll(); }
+        }
+      });
+
+      document.addEventListener("change", e => {
+        if (e.target.id === "inspector-pin-select") {
+          const g = guests.find(item => item.id === e.target.dataset.guestId);
+          if (g) {
+            g.pinnedTable = e.target.value || null;
+            if (g.pinnedTable) g.tableId = g.pinnedTable;
+            renderAll();
+          }
+        } else if (e.target.dataset.pinGuest) {
+          const g = guests.find(item => item.id === e.target.dataset.pinGuest);
+          if (g) {
+            g.pinnedTable = e.target.value || null;
+            if (g.pinnedTable) g.tableId = g.pinnedTable;
+            renderAll();
+          }
+        } else if (e.target.dataset.rsvpGuest) {
+          const g = guests.find(item => item.id === e.target.dataset.rsvpGuest);
+          if (g) {
+            g.rsvp = e.target.value;
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById("add-separation-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const a = document.getElementById("sep-guest-a").value.trim();
+        const b = document.getElementById("sep-guest-b").value.trim();
+        if (a && b) {
+          separationPairs.push({ a, b });
+          document.getElementById("sep-guest-a").value = "";
+          document.getElementById("sep-guest-b").value = "";
+          renderRules();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>

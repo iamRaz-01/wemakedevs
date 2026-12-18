@@ -1,14 +1,4 @@
-import React from "react";
-import {
-  Accessibility,
-  ArrowRight,
-  CheckCircle2,
-  Flame,
-  ShieldAlert,
-  Sparkles,
-  Users,
-  Wind,
-} from "lucide-react";
+import React, { useState } from "react";
 import type { LateRsvpDiffPayload, SeatingPlan } from "../types";
 
 interface ScoreCardProps {
@@ -24,214 +14,216 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
   onSelectGuest,
   onFocusTable,
 }) => {
+  const [diffExpanded, setDiffExpanded] = useState(true);
   const { metrics } = plan;
-  const warmPct =
-    metrics.warmRequestsTotal > 0
-      ? Math.round((metrics.warmRequestsSatisfied / metrics.warmRequestsTotal) * 100)
-      : 100;
-  const seatPct =
-    metrics.totalCapacity > 0
-      ? Math.round((metrics.totalSeatUnitsUsed / metrics.totalCapacity) * 100)
-      : 0;
 
   return (
-    <section className="space-y-4">
-      {/* 6 Dimensional KPI Cards */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-slate-200/80 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Solver
+    <>
+      {/* Top KPI Score Strip (6 Metrics) */}
+      <section
+        aria-label="Solver Key Performance Indicators"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-md items-stretch"
+      >
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Solver Status &amp; Speed
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <Sparkles className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-xl font-bold text-slate-900">
-              {plan.solverStatus}
-            </span>
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-              {plan.solveTimeMs}ms
+            <span className="material-symbols-outlined text-[18px] text-success" aria-hidden="true">
+              verified
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-500">Plan {plan.planId}</div>
-        </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {plan.solverStatus} &middot; {plan.solveTimeMs} ms
+          </p>
+        </article>
 
-        <div className="rounded-2xl border border-slate-200/80 border-t-4 border-t-violet-500 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Seated
-            </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-              <Users className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="mt-2 font-display text-xl font-bold tabular-nums text-slate-900">
-            {metrics.totalGuests} guests
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-slate-500">
-            <span>
-              {metrics.totalSeatUnitsUsed}/{metrics.totalCapacity} units
-            </span>
-            <span className="font-semibold text-violet-700">{seatPct}%</span>
-          </div>
-        </div>
-
-        <div
-          className={`rounded-2xl border border-slate-200/80 border-t-4 bg-white p-4 shadow-sm transition hover:shadow-md ${
-            metrics.hardViolations === 0 ? "border-t-emerald-500" : "border-t-rose-500"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Violations
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Guests Seated &amp; Capacity
             </span>
             <span
-              className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-                metrics.hardViolations === 0
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-rose-50 text-rose-600"
-              }`}
+              className="material-symbols-outlined text-[18px] text-light-primary"
+              aria-hidden="true"
             >
-              {metrics.hardViolations === 0 ? (
-                <CheckCircle2 className="h-3.5 w-3.5" />
-              ) : (
-                <ShieldAlert className="h-3.5 w-3.5" />
-              )}
+              groups
             </span>
           </div>
-          <div
-            className={`mt-2 font-display text-xl font-bold tabular-nums ${
-              metrics.hardViolations === 0 ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {metrics.hardViolations} hard
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">
-            {metrics.familiesSplit} families split
-          </div>
-        </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {metrics.totalGuests} guests &middot; {metrics.totalSeatUnitsUsed} /{" "}
+            {metrics.totalCapacity} units
+          </p>
+        </article>
 
-        <div className="rounded-2xl border border-slate-200/80 border-t-4 border-t-teal-500 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Wheelchairs
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Hard Violations &amp; Splits
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
-              <Accessibility className="h-3.5 w-3.5" />
+            <span
+              className={`material-symbols-outlined text-[18px] ${
+                metrics.hardViolations === 0 ? "text-success" : "text-light-error"
+              }`}
+              aria-hidden="true"
+            >
+              gavel
             </span>
           </div>
-          <div className="mt-2 font-display text-xl font-bold tabular-nums text-slate-900">
-            {metrics.wheelchairsSeated} seated
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">Accessible clearance</div>
-        </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {metrics.hardViolations} violations &middot; {metrics.familiesSplit} families split
+          </p>
+        </article>
 
-        <div className="rounded-2xl border border-slate-200/80 border-t-4 border-t-sky-500 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Draught Shield
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Wheelchairs Seated
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-              <Wind className="h-3.5 w-3.5" />
+            <span
+              className="material-symbols-outlined text-[18px] text-light-primary"
+              aria-hidden="true"
+            >
+              accessible
             </span>
           </div>
-          <div className="mt-2 font-display text-xl font-bold tabular-nums text-slate-900">
-            {metrics.noDraughtProtected} elders
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">Clear of cold doors</div>
-        </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {metrics.wheelchairsSeated} seated at accessible tables
+          </p>
+        </article>
 
-        <div className="rounded-2xl border border-slate-200/80 border-t-4 border-t-amber-500 bg-white p-4 shadow-sm transition hover:shadow-md">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Warm Match
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Draught Shielded
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-              <Flame className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="mt-2 font-display text-xl font-bold tabular-nums text-slate-900">
-            {metrics.warmRequestsSatisfied}
-            <span className="text-sm font-medium text-slate-400">
-              {" "}
-              / {metrics.warmRequestsTotal}
+            <span
+              className="material-symbols-outlined text-[18px] text-warm-zone"
+              aria-hidden="true"
+            >
+              shield
             </span>
           </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-            <span>140 warm cap</span>
-            <span className="font-semibold text-amber-700">{warmPct}%</span>
-          </div>
-        </div>
-      </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {metrics.noDraughtProtected} elders away from doors
+          </p>
+        </article>
 
-      {/* Vibrant Late-RSVP Re-Solve Diff Card */}
+        <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col justify-between gap-xs">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              Warm Requests Satisfied
+            </span>
+            <span
+              className="material-symbols-outlined text-[18px] text-warm-zone"
+              aria-hidden="true"
+            >
+              local_fire_department
+            </span>
+          </div>
+          <p className="font-headline text-headline-sm text-light-on-surface tabular-nums text-balance">
+            {metrics.warmRequestsSatisfied} / {metrics.warmRequestsTotal} &middot; 140 warm cap
+          </p>
+        </article>
+      </section>
+
+      {/* Expandable "Late RSVP Re-Solved" Diff Banner */}
       {diff && (
-        <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-rose-50/70 p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
-                Late RSVP Re-Solved
+        <section
+          aria-label="Late RSVP Re-Solved Diff Summary"
+          className="bg-light-secondary-container border border-light-outline-variant rounded-lg p-md shadow-sm flex flex-col gap-md"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-md">
+            <div className="flex items-center gap-sm flex-wrap">
+              <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  bolt
+                </span>
+                <span>Late RSVP Re-Solved</span>
               </span>
-              <span className="text-slate-700">
-                <strong className="text-slate-900">{diff.summary.unchangedCount}</strong> guests
-                kept in place &middot;{" "}
-                <strong className="text-emerald-700">+{diff.summary.addedCount}</strong> added
-                &middot; <strong className="text-amber-700">{diff.summary.movedCount}</strong>{" "}
-                shifted
+              <span className="font-label text-label-lg text-light-on-secondary-container tabular-nums">
+                {diff.summary.unchangedCount} unchanged &middot; +{diff.summary.addedCount} added
+                &middot; {diff.summary.movedCount} shifted
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-medium text-slate-500">Jump to table:</span>
+            <div className="flex items-center gap-sm flex-wrap">
+              <span className="text-body-sm text-light-on-secondary-container">
+                Impacted tables:
+              </span>
               {diff.summary.tablesImpacted.map((tid) => (
                 <button
                   key={tid}
                   type="button"
                   onClick={() => onFocusTable(tid)}
-                  className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-600 hover:text-white"
+                  className="px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface hover:border-light-primary transition-colors"
                 >
                   {tid}
                 </button>
               ))}
+              <button
+                type="button"
+                aria-expanded={diffExpanded}
+                onClick={() => setDiffExpanded((v) => !v)}
+                className="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low"
+              >
+                <span>{diffExpanded ? "Collapse details" : "Expand details"}</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {diffExpanded ? "expand_less" : "expand_more"}
+                </span>
+              </button>
             </div>
           </div>
 
-          <div className="mt-3 grid gap-3 border-t border-indigo-100 pt-3 sm:grid-cols-2">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-semibold text-emerald-700">Added:</span>
-              {diff.added.map((item) => (
-                <button
-                  key={item.guestId}
-                  type="button"
-                  onClick={() => onSelectGuest(item.guestId)}
-                  className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900 transition hover:border-emerald-400"
-                >
-                  + {item.name} ({item.toTableId})
-                </button>
-              ))}
-            </div>
+          {diffExpanded && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-md pt-sm border-t border-light-outline-variant">
+              <div className="flex flex-col gap-xs">
+                <span className="font-label text-label-sm text-light-on-secondary-container">
+                  Added Late Family (+{diff.added.length})
+                </span>
+                <div className="flex flex-wrap gap-xs">
+                  {diff.added.map((item) => (
+                    <button
+                      key={item.guestId}
+                      type="button"
+                      onClick={() => onSelectGuest(item.guestId)}
+                      className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary"
+                    >
+                      <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary">
+                        +New
+                      </span>
+                      <span>
+                        {item.name} &rarr; {item.toTableId}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="font-semibold text-amber-800">Shifted:</span>
-              {diff.moved.map((item) => (
-                <button
-                  key={item.guestId}
-                  type="button"
-                  onClick={() => onSelectGuest(item.guestId)}
-                  className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950 transition hover:border-amber-400"
-                >
-                  <span>{item.name}</span>
-                  <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-amber-800">
-                    {item.fromTableId} <ArrowRight className="h-2.5 w-2.5" /> {item.toTableId}
-                  </span>
-                </button>
-              ))}
+              <div className="flex flex-col gap-xs">
+                <span className="font-label text-label-sm text-light-on-secondary-container">
+                  Shifted Guests ({diff.moved.length} minimal-perturbation moves)
+                </span>
+                <div className="flex flex-wrap gap-xs">
+                  {diff.moved.map((item) => (
+                    <button
+                      key={item.guestId}
+                      type="button"
+                      onClick={() => onSelectGuest(item.guestId)}
+                      className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary"
+                    >
+                      <span>{item.name}:</span>
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                        {item.fromTableId} &rarr; {item.toTableId}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          )}
+        </section>
       )}
-    </section>
+    </>
   );
 };

@@ -1,7 +1,7 @@
 # Shaadi Seating Solver — Shift Handoff
 
-**Last updated:** 2026-12-18 22:55 IST  
-**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `0b29471`)  
+**Last updated:** 2026-12-18 23:06 IST  
+**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `f451e77`)  
 **Deadline context:** 53-hour hackathon, 3-person shifts, local-first (no AWS creds needed locally).
 
 ---
@@ -20,9 +20,9 @@
   - Live `seed=42` solve verified: `78/78` multi-member families kept together, `24/25` elderly in `warm`, `0` elderly/cold-sensitive in `draughty`, grandparents in `T01`/`T02` warm accessible, feuding uncles separated at `T13`/`T14`.
 - **React + TypeScript + Tailwind Web App (`web/`)**
   - Single data module `web/src/api.ts` (+ `web/src/types.ts`, `web/.env.example`) switching cleanly between `/web/mock/*.json` (`VITE_API_BASE_URL` unset or `VITE_USE_MOCK=true`) and a live REST base URL (`VITE_API_BASE_URL=http://localhost:8000`, `VITE_USE_MOCK=false`) with zero component edits.
-  - Modern Midnight Indigo / Slate / Teal / Rose-Amber UI (`Outfit` + `Inter` + `JetBrains Mono`) across all 6 screens:
+  - Google Stitch Botanical Teal (`#005C55`), Warm Terracotta (`#8F4C30`), Cool Steel (`#1D5B85`) UI on `#F7FAF8` (`Space Grotesk` + `Geist` + `Space Mono`, Material Symbols Outlined) across all 6 screens:
     1. `web/src/components/FloorPlan.tsx`: 45-table hall layout coloured by zone (`warm`, `neutral`, `draughty`), wheelchair-accessible markers, stage/heaters/doors framing, zone/impacted filters, search, and clickable guest chips (`New`, `Moved`, `Wheelchair`, `Conflict`, `Pinned`).
-    2. `web/src/components/GuestList.tsx`: Searchable/filterable 400+ guest table with inline RSVP selector (`confirmed`, `late_add`, `cancelled`) and manual table pin dropdown.
+    2. `web/src/components/GuestList.tsx`: Searchable/filterable 400+ guest table with 25-row pagination, inline RSVP selector (`confirmed`, `late_add`, `cancelled`), and manual table pin dropdown.
     3. `web/src/components/ConstraintsPanel.tsx`: Feuding uncles separation status + custom pair adder, wheelchair clearance compliance list, thermal/draught counts, and active pins list.
     4. `web/src/components/WhyHerePanel.tsx`: Sticky `"Why Here"` inspector with solver rationale, Late-RSVP `fromTableId -> toTableId` diff card, pin override, and family member chips.
     5. `web/src/components/ScoreCard.tsx`: Unified editorial live metric strip + calm Late-RSVP diff banner.
@@ -91,7 +91,7 @@ node -e "const e=require('./web/mock/event.json'), p=require('./web/mock/solved-
 ## 4. Decisions Made and Why
 
 1. **Single `web/src/api.ts` boundary:** Zero components import `/web/mock/*.json`; flipping `VITE_API_BASE_URL` switches the entire UI from mocks to live FastAPI/API Gateway without touching components.
-2. **Modern Indigo & Slate UI (`web/src/`):** Replaced the maroon/sandal palette and serif typography with a high-contrast Indigo/Slate/Teal/Rose-Amber command-center aesthetic (`Outfit` + `Inter`), dimensional KPI cards, zone-accented table cards, and clear `New`/`Moved` badges.
+2. **Google Stitch Botanical Teal & Terracotta UI (`web/src/`):** Ported from `web/code.html` with high-contrast Material-inspired surface tokens (`#005C55`, `#8F4C30`, `#1D5B85`, `#F7FAF8`), `Space Grotesk` + `Geist` + `Space Mono` typography, 25-row Guest List pagination, collapsible Late-RSVP diff banner, and all state wired exclusively through `web/src/api.ts`.
 3. **FastAPI + Mangum locally with In-Memory/JSON (`STORAGE_MODE=local`), DynamoDB in AWS:** Zero AWS credentials or Docker required for local development.
 4. **OR-Tools CP-SAT with `2` seat-units per wheelchair + greedy warm-start hint (`_build_greedy_hint`):** Prevented 38 split families and 5 draughty elders at the 8s cap, achieving `78/78` families together and `0` draughty elders.
 5. **Minimal-disruption re-solve (`stability_keep_bonus=100` + `AddHint`):** Late RSVPs keep `~396` guests stationary so only a small ripple of flexible guests moves.
