@@ -156,3 +156,76 @@ class SolveResult(BaseModel):
     table_summaries: list[TableAssignmentSummary] = Field(default_factory=list)
     score_breakdown: ScoreBreakdown
     conflict_reasons: list[str] = Field(default_factory=list)
+    source_request: SolveRequest | None = Field(default=None, exclude=True)
+
+
+class PlanSnapshot(BaseModel):
+    """Explicit snapshot of a prior solved plan for incremental re-solving."""
+
+    guests: list[Guest]
+    tables: list[Table]
+    constraints: SolverConstraints = Field(default_factory=SolverConstraints)
+    assignments: dict[str, str]
+    weights: SolverWeights = Field(default_factory=SolverWeights)
+    previous_score: ScoreBreakdown | None = None
+    timeout_seconds: float = Field(default=8.0, gt=0.0, le=10.0)
+
+
+class PlanChanges(BaseModel):
+    """Incremental changes to apply on top of a previous seating plan."""
+
+    add_guests: list[Guest] = Field(default_factory=list)
+    drop_guest_ids: list[str] = Field(default_factory=list)
+    add_separate_pairs: list[tuple[str, str]] = Field(default_factory=list)
+    remove_separate_pairs: list[tuple[str, str]] = Field(default_factory=list)
+    add_keep_together: list[str] = Field(default_factory=list)
+    pin_guests: dict[str, str | None] = Field(default_factory=dict)
+    keep_new_families_together: bool = True
+    move_penalty: int = Field(default=500, ge=0)
+
+
+class GuestMove(BaseModel):
+    """Represents a guest moved from one table to another during re-solve."""
+
+    guest_id: str
+    guest_name: str
+    family_id: str
+    from_table_id: str
+    to_table_id: str
+    reason: str
+
+
+class GuestChange(BaseModel):
+    """Represents a guest added or dropped during re-solve."""
+
+    guest_id: str
+    guest_name: str
+    family_id: str
+    from_table_id: str | None = None
+    to_table_id: str | None = None
+    reason: str
+
+
+class PlanDiff(BaseModel):
+    """Structured diff between previous and updated seating plans."""
+
+    unchanged_count: int
+    moved_count: int
+    added_count: int
+    dropped_count: int
+    tables_impacted: list[str] = Field(default_factory=list)
+    moved: list[GuestMove] = Field(default_factory=list)
+    added: list[GuestChange] = Field(default_factory=list)
+    dropped: list[GuestChange] = Field(default_factory=list)
+
+
+class ResolveResult(BaseModel):
+    """Result of resolve_with_changes including the new plan, diff, and scores."""
+
+    status: SolveStatus
+    plan: SolveResult
+    diff: PlanDiff
+    new_score: ScoreBreakdown
+    previous_score: ScoreBreakdown | None = None
+    score_delta: int | None = None
+    conflict_reasons: list[str] = Field(default_factory=list)

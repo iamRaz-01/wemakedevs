@@ -2,11 +2,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from .cp_sat_solver import solve_seating
+from .cp_sat_solver import resolve_with_changes, solve_seating
 from .generator import generate_wedding_dataset
 from .models import (
     Guest,
     GuestAssignment,
+    GuestChange,
+    GuestMove,
+    PlanChanges,
+    PlanDiff,
+    PlanSnapshot,
+    ResolveResult,
     ScoreBreakdown,
     SolveRequest,
     SolveResult,
@@ -27,6 +33,12 @@ def solve_json(payload: dict[str, Any]) -> dict[str, Any]:
 __all__ = [
     "Guest",
     "GuestAssignment",
+    "GuestChange",
+    "GuestMove",
+    "PlanChanges",
+    "PlanDiff",
+    "PlanSnapshot",
+    "ResolveResult",
     "ScoreBreakdown",
     "SolveRequest",
     "SolveResult",
@@ -35,6 +47,7 @@ __all__ = [
     "Table",
     "TableAssignmentSummary",
     "generate_wedding_dataset",
+    "resolve_with_changes",
     "solve_json",
     "solve_seating",
 ]

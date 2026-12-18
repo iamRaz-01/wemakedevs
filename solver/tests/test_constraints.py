@@ -5,10 +5,13 @@ import pytest
 
 from shaadi_solver import (
     Guest,
+    PlanChanges,
+    PlanSnapshot,
     SolveRequest,
     SolverConstraints,
     Table,
     generate_wedding_dataset,
+    resolve_with_changes,
     solve_json,
     solve_seating,
 )
@@ -251,3 +254,148 @@ def test_seeded_400_guest_generator_and_solve_under_10s() -> None:
         t = table_map[tid]
         assert units <= t.capacity
         assert wc_per_table[tid] <= t.effective_max_wheelchairs
+
+
+def test_resolve_with_changes_late_rsvp_returns_diff_and_new_score() -> None:
+    """Late RSVP family adds new guests into buffer space with minimal or zero moves."""
+    tables = [
+        Table(id="T1", capacity=4, zone="warm", wheelchair_accessible=True),
+        Table(id="T2", capacity=5, zone="neutral", wheelchair_accessible=True),
+    ]
+    initial_guests = [
+        _guest("G1", family_id="F1", age=74, cold_sensitive=True),
+        _guest("G2", family_id="F1", age=72, cold_sensitive=True),
+        _guest("G3", family_id="F2"),
+        _guest("G4", family_id="F2"),
+    ]
+    prev = solve_seating(
+        SolveRequest(
+            guests=initial_guests,
+            tables=tables,
+            constraints=SolverConstraints(keep_together=["F1", "F2"]),
+        )
+    )
+    assert prev.status == "OPTIMAL"
+
+    # Late family of 3 (1 wheelchair = 4 seat-units total) -> forces F2 (at T1/T2) or fits T2
+    changes = PlanChanges(
+        add_guests=[
+            _guest("L1", family_id="F_LATE", age=70, wheelchair=True, cold_sensitive=True, rsvp_status="late_add"),
+            _guest("L2", family_id="F_LATE", age=40, rsvp_status="late_add"),
+            _guest("L3", family_id="F_LATE", age=38, rsvp_status="late_add"),
+        ]
+    )
+    resolved = resolve_with_changes(prev, changes)
+    assert resolved.status in ("OPTIMAL", "FEASIBLE")
+    assert resolved.new_score.hard_constraints_satisfied is True
+    assert resolved.new_score.total_active_guests == 7
+    assert resolved.diff.added_count == 3
+    assert resolved.diff.dropped_count == 0
+    assert resolved.diff.unchanged_count + resolved.diff.moved_count == 4
+    assert all(a.reason for a in resolved.diff.added)
+    assert all(m.reason and m.from_table_id != m.to_table_id for m in resolved.diff.moved)
+    assert resolved.previous_score is not None
+    assert resolved.score_delta is not None
+
+
+def test_resolve_with_changes_dropout_keeps_everyone_else_fixed() -> None:
+    """Dropping a guest vacates their seat without moving any remaining guests."""
+    tables = [
+        Table(id="T1", capacity=4, zone="warm", wheelchair_accessible=False),
+        Table(id="T2", capacity=4, zone="neutral", wheelchair_accessible=False),
+    ]
+    guests = [
+        _guest("G1", family_id="F1", age=72, cold_sensitive=True),
+        _guest("G2", family_id="F1", age=70, cold_sensitive=True),
+        _guest("G3", family_id="F2"),
+        _guest("G4", family_id="F2"),
+    ]
+    prev = solve_seating(
+        SolveRequest(
+            guests=guests,
+            tables=tables,
+            constraints=SolverConstraints(keep_together=["F1", "F2"]),
+        )
+    )
+
+    resolved = resolve_with_changes(prev, PlanChanges(drop_guest_ids=["G3"]))
+    assert resolved.status in ("OPTIMAL", "FEASIBLE")
+    assert resolved.new_score.total_active_guests == 3
+    assert resolved.diff.dropped_count == 1
+    assert resolved.diff.dropped[0].guest_id == "G3"
+    assert "cancelled" in resolved.diff.dropped[0].reason.lower()
+    assert resolved.diff.moved_count == 0
+    assert resolved.diff.unchanged_count == 3
+
+
+def test_resolve_with_changes_new_separation_constraint_minimizes_moves() -> None:
+    """Adding a separation rule between tablemates moves only one guest and explains why."""
+    tables = [
+        Table(id="T1", capacity=4, zone="warm", wheelchair_accessible=False),
+        Table(id="T2", capacity=4, zone="warm", wheelchair_accessible=False),
+    ]
+    guests = [
+        _guest("G1", family_id="F1", age=75, cold_sensitive=True),
+        _guest("G2", family_id="F1", age=73, cold_sensitive=True),
+        _guest("G3", family_id="F2", age=71, cold_sensitive=True),
+        _guest("G4", family_id="F3"),
+    ]
+    # Initially F1 (G1, G2) shares T1 (or same table) -> force G1 and G2 to start together
+    prev = solve_seating(
+        SolveRequest(
+            guests=guests,
+            tables=tables,
+            constraints=SolverConstraints(keep_together=["F1"]),
+        )
+    )
+    prev_map = {a.guest_id: a.table_id for a in prev.assignments}
+    assert prev_map["G1"] == prev_map["G2"]
+
+    # Now add a sudden feud between G1 and G2 -> only 1 of them should move!
+    resolved = resolve_with_changes(
+        prev,
+        PlanChanges(add_separate_pairs=[("G1", "G2")], move_penalty=500),
+    )
+    assert resolved.status in ("OPTIMAL", "FEASIBLE")
+    new_map = {a.guest_id: a.table_id for a in resolved.plan.assignments}
+    assert new_map["G1"] != new_map["G2"]
+    assert resolved.diff.moved_count == 1
+    assert resolved.diff.unchanged_count == 3
+    move = resolved.diff.moved[0]
+    assert "separation" in move.reason.lower()
+
+
+def test_resolve_with_changes_supports_snapshot_dict_and_400_guest_late_rsvp() -> None:
+    """Supports PlanSnapshot dicts and solves a 400-guest late-RSVP shock in <10s."""
+    req = generate_wedding_dataset(seed=42)
+    prev = solve_seating(req)
+    assert prev.status in ("OPTIMAL", "FEASIBLE")
+
+    # Test PlanSnapshot dict round-trip on 400-guest baseline
+    snapshot = PlanSnapshot(
+        guests=req.guests,
+        tables=req.tables,
+        constraints=req.constraints,
+        assignments={a.guest_id: a.table_id for a in prev.assignments},
+        weights=req.weights,
+        previous_score=prev.score_breakdown,
+    )
+
+    late_family = [
+        _guest("G401", family_id="FAM-099", age=74, wheelchair=True, cold_sensitive=True, rsvp_status="late_add"),
+        _guest("G402", family_id="FAM-099", age=71, cold_sensitive=True, rsvp_status="late_add"),
+        _guest("G403", family_id="FAM-099", age=38, rsvp_status="late_add"),
+        _guest("G404", family_id="FAM-099", age=36, rsvp_status="late_add"),
+        _guest("G405", family_id="FAM-099", age=10, cold_sensitive=True, rsvp_status="late_add"),
+    ]
+    resolved = resolve_with_changes(
+        snapshot.model_dump(),
+        PlanChanges(add_guests=late_family, move_penalty=500),
+    )
+    assert resolved.status in ("OPTIMAL", "FEASIBLE")
+    assert resolved.new_score.hard_constraints_satisfied is True
+    assert resolved.new_score.solve_time_ms < 10_000
+    assert resolved.new_score.total_active_guests == 405
+    assert resolved.diff.added_count == 5
+    assert resolved.diff.unchanged_count >= 390
+
