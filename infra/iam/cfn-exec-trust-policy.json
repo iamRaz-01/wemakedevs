@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowCloudFormationServiceOnly",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudformation.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEqualsIfExists": {
+          "aws:SourceAccount": "300877427795"
+        },
+        "ArnLikeIfExists": {
+          "aws:SourceArn": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*"
+        }
+      }
+    }
+  ]
+}

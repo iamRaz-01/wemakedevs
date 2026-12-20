@@ -1,0 +1,112 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PublishTemplatesToExistingCdkS3Bucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::cdk-hnb659fds-assets-300877427795-ap-south-1"
+    },
+    {
+      "Sid": "ReadWriteExistingCdkS3Objects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::cdk-hnb659fds-assets-300877427795-ap-south-1/*"
+    },
+    {
+      "Sid": "EcrAuthToken",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:GetAuthorizationToken"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PublishContainerImageToExistingCdkEcrRepo",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:BatchGetImage",
+        "ecr:CompleteLayerUpload",
+        "ecr:DescribeImages",
+        "ecr:DescribeRepositories",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:InitiateLayerUpload",
+        "ecr:PutImage",
+        "ecr:UploadLayerPart"
+      ],
+      "Resource": "arn:aws:ecr:ap-south-1:300877427795:repository/cdk-hnb659fds-container-assets-300877427795-ap-south-1"
+    },
+    {
+      "Sid": "InspectShaadiSeatingStackAndChangeSets",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:DescribeStacks",
+        "cloudformation:GetStackPolicy",
+        "cloudformation:GetTemplate",
+        "cloudformation:ListStackResources"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*"
+    },
+    {
+      "Sid": "CreateScopedChangeSetsWithRestrictedRoleOnly",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet",
+        "cloudformation:DeleteChangeSet"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*",
+      "Condition": {
+        "StringEquals": {
+          "cloudformation:RoleArn": "arn:aws:iam::300877427795:role/BandhanCfnExecutionRole"
+        },
+        "StringLike": {
+          "cloudformation:ChangeSetName": [
+            "bandhan-*",
+            "arn:aws:cloudformation:ap-south-1:300877427795:changeSet/bandhan-*/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "PassOnlyRestrictedCfnExecutionRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::300877427795:role/BandhanCfnExecutionRole",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "DenyExecutionDestructiveStackOpsAndBootstrapEscalation",
+      "Effect": "Deny",
+      "Action": [
+        "cloudformation:CreateStack",
+        "cloudformation:DeleteStack",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:SetStackPolicy",
+        "cloudformation:UpdateStack",
+        "cloudformation:UpdateTerminationProtection",
+        "iam:PassRole",
+        "sts:AssumeRole"
+      ],
+      "Resource": [
+        "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*",
+        "arn:aws:iam::300877427795:role/cdk-hnb659fds-*",
+        "arn:aws:iam::300877427795:role/BandhanGitHubDeployRole"
+      ]
+    }
+  ]
+}

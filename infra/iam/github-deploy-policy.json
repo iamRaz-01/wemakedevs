@@ -1,0 +1,50 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InspectShaadiSeatingStackAndChangeSets",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:DescribeStacks",
+        "cloudformation:GetStackPolicy",
+        "cloudformation:GetTemplate",
+        "cloudformation:ListStackResources"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*"
+    },
+    {
+      "Sid": "ExecuteOrCleanApprovedBandhanChangeSetOnly",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:ExecuteChangeSet"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*",
+      "Condition": {
+        "StringLike": {
+          "cloudformation:ChangeSetName": [
+            "bandhan-*",
+            "arn:aws:cloudformation:ap-south-1:300877427795:changeSet/bandhan-*/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DenyChangeSetCreationDestructiveOpsAndRolePassing",
+      "Effect": "Deny",
+      "Action": [
+        "cloudformation:CreateChangeSet",
+        "cloudformation:CreateStack",
+        "cloudformation:DeleteStack",
+        "cloudformation:SetStackPolicy",
+        "cloudformation:UpdateStack",
+        "cloudformation:UpdateTerminationProtection",
+        "iam:PassRole",
+        "sts:AssumeRole"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
