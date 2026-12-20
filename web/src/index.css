@@ -101,6 +101,9 @@
   .font-brand {
     font-family: "Newsreader", "Playfair Display", Georgia, serif;
   }
+  .font-splash-brand {
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  }
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;

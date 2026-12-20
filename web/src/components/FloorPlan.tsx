@@ -536,7 +536,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         {/* Interactive Hall SVG */}
         <div className="w-full overflow-hidden rounded-[16px]">
           <svg
-            viewBox={`0 0 1200 ${svgHeight}`}
+            viewBox={`0 -60 1200 ${svgHeight + 60}`}
             role="img"
             aria-label={`Interactive hall floor plan showing ${event.tables.length} round tables`}
             className="w-full h-auto block select-none"
@@ -559,7 +559,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               </marker>
             </defs>
 
-            <rect width="1200" height={svgHeight} rx="16" fill="#0C3B34" />
+            <rect x="0" y="-60" width="1200" height={svgHeight + 60} rx="16" fill="#0C3B34" />
 
             {/* Soft ambient warmth glow around heaters */}
             {(event.venue.heaters ?? []).map((h) => (
@@ -589,29 +589,16 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               </g>
             ))}
 
-            {/* North Mandap / Stage + flanking Diya & Lotus */}
-            {event.venue.stage.x >= 95 && (
-              <image
-                href="/art/diya.png"
-                x={event.venue.stage.x - 82}
-                y={event.venue.stage.y + 1}
-                width={62}
-                height={70}
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              />
-            )}
-            {event.venue.stage.x + event.venue.stage.width + 105 <= 1180 && (
-              <image
-                href="/art/lotus.png"
-                x={event.venue.stage.x + event.venue.stage.width + 18}
-                y={event.venue.stage.y + 5}
-                width={82}
-                height={62}
-                preserveAspectRatio="xMidYMid meet"
-                aria-hidden="true"
-              />
-            )}
+            {/* North Mandap / Stage with a single glowing diya centered above */}
+            <image
+              href="/art/diya.png"
+              x={event.venue.stage.x + event.venue.stage.width / 2 - 31}
+              y={event.venue.stage.y - 76}
+              width={62}
+              height={72}
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            />
             <g>
               <rect
                 x={event.venue.stage.x}

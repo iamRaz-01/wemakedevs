@@ -79,6 +79,7 @@ export default {
       },
       fontFamily: {
         brand: ['"Newsreader"', '"Playfair Display"', "Georgia", "serif"],
+        "splash-brand": ['"Cormorant Garamond"', '"Playfair Display"', "Georgia", "serif"],
         display: ['"Playfair Display"', "Georgia", "serif"],
         headline: ['"Playfair Display"', "Georgia", "serif"],
         body: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],

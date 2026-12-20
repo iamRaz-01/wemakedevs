@@ -89,7 +89,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
 
         <h1
           id="welcome-splash-title"
-          className="font-brand italic text-[46px] sm:text-[60px] leading-[1.05] font-semibold text-light-primary tracking-[-0.015em]"
+          className="font-splash-brand italic text-[54px] sm:text-[70px] leading-[1.0] font-semibold text-light-primary tracking-[0.005em]"
         >
           Bandhan
         </h1>
