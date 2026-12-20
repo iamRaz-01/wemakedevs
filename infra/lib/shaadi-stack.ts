@@ -42,6 +42,7 @@ export class ShaadiSeatingStack extends cdk.Stack {
           "web/public",
           "web/.env",
           "docs",
+          "scripts",
           ".github",
           "README.md",
           "amplify.yml",

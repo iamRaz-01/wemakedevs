@@ -124,6 +124,7 @@ class InMemoryRepo(SeatingRepository):
         self, event_id: str, guest_id: str, pinned_table_id: str | None
     ) -> dict[str, Any] | None:
         with self._lock:
+            self._purge_if_expired(event_id)
             ev = self._events.get(event_id)
             if ev is None:
                 return None
@@ -150,6 +151,7 @@ class InMemoryRepo(SeatingRepository):
 
     def save_plan(self, event_id: str, plan_data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            self._purge_if_expired(event_id)
             ev = self._events.get(event_id)
             if ev is None:
                 raise KeyError(f"Event '{event_id}' not found.")
@@ -165,6 +167,7 @@ class InMemoryRepo(SeatingRepository):
 
     def publish_plan(self, event_id: str, plan_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._purge_if_expired(event_id)
             ev = self._events.get(event_id)
             if ev is None:
                 return None

@@ -990,3 +990,112 @@ def test_validator_reports_exact_locations_and_json_line_col():
     assert over_cap["statusCode"] == 400
     assert "total guests (60, requiring 60 seat-units) exceed total seats (40)" in json.loads(over_cap["body"])["message"]
 
+
+def test_ttl_persistence_preservation_and_expiration_handling(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify Unix-epoch TTL on custom events, non-expiration on default, and logical expiry before sweep."""
+    import time
+    from decimal import Decimal
+    from repositories import DynamoDBRepo
+
+    # 1. InMemoryRepo expiration purges custom events across read/mutation methods, never default
+    mem = InMemoryRepo()
+    default_ev = mem.get_event("shaadi-2026-winter")
+    assert default_ev is not None and "ttl" not in default_ev
+
+    expired_ev = _small_event("custom-expired-1")
+    expired_ev["ttl"] = int(time.time()) - 60
+    mem.save_event(expired_ev)
+    assert mem.get_event("custom-expired-1") is None
+    assert mem.update_guest_pin("custom-expired-1", "G1", "T02") is None
+    assert mem.get_plan("custom-expired-1", "latest") is None
+
+    # 2. DynamoDBRepo TTL persistence, preservation on pin/plan/publish, and logical expiry before sweep
+    class _MockBatch:
+        def __init__(self, store: dict[tuple[str, str], dict]) -> None:
+            self._store = store
+
+        def __enter__(self) -> "_MockBatch":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def put_item(self, Item: dict) -> None:  # noqa: N803
+            self._store[(Item["PK"], Item["SK"])] = dict(Item)
+
+        def delete_item(self, Key: dict) -> None:  # noqa: N803
+            self._store.pop((Key["PK"], Key["SK"]), None)
+
+    class _MockTable:
+        def __init__(self) -> None:
+            self.items: dict[tuple[str, str], dict] = {}
+
+        def batch_writer(self) -> _MockBatch:
+            return _MockBatch(self.items)
+
+        def put_item(self, Item: dict) -> None:  # noqa: N803
+            # Mimic DynamoDB Decimal storage & reject raw floats
+            raw = json.dumps(Item, default=str)
+            assert not any(isinstance(v, float) for v in Item.values())
+            stored = dict(Item)
+            if "ttl" in stored:
+                stored["ttl"] = Decimal(str(stored["ttl"]))
+            self.items[(stored["PK"], stored["SK"])] = stored
+
+        def get_item(self, Key: dict) -> dict:  # noqa: N803
+            item = self.items.get((Key["PK"], Key["SK"]))
+            return {"Item": dict(item)} if item else {}
+
+        def query(self, **kwargs: object) -> dict:
+            # Return all items matching the single custom/default PK stored in this unit test
+            target_pk = getattr(kwargs.get("KeyConditionExpression"), "_values", [None, None])[-1]
+            rows = [dict(v) for (pk, _), v in self.items.items() if target_pk is None or pk == target_pk]
+            return {"Items": rows, "Count": len(rows)}
+
+    repo = DynamoDBRepo.__new__(DynamoDBRepo)
+    mock_table = _MockTable()
+    repo._table_name = "mock-table"
+    repo._key_cls = lambda name: type("_K", (), {"eq": lambda s, val: type("_Expr", (), {"_values": [name, val]})()})()
+    repo._ddb = None
+    repo._table = mock_table
+    repo._seed_event_path = Path("nonexistent-seed.json")
+    repo._seed_plan_path = Path("nonexistent-plan.json")
+
+    # Default event has no TTL
+    default_doc = _small_event("shaadi-2026-winter")
+    repo.save_event(default_doc)
+    assert "ttl" not in mock_table.items[("EVENT#shaadi-2026-winter", "META")]
+    assert "ttl" not in mock_table.items[("EVENT#shaadi-2026-winter", "GUEST#G1")]
+
+    # Custom event stores Unix epoch TTL on META, GUEST#, and PLAN# and preserves it on pin & publish
+    custom_doc = _small_event("custom-abc123")
+    ttl_epoch = int(time.time()) + 86400
+    custom_doc["ttl"] = ttl_epoch
+    repo.save_event(custom_doc)
+    assert mock_table.items[("EVENT#custom-abc123", "META")]["ttl"] == ttl_epoch
+    assert mock_table.items[("EVENT#custom-abc123", "GUEST#G1")]["ttl"] == ttl_epoch
+
+    repo.update_guest_pin("custom-abc123", "G1", "T01")
+    assert int(mock_table.items[("EVENT#custom-abc123", "GUEST#G1")]["ttl"]) == ttl_epoch
+
+    repo.save_plan("custom-abc123", {"planId": "plan-001", "assignments": [], "metrics": {"hardViolations": 0}})
+    assert int(mock_table.items[("EVENT#custom-abc123", "PLAN#plan-001")]["ttl"]) == ttl_epoch
+    assert int(mock_table.items[("EVENT#custom-abc123", "META")]["ttl"]) == ttl_epoch
+
+    published = repo.publish_plan("custom-abc123", "plan-001")
+    assert published is not None and published["published"] is True
+    assert int(mock_table.items[("EVENT#custom-abc123", "PLAN#plan-001")]["ttl"]) == ttl_epoch
+    assert int(mock_table.items[("EVENT#custom-abc123", "META")]["ttl"]) == ttl_epoch
+
+    # Expired custom items still physically present in DynamoDB must return None
+    past_ttl = Decimal(str(int(time.time()) - 120))
+    for k in list(mock_table.items.keys()):
+        if k[0] == "EVENT#custom-abc123":
+            mock_table.items[k]["ttl"] = past_ttl
+
+    assert repo.get_event("custom-abc123") is None
+    assert repo.get_plan("custom-abc123", "latest") is None
+    assert repo.get_plan("custom-abc123", "plan-001") is None
+    assert repo.update_guest_pin("custom-abc123", "G1", "T02") is None
+    assert repo.publish_plan("custom-abc123", "plan-001") is None
+

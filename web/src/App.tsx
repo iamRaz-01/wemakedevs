@@ -23,6 +23,7 @@ import { ScoreCard, buildSummarySentence } from "./components/ScoreCard";
 import { WelcomeModal } from "./components/WelcomeModal";
 import { WhyHerePanel } from "./components/WhyHerePanel";
 import { buildFamilyNameMap } from "./familyNames";
+import { ExportMenu } from "./export/ExportMenu";
 import type {
   Guest,
   LateRsvpDiffPayload,
@@ -543,6 +544,14 @@ export function App() {
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{busyAction === "reset" ? "Starting over..." : "Start over"}</span>
               </button>
+
+              <ExportMenu
+                event={event}
+                plan={plan}
+                diff={diff}
+                familyNames={familyNames}
+                disabled={busyAction !== null}
+              />
             </div>
           </div>
         </section>
