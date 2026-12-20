@@ -127,7 +127,7 @@ Users load the frontend from Amplify and issue API requests directly from their 
 
 Our backend is deployed in the Mumbai region (`ap-south-1`). The Lambda function uses a 2 GB memory allocation and a 30-second timeout. We kept the local and cloud implementations aligned through shared backend handlers and repository abstractions.
 
-To protect the demo, we added runtime Bearer-token checks for state-changing requests, API Gateway rate limits, and seven-day CloudWatch log retention. No AWS credential or runtime Bearer token is embedded in the frontend build.
+The live demo is open with **no authentication** so anyone can test solving and late RSVPs directly against the **shared demo state** (restorable via **Reset demo**). Abuse protection relies on API Gateway throttling (`rateLimit: 5`, `burstLimit: 10`), request size/guest caps (`256 KB` max body, `25` max guests on `/rsvp/late`), and seven-day CloudWatch log retention.
 
 ## Results and Validation
 
@@ -152,7 +152,7 @@ We tested Bandhan locally, inside a Lambda-compatible Docker container, and on t
 | Initial 400-guest solve | Live AWS Lambda | 9.65 s |
 | Late-RSVP re-optimization | Local backend | 4.95 s |
 
-The live AWS solve returned a valid **FEASIBLE** plan with zero hard violations. We also verified live DynamoDB persistence, API health, rejection of unauthorized write requests and frontend-to-backend connectivity. These timings are individual benchmark observations, not latency guarantees.
+The live AWS solve returned a valid **FEASIBLE** plan with zero hard violations. We also verified live DynamoDB persistence, API health, input validation caps, and frontend-to-backend connectivity. These timings are individual benchmark observations, not latency guarantees.
 
 Our regression checks included 12 passing solver tests, 7 passing backend tests, a successful frontend typecheck and production build, and successful CDK synthesis.
 
@@ -162,11 +162,14 @@ Visit [bandhan.amplify.app](https://bandhan.amplify.app).
 
 1. Explore the hall floor plan, guest directory and constraint rules.
 2. Select a guest to understand the reasons behind their seating assignment.
-3. During an authorized demonstration, enter the runtime Bearer token and use **Re-Solve** to generate a plan.
-4. Use **Late RSVP** to introduce five additional guests, then inspect the resulting changes.
-5. Use **Reset** to restore the synthetic baseline event.
+3. Click **Re-Solve** to generate a fresh seating plan (no login or token required).
+4. Use **Late RSVP (+5 Malhotra Family)** or **Add late guests** (name, family, age, wheelchair, cold-sensitive, extra family count) to introduce late guests against any active event and inspect the resulting diff.
+5. Click **Try your own data** to download the 20-guest / 4-table sample template, paste or upload custom wedding JSON (`POST /api/events`, shareable via `?event=<id>`, auto-expiring after 24 hours), solve it live, and inspect **Why Here?** explanations.
+6. Click **Reset demo** to restore the shared baseline event.
 
-The public demo supports read-only exploration. Write operations require an authorized runtime token; we do not publish credentials or tokens in this repository.
+### Custom Event Upload Limits & Template Format
+
+`POST /api/events` accepts `tables`, `guests`, and optional `constraints` (`separate_pairs`, `keep_together`), enforces `256 KB` body size, `<= 500` guests, `<= 60` tables, structural integrity (missing fields, duplicates, unknown table/guest/family IDs), and pre-solve feasibility checks (seat-units vs. capacity, wheelchair slots vs. accessible tables, separation pairs sharing a mandatory `keep_together` family) before persisting a random `custom-...` event with a 24-hour DynamoDB TTL. See [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for the commented 20-guest / 4-table template format.
 
 ## Technology Stack
 
@@ -188,11 +191,11 @@ bandhan/
 ├── backend/     # Local API, Lambda router, handlers, repositories
 ├── web/         # Interactive seating planner and API client
 ├── infra/       # AWS infrastructure definitions
-├── docs/        # API contract and engineering notes
+├── docs/        # API contract, writeup, demo script, and handoff notes
 └── amplify.yml  # Frontend build configuration
 ```
 
-For endpoint schemas and payload examples, see the [API contract](docs/API_CONTRACT.md).
+For endpoint schemas and additional project docs, see the [API contract](docs/API_CONTRACT.md), [architecture plan](docs/PLAN.md), [project writeup](docs/WRITEUP.md), [3-minute demo script](docs/DEMO_SCRIPT.md), and [engineering handoff](docs/HANDOFF.md). Incremental re-solves run through `resolve_with_changes` with heavy move penalties (`move_penalty = 500`) to keep existing guests anchored.
 
 ## Run Locally
 
@@ -228,7 +231,7 @@ $env:VITE_ALLOW_MOCK_FALLBACK="false"
 npm run dev -- --port 5173
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Use the local event data and solver without connecting to AWS.
+Open [http://localhost:5173](http://localhost:5173). Use the local event data and solver without connecting to AWS (no auth required locally or on the public demo).
 
 ### 4. Run the tests
 
@@ -254,7 +257,7 @@ Keep tokens and credentials outside source control. Review billing, IAM permissi
 
 ## What We Learned and What's Next
 
-Building Bandhan taught us that optimization quality is only one part of a practical product. We also needed to account for deployment portability, persistent state, authorization, observability and the way real planners interact with a changing plan.
+Building Bandhan taught us that optimization quality is only one part of a practical product. We also needed to account for deployment portability, persistent state, input caps, throttling, observability and the way real planners interact with a changing plan.
 
 Our current implementation is a hackathon prototype focused on a single synthetic wedding scenario. In the future, we would like to extend it with:
 

@@ -1,6 +1,6 @@
 # Shaadi Seating Solver — 53-Hour Hackathon Plan
 
-**Goal:** Seat 400 winter-wedding guests under hard comfort/accessibility/conflict constraints when everyone wants warm tables, then minimally re-solve on last-minute RSVPs. **Zero auth, zero AWS creds needed locally.**
+**Goal:** Seat 400 winter-wedding guests under hard comfort/accessibility/conflict constraints when everyone wants warm tables, then minimally re-solve on last-minute RSVPs. **Public live demo: no auth, throttled (`rateLimit: 5`, `burstLimit: 10`), input-capped (`256 KB` max request body, `25` max guests on `/rsvp/late`), shared demo state (with a `Reset demo` button) — zero AWS creds needed locally.**
 
 ## 1. Architecture
 
@@ -14,7 +14,7 @@ flowchart LR
   CDK["AWS CDK (Python)"] -.->|"Deploys"| GW & API & DDB
 ```
 
-- **Local-first:** `STORAGE_MODE=local` seeds from `/web/mock/event.json` with zero AWS credentials; frontend can boot offline against `/web/mock/*.json` from hour 1.
+- **Public Demo Guardrails:** Open API with no auth; protected by API Gateway throttling (`5 req/s`, `burstLimit: 10`), request caps (`256 KB` body max, `25` guests max on `/rsvp/late`, clear `400` JSON errors), and a shared demo state with one-click `Reset demo`.
 - **3-Shift Split:** Shift A = Python CP-SAT solver + FastAPI; Shift B = React 2D venue map + explanation/diff UI; Shift C = Local/DynamoDB repo adapter + CDK stack + end-to-end demo polish.
 - **Explicit Cuts:** No login/Cognito, no multi-event CRUD, no drag-seat-index-within-table, no PDF export.
 

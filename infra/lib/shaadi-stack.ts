@@ -11,18 +11,12 @@ export class ShaadiSeatingStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const apiAuthTokenParam = new cdk.CfnParameter(this, "ApiAuthToken", {
-      type: "String",
-      noEcho: true,
-      default: "",
-      description: "Shared Bearer token protecting state-changing API endpoints",
-    });
-
-    // 1. Single-table DynamoDB store (PK = EVENT#<id>, SK = META | GUEST#<id> | PLAN#<id>)
+    // 1. Single-table DynamoDB store (PK = EVENT#<id>, SK = META | GUEST#<id> | PLAN#<id>, 24h TTL on custom events)
     const table = new dynamodb.Table(this, "ShaadiSeatingTable", {
       partitionKey: { name: "PK", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "SK", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      timeToLiveAttribute: "ttl",
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
@@ -58,13 +52,12 @@ export class ShaadiSeatingStack extends cdk.Stack {
         TABLE_NAME: table.tableName,
         SEED_EVENT_PATH: "/var/task/seed/event.json",
         SEED_PLAN_PATH: "/var/task/seed/solved-plan.json",
-        API_AUTH_TOKEN: apiAuthTokenParam.valueAsString,
       },
     });
 
     table.grantReadWriteData(solverLambda);
 
-    // 3. HTTP API Gateway with CORS and throttling sized for 10-concurrency Lambda quota
+    // 3. HTTP API Gateway with open CORS (including Amplify domain) and throttling + burst limit
     const integration = new HttpLambdaIntegration("SolverLambdaIntegration", solverLambda);
 
     const httpApi = new apigwv2.HttpApi(this, "ShaadiHttpApi", {
@@ -73,7 +66,7 @@ export class ShaadiSeatingStack extends cdk.Stack {
       corsPreflight: {
         allowOrigins: ["*"],
         allowMethods: [apigwv2.CorsHttpMethod.ANY],
-        allowHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+        allowHeaders: ["Content-Type", "X-Requested-With"],
       },
     });
 
@@ -90,6 +83,7 @@ export class ShaadiSeatingStack extends cdk.Stack {
     const routes: Array<{ path: string; methods: apigwv2.HttpMethod[] }> = [
       { path: "/health", methods: [apigwv2.HttpMethod.GET] },
       { path: "/api/validate", methods: [apigwv2.HttpMethod.POST] },
+      { path: "/api/events", methods: [apigwv2.HttpMethod.POST] },
       { path: "/api/events/{eventId}", methods: [apigwv2.HttpMethod.GET] },
       { path: "/api/events/{eventId}/validate", methods: [apigwv2.HttpMethod.POST] },
       { path: "/api/events/{eventId}/solve", methods: [apigwv2.HttpMethod.POST] },

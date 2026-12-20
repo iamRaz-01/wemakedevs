@@ -4,7 +4,10 @@ from typing import Any, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from shared.http import PayloadTooLargeError, check_body_size, json_response
+
 from handlers import (
+    create_event_handler,
     get_event_handler,
     get_plan_handler,
     health_handler,
@@ -35,7 +38,7 @@ async def _dispatch_to_lambda(
     path_params: dict[str, str] | None = None,
 ) -> Response:
     """Adapt a FastAPI Request into an API Gateway proxy event and invoke a Lambda handler."""
-    raw_body = (await request.body()).decode("utf-8") if request.method != "GET" else None
+    raw_bytes = await request.body() if request.method != "GET" else b""
     event = {
         "httpMethod": request.method,
         "path": request.url.path,
@@ -43,10 +46,16 @@ async def _dispatch_to_lambda(
         "pathParameters": path_params or {},
         "queryStringParameters": dict(request.query_params),
         "headers": dict(request.headers),
-        "body": raw_body,
+        "body": raw_bytes if raw_bytes else None,
         "isBase64Encoded": False,
     }
-    res = lambda_handler(event, None)
+    try:
+        check_body_size(event)
+        res = lambda_handler(event, None)
+    except PayloadTooLargeError as exc:
+        res = json_response(400, {"error": "PAYLOAD_TOO_LARGE", "message": str(exc)})
+    except ValueError as exc:
+        res = json_response(400, {"error": "BAD_REQUEST", "message": str(exc)})
     return Response(
         content=res.get("body", "{}"),
         status_code=int(res.get("statusCode", 200)),
@@ -63,6 +72,11 @@ async def health(request: Request) -> Response:
 @app.post("/api/validate")
 async def validate_inline(request: Request) -> Response:
     return await _dispatch_to_lambda(request, validate_handler)
+
+
+@app.post("/api/events")
+async def create_event(request: Request) -> Response:
+    return await _dispatch_to_lambda(request, create_event_handler)
 
 
 @app.get("/api/events/{event_id}")

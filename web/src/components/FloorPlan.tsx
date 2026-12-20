@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Accessibility, Ban, Flame, Landmark, Pin, Search, Snowflake } from "lucide-react";
+import { Accessibility, ArrowRight, Ban, Flame, Pin, Search, Snowflake, Users, X } from "lucide-react";
+import { getAvatarColor, getGuestInitials } from "../familyNames";
 import type {
   Guest,
   GuestAssignment,
@@ -14,10 +15,11 @@ interface FloorPlanProps {
   event: WeddingEvent;
   plan: SeatingPlan;
   diff: LateRsvpDiffPayload | null;
+  familyNames: Map<string, string>;
   selectedGuestId: string | null;
   focusedTableId: string | null;
   onSelectGuest: (guestId: string) => void;
-  onVisibleCountChange?: (count: number) => void;
+  onHighlightCountChange?: (count: number) => void;
 }
 
 type ZoneFilter = "all" | "warm" | "neutral" | "draughty" | "wheelchair" | "impacted";
@@ -28,28 +30,75 @@ function normalizeZone(zone: string): "warm" | "neutral" | "draughty" {
   return "neutral";
 }
 
-function getZoneRowLabel(table: WeddingTable): string {
-  const nz = normalizeZone(table.zone);
-  if (nz === "warm") return table.warmthScore >= 10 ? "Mandap Front" : "Heater Row";
-  if (nz === "draughty") return "South Aisle";
-  return table.warmthScore >= 6 ? "Center Pavilion" : "Garden Wing";
+function zoneColors(zone: "warm" | "neutral" | "draughty"): {
+  fill: string;
+  stroke: string;
+  label: string;
+} {
+  if (zone === "warm") {
+    return { fill: "var(--zone-warm)", stroke: "var(--blush)", label: "Warm apricot" };
+  }
+  if (zone === "draughty") {
+    return { fill: "var(--zone-draughty)", stroke: "var(--secondary)", label: "Draughty sage" };
+  }
+  return { fill: "var(--zone-neutral)", stroke: "var(--border-strong)", label: "Neutral sand" };
 }
+
+function shortReasonNote(guest: Guest, zone: "warm" | "neutral" | "draughty"): string {
+  const first = guest.name.split(" ")[0] ?? guest.name;
+  if (guest.wheelchair) {
+    return `${first} sits here · accessible space`;
+  }
+  if (guest.noDraught && zone === "warm") {
+    return `${first} sits here, near the heater`;
+  }
+  if (zone === "warm") {
+    return `${first} sits here, cozy & warm`;
+  }
+  if (zone === "draughty") {
+    return `${first} sits near the doors`;
+  }
+  return `${first} sits with family`;
+}
+
+const TAPE_CLASSES = ["washi-tape", "washi-tape washi-tape-sage", "washi-tape washi-tape-apricot", "washi-tape washi-tape-sand"];
+const CARD_TILTS = ["sm:-rotate-[1.4deg]", "sm:rotate-[1.2deg]", "sm:-rotate-[0.9deg]", "sm:rotate-[1.5deg]"];
 
 export const FloorPlan: React.FC<FloorPlanProps> = ({
   event,
   plan,
   diff,
+  familyNames,
   selectedGuestId,
   focusedTableId,
   onSelectGuest,
-  onVisibleCountChange,
+  onHighlightCountChange,
 }) => {
   const [zoneFilter, setZoneFilter] = useState<ZoneFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [drawerTableId, setDrawerTableId] = useState<string | null>(() => {
+    return focusedTableId ?? event.tables[0]?.tableId ?? null;
+  });
+
+  useEffect(() => {
+    if (focusedTableId) {
+      setDrawerTableId(focusedTableId);
+    }
+  }, [focusedTableId]);
+
+  useEffect(() => {
+    if (!drawerTableId || !event.tables.some((t) => t.tableId === drawerTableId)) {
+      setDrawerTableId(event.tables[0]?.tableId ?? null);
+    }
+  }, [event.tables, drawerTableId]);
 
   const guestById = useMemo(
     () => new Map(event.guests.map((g) => [g.guestId, g])),
     [event.guests]
+  );
+  const tableById = useMemo(
+    () => new Map(event.tables.map((t) => [t.tableId, t])),
+    [event.tables]
   );
   const summaryByTable = useMemo(
     () => new Map<string, TableSummary>(plan.tableSummaries.map((s) => [s.tableId, s])),
@@ -60,8 +109,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
     [plan.assignments]
   );
 
-  const movedGuestIds = useMemo(
-    () => new Set(diff?.moved.map((m) => m.guestId) ?? []),
+  const movedByGuest = useMemo(
+    () => new Map((diff?.moved ?? []).map((m) => [m.guestId, m])),
     [diff]
   );
   const addedGuestIds = useMemo(
@@ -73,20 +122,37 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
     [diff]
   );
 
-  const orderedTables = useMemo(() => {
-    return [...event.tables].sort((a, b) => (a.y !== b.y ? a.y - b.y : a.x - b.x));
-  }, [event.tables]);
+  const selectedGuestTableId = selectedGuestId
+    ? assignmentByGuest.get(selectedGuestId)?.tableId ?? null
+    : null;
+
+  // Locate the two feuding uncles (G011 Chacha Ramesh & G015 Mama Suresh)
+  const uncleLink = useMemo(() => {
+    const uA = guestById.get("G011");
+    const uB = guestById.get("G015");
+    if (!uA || !uB) return null;
+    const tA = tableById.get(assignmentByGuest.get("G011")?.tableId ?? "");
+    const tB = tableById.get(assignmentByGuest.get("G015")?.tableId ?? "");
+    if (!tA || !tB) return null;
+    return {
+      uncleA: { guest: uA, table: tA, shortTag: "Chacha Ramesh" },
+      uncleB: { guest: uB, table: tB, shortTag: "Mama Suresh" },
+      apart: tA.tableId !== tB.tableId,
+    };
+  }, [guestById, tableById, assignmentByGuest]);
 
   const trimmedQuery = searchQuery.trim().toLowerCase();
+  const hasFilterOrSearch = zoneFilter !== "all" || trimmedQuery.length > 0;
 
-  const visibleTables = useMemo(() => {
-    return orderedTables.filter((t) => {
+  const matchingTableIds = useMemo(() => {
+    const matched = new Set<string>();
+    for (const t of event.tables) {
       const nz = normalizeZone(t.zone);
-      if (zoneFilter === "warm" && nz !== "warm") return false;
-      if (zoneFilter === "neutral" && nz !== "neutral") return false;
-      if (zoneFilter === "draughty" && nz !== "draughty") return false;
-      if (zoneFilter === "wheelchair" && !t.wheelchairAccessible) return false;
-      if (zoneFilter === "impacted" && !impactedTables.has(t.tableId)) return false;
+      if (zoneFilter === "warm" && nz !== "warm") continue;
+      if (zoneFilter === "neutral" && nz !== "neutral") continue;
+      if (zoneFilter === "draughty" && nz !== "draughty") continue;
+      if (zoneFilter === "wheelchair" && !t.wheelchairAccessible) continue;
+      if (zoneFilter === "impacted" && !impactedTables.has(t.tableId)) continue;
 
       if (trimmedQuery) {
         const summary = summaryByTable.get(t.tableId);
@@ -95,91 +161,76 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           t.label.toLowerCase().includes(trimmedQuery);
         const guestMatch = (summary?.guestIds ?? []).some((gid) => {
           const g = guestById.get(gid);
+          if (!g) return false;
+          const famName = (familyNames.get(g.familyId) ?? g.familyId).toLowerCase();
           return (
-            g &&
-            (g.name.toLowerCase().includes(trimmedQuery) ||
-              g.guestId.toLowerCase().includes(trimmedQuery) ||
-              g.familyId.toLowerCase().includes(trimmedQuery))
+            g.name.toLowerCase().includes(trimmedQuery) ||
+            famName.includes(trimmedQuery) ||
+            g.familyId.toLowerCase().includes(trimmedQuery)
           );
         });
-        return tableMatch || guestMatch;
+        if (!tableMatch && !guestMatch) continue;
       }
-      return true;
-    });
-  }, [orderedTables, zoneFilter, impactedTables, trimmedQuery, summaryByTable, guestById]);
+      matched.add(t.tableId);
+    }
+    return matched;
+  }, [event.tables, zoneFilter, impactedTables, trimmedQuery, summaryByTable, guestById, familyNames]);
 
   useEffect(() => {
-    onVisibleCountChange?.(visibleTables.length);
-  }, [visibleTables.length, onVisibleCountChange]);
+    onHighlightCountChange?.(matchingTableIds.size);
+  }, [matchingTableIds.size, onHighlightCountChange]);
 
-  const renderGuestChip = (guest: Guest) => {
-    const isSelected = guest.guestId === selectedGuestId;
-    const isMoved = movedGuestIds.has(guest.guestId);
-    const isAdded = addedGuestIds.has(guest.guestId);
-    const isMatch =
-      trimmedQuery.length > 0 &&
-      (guest.name.toLowerCase().includes(trimmedQuery) ||
-        guest.guestId.toLowerCase().includes(trimmedQuery) ||
-        guest.familyId.toLowerCase().includes(trimmedQuery));
-    const assignment = assignmentByGuest.get(guest.guestId);
-    const isConflict = guest.avoidGuestIds.length > 0;
-    const shortName = guest.name.split(" ").slice(0, 2).join(" ");
+  const moveArrows = useMemo(() => {
+    if (!diff?.moved?.length) return [];
+    const grouped = new Map<string, { from: WeddingTable; to: WeddingTable; names: string[] }>();
+    for (const m of diff.moved) {
+      const fromT = tableById.get(m.fromTableId);
+      const toT = tableById.get(m.toTableId);
+      if (!fromT || !toT || fromT.tableId === toT.tableId) continue;
+      const key = `${fromT.tableId}->${toT.tableId}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.names.push(m.name);
+      } else {
+        grouped.set(key, { from: fromT, to: toT, names: [m.name] });
+      }
+    }
+    return Array.from(grouped.values());
+  }, [diff, tableById]);
 
-    const chipClass = isSelected
-      ? "border-light-primary bg-light-primary-tint text-light-on-primary-tint"
-      : isMatch
-        ? "border-light-primary bg-light-surface-container-low text-light-on-surface ring-1 ring-light-primary"
-        : "border-light-outline-variant bg-light-surface-container-low text-light-on-surface";
+  const svgHeight = useMemo(() => {
+    const maxTableY = event.tables.reduce((m, t) => Math.max(m, t.y), 680);
+    return Math.max(820, maxTableY + 135);
+  }, [event.tables]);
 
-    return (
-      <button
-        key={guest.guestId}
-        type="button"
-        onClick={() => onSelectGuest(guest.guestId)}
-        title={`${guest.name} (${guest.familyId})`}
-        className={`inline-flex items-center gap-xs px-sm py-xs rounded-sm border ${chipClass} font-label text-label-sm hover:border-light-primary transition-colors duration-state-change`}
-      >
-        {guest.wheelchair && (
-          <Accessibility className="w-3.5 h-3.5 text-light-primary shrink-0" aria-hidden="true" />
-        )}
-        {isConflict && (
-          <Ban className="w-3.5 h-3.5 text-light-secondary shrink-0" aria-hidden="true" />
-        )}
-        {assignment?.pinned && (
-          <Pin className="w-3 h-3 text-light-primary shrink-0" aria-hidden="true" />
-        )}
-        <span>{shortName}</span>
-        {isAdded && (
-          <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">
-            New
-          </span>
-        )}
-        {isMoved && (
-          <span className="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
-            Moved
-          </span>
-        )}
-      </button>
-    );
-  };
+  const tableRadius = event.tables.length <= 16 ? 50 : 43;
+
+  const drawerTable = drawerTableId ? tableById.get(drawerTableId) ?? null : null;
+  const drawerSummary = drawerTable ? summaryByTable.get(drawerTable.tableId) : undefined;
+  const drawerGuests = useMemo(() => {
+    if (!drawerSummary) return [];
+    return drawerSummary.guestIds
+      .map((gid) => guestById.get(gid))
+      .filter((g): g is Guest => Boolean(g));
+  }, [drawerSummary, guestById]);
 
   return (
     <section className="flex flex-col gap-lg">
-      {/* Floor Plan Filter & Search Toolbar */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+      {/* Filter & Search Toolbar (Peacock Teal active filter chips) */}
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-md shadow-sm flex flex-wrap items-center justify-between gap-md">
         <div
-          className="flex flex-wrap items-center gap-xs"
+          className="flex flex-wrap items-center gap-sm"
           role="group"
-          aria-label="Floor plan zone filters"
+          aria-label="Floor plan highlights"
         >
           {(
             [
-              ["all", "All"],
-              ["warm", "Warm Zone"],
+              ["all", "All tables"],
+              ["warm", "Warm"],
               ["neutral", "Neutral"],
               ["draughty", "Draughty"],
-              ["wheelchair", "Wheelchair Accessible"],
-              ["impacted", "Impacted"],
+              ["wheelchair", "Wheelchair accessible"],
+              ...(diff ? ([["impacted", "Changed after RSVP"]] as Array<[ZoneFilter, string]>) : []),
             ] as Array<[ZoneFilter, string]>
           ).map(([key, label]) => {
             const pressed = zoneFilter === key;
@@ -189,10 +240,10 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 type="button"
                 aria-pressed={pressed}
                 onClick={() => setZoneFilter(key)}
-                className={`px-md py-xs rounded-full font-label text-label-md transition-colors duration-state-change ${
+                className={`sticker-chip px-md py-xs font-label text-label-md ${
                   pressed
-                    ? "bg-light-primary text-light-on-primary"
-                    : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low"
+                    ? "bg-accent text-light-on-primary border-accent"
+                    : "bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container"
                 }`}
               >
                 {label}
@@ -201,226 +252,580 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           })}
         </div>
 
-        <div className="relative min-w-[240px] flex-1 sm:flex-initial">
-          <Search
-            className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search guest, family, or T01–T45..."
-            className="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-          />
+        <div className="flex items-center gap-sm flex-1 sm:flex-initial">
+          <div className="relative min-w-[200px] flex-1 sm:w-64">
+            <Search
+              className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Find guest, family, or table..."
+              className="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+            />
+          </div>
+          {hasFilterOrSearch && (
+            <span className="text-body-sm text-accent font-semibold whitespace-nowrap tabular-nums">
+              {matchingTableIds.size} highlighted
+            </span>
+          )}
         </div>
       </div>
 
-      {/* North Architectural Header: Mandap / Stage flanked by 2 Patio Heaters */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-md items-stretch">
-        <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
-          <Flame className="w-5 h-5 text-on-warm-zone-container shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-label text-label-md text-on-warm-zone-container">
-              {event.venue.heaters[0]?.label ?? "Patio Heater West"}
-            </p>
-            <p className="text-body-sm text-on-warm-zone-container">North-West Radiant Arc</p>
-          </div>
-        </div>
+      {/* Main Split: Deep Plum Night-Time Hall Map + Tilted Guest Note Drawer */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        {/* Deep Plum Hall Map Container */}
+        <div
+          className={`${
+            drawerTable ? "lg:col-span-8" : "lg:col-span-12"
+          } bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-lg shadow-md flex flex-col gap-md`}
+        >
+          <div className="w-full overflow-hidden rounded-[22px] bg-hall-panel p-sm sm:p-md shadow-inner">
+            <svg
+              viewBox={`0 0 1200 ${svgHeight}`}
+              role="img"
+              aria-label={`Interactive hall floor plan showing ${event.tables.length} round tables`}
+              className="w-full h-auto block select-none"
+            >
+              <defs>
+                <radialGradient id="heaterGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#F3C9B4" stopOpacity="0.42" />
+                  <stop offset="100%" stopColor="#F3C9B4" stopOpacity="0" />
+                </radialGradient>
+                <marker
+                  id="moveArrowHead"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5C63" />
+                </marker>
+              </defs>
 
-        <div className="md:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex items-center justify-center gap-sm text-center">
-          <Landmark className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-headline text-headline-sm text-light-on-surface">
-              {event.venue.stage.label} (North)
-            </p>
-            <p className="text-body-sm text-light-on-surface-variant">
-              High-warmth focal rows &middot; T01&ndash;T15
-            </p>
-          </div>
-        </div>
+              <rect width="1200" height={svgHeight} rx="22" fill="#3A2540" />
 
-        <div className="md:col-span-3 bg-warm-zone-container border border-light-outline-variant rounded-lg p-md flex items-center gap-sm">
-          <Flame className="w-5 h-5 text-on-warm-zone-container shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-label text-label-md text-on-warm-zone-container">
-              {event.venue.heaters[1]?.label ?? "Patio Heater East"}
-            </p>
-            <p className="text-body-sm text-on-warm-zone-container">North-East Radiant Arc</p>
-          </div>
-        </div>
-      </div>
+              {/* Soft ambient warmth glow around heaters */}
+              {(event.venue.heaters ?? []).map((h) => (
+                <g key={h.id}>
+                  <circle cx={h.x} cy={h.y} r={h.radius || 220} fill="url(#heaterGlow)" />
+                  <rect
+                    x={h.x - 96}
+                    y={h.y - 118}
+                    width="192"
+                    height="28"
+                    rx="14"
+                    fill="#F3C9B4"
+                    stroke="#FFFDF8"
+                    strokeOpacity="0.55"
+                    strokeWidth="1.5"
+                  />
+                  <text
+                    x={h.x}
+                    y={h.y - 100}
+                    textAnchor="middle"
+                    fill="#2A2230"
+                    fontSize="12.5"
+                    fontWeight="700"
+                  >
+                    Heater · {h.label.replace("Patio Heater ", "")}
+                  </text>
+                </g>
+              ))}
 
-      {/* 45 Interactive Banquet Table Cards */}
-      {visibleTables.length === 0 ? (
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg py-2xl text-center text-body-md text-light-on-surface-variant">
-          No tables match the current filter.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md items-stretch">
-          {visibleTables.map((table) => {
-            const summary = summaryByTable.get(table.tableId);
-            const guestIds = summary?.guestIds ?? [];
-            const used = summary?.seatUnitsUsed ?? 0;
-            const pct = Math.min(100, Math.round((used / table.capacity) * 100));
-            const nz = normalizeZone(table.zone);
-            const isImpacted = impactedTables.has(table.tableId);
-            const isFocused = focusedTableId === table.tableId;
+              {/* North Mandap / Stage */}
+              <g>
+                <rect
+                  x={event.venue.stage.x}
+                  y={event.venue.stage.y}
+                  width={event.venue.stage.width}
+                  height={event.venue.stage.height}
+                  rx="20"
+                  fill="#F4D6CE"
+                  stroke="#FFFDF8"
+                  strokeWidth="2"
+                />
+                <text
+                  x={event.venue.stage.x + event.venue.stage.width / 2}
+                  y={event.venue.stage.y + 34}
+                  textAnchor="middle"
+                  fill="#2A2230"
+                  fontSize="18"
+                  fontWeight="700"
+                >
+                  {event.venue.stage.label}
+                </text>
+                <text
+                  x={event.venue.stage.x + event.venue.stage.width / 2}
+                  y={event.venue.stage.y + 56}
+                  textAnchor="middle"
+                  fill="#2A2230"
+                  fontSize="13"
+                  fontWeight="500"
+                >
+                  Warmest tables near stage &amp; heaters
+                </text>
+              </g>
 
-            const zoneBadgeClass =
-              nz === "warm"
-                ? "bg-warm-zone-container text-on-warm-zone-container"
-                : nz === "draughty"
-                  ? "bg-draught-zone-container text-on-draught-zone-container"
-                  : "bg-light-surface-container text-light-on-surface-variant";
-            const zoneLabel = nz === "warm" ? "Warm" : nz === "draughty" ? "Draughty" : "Neutral";
-
-            return (
-              <article
-                key={table.tableId}
-                id={`table-card-${table.tableId}`}
-                className={`h-full bg-light-surface-container-lowest border rounded-lg p-md shadow-sm flex flex-col gap-sm transition-shadow ${
-                  isImpacted
-                    ? "border-light-secondary ring-2 ring-light-secondary/30"
-                    : isFocused
-                      ? "border-light-primary ring-2 ring-light-primary/30"
-                      : "border-light-outline-variant"
-                }`}
-              >
-                <header className="flex items-center justify-between gap-sm">
-                  <div className="flex items-center gap-xs min-w-0">
-                    <span className="font-mono text-mono-md font-bold text-light-on-surface">
-                      {table.tableId}
-                    </span>
-                    <span className="text-body-sm text-light-on-surface-variant truncate">
-                      {getZoneRowLabel(table)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-xs shrink-0">
-                    {table.wheelchairAccessible && (
-                      <span title={`Wheelchair Accessible (max ${table.maxWheelchairs})`}>
-                        <Accessibility
-                          className="w-4 h-4 text-light-primary"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    )}
-                    <span
-                      className={`px-sm py-xs rounded-full ${zoneBadgeClass} font-label text-label-sm`}
-                    >
-                      {zoneLabel}
-                    </span>
-                  </div>
-                </header>
-
-                <div className="flex flex-col gap-xs">
-                  <div className="flex items-center justify-between text-body-sm text-light-on-surface-variant tabular-nums">
-                    <span>Capacity</span>
-                    <span className="font-mono text-mono-sm">
-                      {used} / {table.capacity} units
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        used > table.capacity ? "bg-light-error" : "bg-light-primary"
-                      }`}
-                      style={{ width: `${pct}%` }}
+              {/* South Entrance Doors (draught zones) */}
+              {(event.venue.doors ?? []).map((d, idx) => {
+                const doorX = d.x ?? (idx === 0 ? 150 : 1050);
+                const doorY = svgHeight - 44;
+                return (
+                  <g key={d.id}>
+                    <rect
+                      x={Math.max(24, Math.min(926, doorX - 125))}
+                      y={doorY - 16}
+                      width="250"
+                      height="34"
+                      rx="14"
+                      fill="#A9C4C0"
+                      stroke="#FFFDF8"
+                      strokeOpacity="0.65"
+                      strokeWidth="1.5"
                     />
-                  </div>
-                </div>
+                    <text
+                      x={Math.max(149, Math.min(1051, doorX))}
+                      y={doorY + 5}
+                      textAnchor="middle"
+                      fill="#2A2230"
+                      fontSize="12.5"
+                      fontWeight="700"
+                    >
+                      Door · {d.label} (Cool draught)
+                    </text>
+                  </g>
+                );
+              })}
 
-                <div className="flex flex-wrap gap-xs pt-xs">
-                  {guestIds.length === 0 ? (
-                    <span className="text-body-sm italic text-light-on-surface-variant">
-                      Open table
-                    </span>
-                  ) : (
-                    guestIds.map((gid) => {
-                      const g = guestById.get(gid);
-                      return g ? renderGuestChip(g) : null;
-                    })
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+              {/* 45 Round Tables */}
+              {event.tables.map((table) => {
+                const summary = summaryByTable.get(table.tableId);
+                const used = summary?.seatUnitsUsed ?? 0;
+                const nz = normalizeZone(table.zone);
+                const colors = zoneColors(nz);
+                const isMatched = matchingTableIds.has(table.tableId);
+                const isDrawerOpen = drawerTable?.tableId === table.tableId;
+                const hasSelectedGuest = selectedGuestTableId === table.tableId;
+                const isImpacted = impactedTables.has(table.tableId);
+                const dimmed = hasFilterOrSearch && !isMatched;
+                const isTealHighlighted =
+                  isDrawerOpen || hasSelectedGuest || isImpacted || (hasFilterOrSearch && isMatched);
 
-      {/* South Footer: 2 Cold Entrance Doors & Legend */}
-      <footer className="flex flex-col gap-md">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-          <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
-            <div className="flex items-center gap-sm">
-              <Snowflake
-                className="w-5 h-5 text-on-draught-zone-container shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-label text-label-md text-on-draught-zone-container">
-                  {event.venue.doors[0]?.label ?? "Cold Entrance Door West (South)"}
-                </p>
-                <p className="text-body-sm text-on-draught-zone-container">
-                  Draught corridor &middot; No elders seated here
-                </p>
-              </div>
-            </div>
-            <span className="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">
-              Draughty
-            </span>
+                return (
+                  <g
+                    key={table.tableId}
+                    transform={`translate(${table.x}, ${table.y})`}
+                    onClick={() => setDrawerTableId(table.tableId)}
+                    style={{
+                      cursor: "pointer",
+                      opacity: dimmed ? 0.25 : 1,
+                      transition: "opacity 160ms ease-out",
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${table.tableId}, ${colors.label}, ${used} of ${table.capacity} seats${
+                      table.wheelchairAccessible ? ", wheelchair accessible" : ""
+                    }`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setDrawerTableId(table.tableId);
+                      }
+                    }}
+                  >
+                    {/* Soft glow behind warm apricot tables */}
+                    {nz === "warm" && (
+                      <circle
+                        r={tableRadius + 7}
+                        fill="#F3C9B4"
+                        fillOpacity="0.22"
+                      />
+                    )}
+
+                    {/* Peacock Teal Selected / Highlight Ring */}
+                    {isTealHighlighted && (
+                      <circle
+                        r={tableRadius + 8}
+                        fill="none"
+                        stroke="#0E5C63"
+                        strokeWidth="6"
+                      />
+                    )}
+
+                    {/* Main Round Table */}
+                    <circle
+                      r={tableRadius}
+                      fill={colors.fill}
+                      stroke={isTealHighlighted ? "#FFFDF8" : colors.stroke}
+                      strokeWidth={isTealHighlighted ? 3 : 2}
+                    />
+
+                    {/* Bold, Dark Table Number (>= 12px) */}
+                    <text
+                      y={-3}
+                      textAnchor="middle"
+                      fill="#2A2230"
+                      fontSize="16"
+                      fontWeight="700"
+                    >
+                      {table.tableId}
+                    </text>
+
+                    {/* Bold Dark Seats Ratio */}
+                    <text
+                      y={16}
+                      textAnchor="middle"
+                      fill="#2A2230"
+                      fontSize="12.5"
+                      fontWeight="600"
+                    >
+                      {used}/{table.capacity}
+                    </text>
+
+                    {/* Wheelchair Accessible Sticker Badge */}
+                    {table.wheelchairAccessible && (
+                      <g transform={`translate(${tableRadius - 9}, ${-tableRadius + 9})`}>
+                        <circle
+                          r="13"
+                          fill="#FFFDF8"
+                          stroke="#0E5C63"
+                          strokeWidth="2"
+                        />
+                        <text
+                          y="4.5"
+                          textAnchor="middle"
+                          fill="#0E5C63"
+                          fontSize="13.5"
+                          fontWeight="700"
+                        >
+                          ♿
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Dotted "kept apart" Arc & Name Tags for the Two Feuding Uncles */}
+              {uncleLink && uncleLink.apart && (() => {
+                const ax = uncleLink.uncleA.table.x;
+                const ay = uncleLink.uncleA.table.y;
+                const bx = uncleLink.uncleB.table.x;
+                const by = uncleLink.uncleB.table.y;
+                const sameRow = Math.abs(ay - by) < 60;
+                const midX = (ax + bx) / 2;
+                const ctrlY = sameRow ? (ay + by) / 2 + 88 : (ay + by) / 2 - 20;
+                const labelY = sameRow ? (ay + by) / 2 + 44 : (ay + by) / 2 - 12;
+                return (
+                  <g style={{ pointerEvents: "none" }}>
+                    <path
+                      d={`M ${ax} ${ay} Q ${midX} ${ctrlY} ${bx} ${by}`}
+                      fill="none"
+                      stroke="#F4D6CE"
+                      strokeWidth="2.4"
+                      strokeDasharray="6 6"
+                    />
+
+                    <g transform={`translate(${midX}, ${labelY})`}>
+                      <rect
+                        x="-48"
+                        y="-13"
+                        width="96"
+                        height="24"
+                        rx="12"
+                        fill="#FFFDF8"
+                        stroke="#5B3A5E"
+                        strokeWidth="1.6"
+                      />
+                      <text
+                        y="4"
+                        textAnchor="middle"
+                        fill="#2A2230"
+                        fontSize="12.5"
+                        fontWeight="700"
+                      >
+                        kept apart
+                      </text>
+                    </g>
+
+                    {[uncleLink.uncleA, uncleLink.uncleB].map((u) => (
+                      <g
+                        key={u.guest.guestId}
+                        transform={`translate(${u.table.x}, ${u.table.y + tableRadius + 15})`}
+                      >
+                        <rect
+                          x="-58"
+                          y="-11"
+                          width="116"
+                          height="22"
+                          rx="11"
+                          fill="#FFFDF8"
+                          stroke="#5B3A5E"
+                          strokeWidth="1.4"
+                        />
+                        <text
+                          y="4"
+                          textAnchor="middle"
+                          fill="#2A2230"
+                          fontSize="12"
+                          fontWeight="700"
+                        >
+                          {u.shortTag}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                );
+              })()}
+
+              {/* Late RSVP Move Trajectory Arrows */}
+              {moveArrows.map(({ from, to, names }) => {
+                const dx = to.x - from.x;
+                const dy = to.y - from.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                const ux = dx / dist;
+                const uy = dy / dist;
+                const x1 = from.x + ux * (tableRadius + 4);
+                const y1 = from.y + uy * (tableRadius + 4);
+                const x2 = to.x - ux * (tableRadius + 8);
+                const y2 = to.y - uy * (tableRadius + 8);
+                const midX = (x1 + x2) / 2 - uy * 26;
+                const midY = (y1 + y2) / 2 + ux * 26;
+                return (
+                  <g key={`${from.tableId}-${to.tableId}`} style={{ pointerEvents: "none" }}>
+                    <path
+                      d={`M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`}
+                      fill="none"
+                      stroke="#0E5C63"
+                      strokeWidth="3.2"
+                      strokeDasharray="7 4"
+                      markerEnd="url(#moveArrowHead)"
+                    />
+                    <rect
+                      x={midX - 42}
+                      y={midY - 12}
+                      width="84"
+                      height="24"
+                      rx="12"
+                      fill="#0E5C63"
+                      stroke="#FFFDF8"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={midX}
+                      y={midY + 4}
+                      textAnchor="middle"
+                      fill="#FFFDF8"
+                      fontSize="12"
+                      fontWeight="600"
+                    >
+                      {names.length} moved
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
 
-          <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg p-md flex items-center justify-between gap-sm">
-            <div className="flex items-center gap-sm">
-              <Snowflake
-                className="w-5 h-5 text-on-draught-zone-container shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-label text-label-md text-on-draught-zone-container">
-                  {event.venue.doors[1]?.label ?? "Cold Entrance Door East (South)"}
-                </p>
-                <p className="text-body-sm text-on-draught-zone-container">
-                  Draught corridor &middot; No elders seated here
-                </p>
-              </div>
+          {/* Sticker-Style Hall Legend */}
+          <div className="flex flex-wrap items-center justify-between gap-sm pt-xs text-body-sm text-light-on-surface">
+            <div className="flex flex-wrap items-center gap-sm">
+              <span className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low">
+                <span className="w-3.5 h-3.5 rounded-full bg-warm-zone border border-light-outline" />
+                Warm apricot
+              </span>
+              <span className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low">
+                <span className="w-3.5 h-3.5 rounded-full bg-neutral-zone border border-light-outline" />
+                Neutral sand
+              </span>
+              <span className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low">
+                <span className="w-3.5 h-3.5 rounded-full bg-draught-zone border border-light-secondary" />
+                Draughty sage
+              </span>
+              <span className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low">
+                <Accessibility className="w-4 h-4 text-accent" aria-hidden="true" />
+                Wheelchair accessible
+              </span>
+              {uncleLink && (
+                <span className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low">
+                  <span className="inline-block w-4 border-t-2 border-dashed border-light-primary" />
+                  Uncles kept apart
+                </span>
+              )}
             </div>
-            <span className="px-sm py-xs rounded-full bg-light-surface-container-lowest text-on-draught-zone-container font-label text-label-sm">
-              Draughty
+            <span className="font-hand text-hand-sm text-accent">
+              Tap any round table to peek inside
             </span>
           </div>
         </div>
 
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-lg py-md flex flex-wrap items-center gap-lg">
-          <span className="font-label text-label-md text-light-on-surface">Legend:</span>
-          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <Accessibility className="w-4 h-4 text-light-primary" aria-hidden="true" />
-            Wheelchair (2 seat-units)
-          </span>
-          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <Ban className="w-4 h-4 text-light-secondary" aria-hidden="true" />
-            Conflict Rule
-          </span>
-          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <Pin className="w-4 h-4 text-light-primary" aria-hidden="true" />
-            Manual Pin
-          </span>
-          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">
-              New
-            </span>
-            Late RSVP Added
-          </span>
-          <span className="inline-flex items-center gap-xs text-body-sm text-light-on-surface-variant">
-            <span className="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
-              Moved
-            </span>
-            Solver Shifted
-          </span>
+        {/* Scrapbook Table Side Drawer with Tilted Initials Note Cards */}
+        {drawerTable && (
+          <aside
+            aria-label={`Table ${drawerTable.tableId} drawer`}
+            className="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-lg shadow-md flex flex-col gap-md"
+          >
+            <header className="flex items-start justify-between gap-sm border-b border-light-outline-variant pb-md">
+              <div className="flex flex-col gap-xs">
+                <div className="flex items-center gap-sm flex-wrap">
+                  <h2 className="font-headline text-headline-md text-light-on-surface">
+                    {drawerTable.tableId} · {drawerTable.label}
+                  </h2>
+                  <span
+                    className="sticker-chip px-sm py-0.5 font-label text-label-sm text-light-on-surface"
+                    style={{ backgroundColor: zoneColors(normalizeZone(drawerTable.zone)).fill }}
+                  >
+                    {zoneColors(normalizeZone(drawerTable.zone)).label}
+                  </span>
+                </div>
+                <p className="text-body-sm text-light-on-surface-variant tabular-nums">
+                  {drawerSummary?.seatUnitsUsed ?? 0} of {drawerTable.capacity} seats filled ·{" "}
+                  {drawerTable.wheelchairAccessible
+                    ? `Wheelchair accessible (max ${drawerTable.maxWheelchairs})`
+                    : "Standard seating"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerTableId(null)}
+                aria-label="Close table drawer"
+                className="p-xs rounded-full text-light-on-surface-variant hover:bg-light-surface-container"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className="flex flex-col gap-md max-h-[500px] overflow-y-auto px-sm py-md scrollbar-thin">
+              {drawerGuests.length === 0 ? (
+                <p className="text-body-sm text-light-on-surface-variant py-md">
+                  No guests seated at this table yet.
+                </p>
+              ) : (
+                drawerGuests.map((g, idx) => {
+                  const isSelected = g.guestId === selectedGuestId;
+                  const moved = movedByGuest.get(g.guestId);
+                  const isAdded = addedGuestIds.has(g.guestId);
+                  const assign = assignmentByGuest.get(g.guestId);
+                  const famLabel = familyNames.get(g.familyId) ?? g.familyId;
+                  const tiltClass = `${CARD_TILTS[idx % CARD_TILTS.length]} sm:hover:rotate-0`;
+                  const tapeClass = TAPE_CLASSES[idx % TAPE_CLASSES.length];
+                  const noteLine = shortReasonNote(g, normalizeZone(drawerTable.zone));
+                  const initials = getGuestInitials(g.name);
+                  const avatarBg = getAvatarColor(g.guestId);
+
+                  return (
+                    <button
+                      key={g.guestId}
+                      type="button"
+                      onClick={() => onSelectGuest(g.guestId)}
+                      className={`relative mt-xs w-full text-left rounded-md border px-md pt-lg pb-md shadow-sm transition-all flex flex-col gap-xs ${tiltClass} ${
+                        isSelected
+                          ? "bg-blush-soft border-accent ring-2 ring-accent/30"
+                          : "bg-light-surface-container-lowest border-light-outline-variant hover:border-accent"
+                      }`}
+                    >
+                      {/* Pastel Washi Tape Strip */}
+                      <span
+                        aria-hidden="true"
+                        className={`${tapeClass} absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm`}
+                      />
+
+                      <div className="flex items-center justify-between gap-sm">
+                        <div className="flex items-center gap-sm min-w-0">
+                          <span
+                            aria-hidden="true"
+                            style={{ backgroundColor: avatarBg }}
+                            className="w-8 h-8 rounded-full text-light-on-primary text-label-sm font-bold flex items-center justify-center shrink-0"
+                          >
+                            {initials}
+                          </span>
+                          <span className="font-bold text-body-md text-light-on-surface truncate">
+                            {g.name}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-xs shrink-0">
+                          {g.wheelchair && (
+                            <span title="Wheelchair (2 seats)">
+                              <Accessibility className="w-4 h-4 text-accent" aria-hidden="true" />
+                            </span>
+                          )}
+                          {g.noDraught && (
+                            <span title="Prefers warm spot away from doors">
+                              <Flame className="w-4 h-4 text-light-primary" aria-hidden="true" />
+                            </span>
+                          )}
+                          {g.avoidGuestIds.length > 0 && (
+                            <span title="Must-have: keep apart">
+                              <Ban className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                            </span>
+                          )}
+                          {assign?.pinned && (
+                            <span title="Locked to this table">
+                              <Pin className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="font-hand text-hand-sm text-accent pl-10 leading-snug">
+                        &ldquo;{noteLine}&rdquo;
+                      </p>
+
+                      <div className="flex items-center justify-between gap-xs text-body-sm text-light-on-surface pl-10 flex-wrap">
+                        <span className="text-light-on-surface-variant">
+                          {famLabel} · {g.role}
+                        </span>
+                        <div className="flex items-center gap-xs">
+                          {isAdded && (
+                            <span className="px-sm py-0.5 rounded-full bg-light-secondary text-light-on-secondary text-label-sm">
+                              Just arrived
+                            </span>
+                          )}
+                          {moved && (
+                            <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface text-label-sm">
+                              {moved.fromTableId}
+                              <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                              {moved.toTableId}
+                            </span>
+                          )}
+                          {!isAdded && !moved && (
+                            <span className="text-body-sm text-light-primary font-semibold">
+                              {g.seatUnits} {g.seatUnits === 1 ? "seat" : "seats"}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <p className="text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-sm flex items-center gap-xs">
+              <Users className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <span>Tap any note card to view it in Meera&apos;s scrapbook note.</span>
+            </p>
+          </aside>
+        )}
+      </div>
+
+      {/* Warmth & Door Comfort Footer Notes */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-md text-body-sm">
+        <div className="bg-warm-zone-container border border-light-outline-variant rounded-lg px-lg py-md flex items-center gap-sm text-light-on-surface">
+          <Flame className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
+          <span>North tables sit near the stage and patio heaters for elders.</span>
         </div>
-      </footer>
+        <div className="bg-draught-zone-container border border-light-outline-variant rounded-lg px-lg py-md flex items-center gap-sm text-light-on-surface">
+          <Snowflake className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+          <span>South tables sit near entrance doors where cool breezes enter.</span>
+        </div>
+      </div>
     </section>
   );
 };

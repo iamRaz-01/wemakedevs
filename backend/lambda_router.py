@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import hmac
-import os
 import re
 from typing import Any, Callable
 
 from handlers import (
+    create_event_handler,
     get_event_handler,
     get_plan_handler,
     health_handler,
@@ -18,7 +17,13 @@ from handlers import (
     update_guest_rsvp_handler,
     validate_handler,
 )
-from shared.http import get_http_method, get_path, json_response
+from shared.http import (
+    PayloadTooLargeError,
+    check_body_size,
+    get_http_method,
+    get_path,
+    json_response,
+)
 
 
 RouteHandler = Callable[[dict[str, Any], Any], dict[str, Any]]
@@ -26,6 +31,7 @@ RouteHandler = Callable[[dict[str, Any], Any], dict[str, Any]]
 _ROUTES: list[tuple[str, re.Pattern[str], RouteHandler]] = [
     ("GET", re.compile(r"^/health/?$"), health_handler),
     ("POST", re.compile(r"^/api/validate/?$"), validate_handler),
+    ("POST", re.compile(r"^/api/events/?$"), create_event_handler),
     ("GET", re.compile(r"^/api/events/(?P<eventId>[^/]+)/?$"), get_event_handler),
     ("POST", re.compile(r"^/api/events/(?P<eventId>[^/]+)/validate/?$"), validate_handler),
     ("POST", re.compile(r"^/api/events/(?P<eventId>[^/]+)/solve/?$"), solve_handler),
@@ -53,44 +59,16 @@ _ROUTES: list[tuple[str, re.Pattern[str], RouteHandler]] = [
 ]
 
 
-_STATE_CHANGING_METHODS = frozenset({"POST", "PATCH", "PUT", "DELETE"})
-
-
-def _is_authorized_mutation(event: dict[str, Any]) -> bool:
-    """Validate Bearer token for state-changing requests when configured or in DynamoDB mode."""
-    expected_token = os.environ.get("API_AUTH_TOKEN", "").strip()
-    storage_backend = os.environ.get("STORAGE_BACKEND", "memory").strip().lower()
-    if not expected_token:
-        # Fail closed in AWS DynamoDB mode; allow local dev/tests when unset.
-        return storage_backend != "dynamodb"
-
-    headers = event.get("headers") or {}
-    auth_header = ""
-    for key, val in headers.items():
-        if str(key).lower() == "authorization":
-            auth_header = str(val or "").strip()
-            break
-
-    if not auth_header.lower().startswith("bearer "):
-        return False
-    provided_token = auth_header[7:].strip()
-    return bool(provided_token) and hmac.compare_digest(provided_token, expected_token)
-
-
 def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
     """AWS Lambda container entrypoint dispatching API Gateway proxy events to handlers."""
     method = get_http_method(event)
     if method == "OPTIONS":
         return json_response(200, {"ok": True})
 
-    if method in _STATE_CHANGING_METHODS and not _is_authorized_mutation(event):
-        return json_response(
-            401,
-            {
-                "error": "UNAUTHORIZED",
-                "message": "Valid Bearer token required for state-changing requests.",
-            },
-        )
+    try:
+        check_body_size(event)
+    except PayloadTooLargeError as exc:
+        return json_response(400, {"error": "PAYLOAD_TOO_LARGE", "message": str(exc)})
 
     path = get_path(event)
     for route_method, pattern, route_fn in _ROUTES:
@@ -102,7 +80,12 @@ def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
             merged_params = dict(event.get("pathParameters") or {})
             merged_params.update(match.groupdict())
             enriched["pathParameters"] = merged_params
-            return route_fn(enriched, context)
+            try:
+                return route_fn(enriched, context)
+            except PayloadTooLargeError as exc:
+                return json_response(400, {"error": "PAYLOAD_TOO_LARGE", "message": str(exc)})
+            except (KeyError, TypeError, ValueError) as exc:
+                return json_response(400, {"error": "BAD_REQUEST", "message": str(exc)})
 
     return json_response(
         404,

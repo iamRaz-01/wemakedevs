@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from threading import RLock
+import time
 from typing import Any
 
 from .base import SeatingRepository
@@ -90,8 +91,22 @@ class InMemoryRepo(SeatingRepository):
         }
         self._state_file_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
+    def _purge_if_expired(self, event_id: str) -> bool:
+        ev = self._events.get(event_id)
+        if ev is None:
+            return False
+        ttl = ev.get("ttl")
+        if event_id != "shaadi-2026-winter" and isinstance(ttl, (int, float)) and time.time() > ttl:
+            self._events.pop(event_id, None)
+            self._plans.pop(event_id, None)
+            self._plan_counters.pop(event_id, None)
+            self._flush_state_file()
+            return True
+        return False
+
     def get_event(self, event_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._purge_if_expired(event_id)
             doc = self._events.get(event_id)
             return copy.deepcopy(doc) if doc is not None else None
 
@@ -121,6 +136,7 @@ class InMemoryRepo(SeatingRepository):
 
     def get_plan(self, event_id: str, plan_id: str) -> dict[str, Any] | None:
         with self._lock:
+            self._purge_if_expired(event_id)
             ev = self._events.get(event_id)
             if ev is None:
                 return None

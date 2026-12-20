@@ -5,9 +5,13 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import time
 from typing import Any
 
 from .base import SeatingRepository
+
+_DEFAULT_EVENT_ID = "shaadi-2026-winter"
+_CUSTOM_TTL_SECONDS = 24 * 60 * 60
 
 
 class DynamoDBRepo(SeatingRepository):
@@ -56,6 +60,14 @@ class DynamoDBRepo(SeatingRepository):
             return {k: DynamoDBRepo._from_ddb(v) for k, v in value.items()}
         return value
 
+    @staticmethod
+    def _ttl_for_event(event_id: str, meta_or_event: dict[str, Any] | None = None) -> int | None:
+        if event_id == _DEFAULT_EVENT_ID:
+            return None
+        if meta_or_event and isinstance(meta_or_event.get("ttl"), int):
+            return int(meta_or_event["ttl"])
+        return int(time.time()) + _CUSTOM_TTL_SECONDS
+
     def get_event(self, event_id: str) -> dict[str, Any] | None:
         pk = self._pk(event_id)
         resp = self._table.query(KeyConditionExpression=self._key_cls("PK").eq(pk))
@@ -85,16 +97,25 @@ class DynamoDBRepo(SeatingRepository):
     def save_event(self, event_data: dict[str, Any]) -> dict[str, Any]:
         eid = event_data["eventId"]
         pk = self._pk(eid)
+        ttl_val = self._ttl_for_event(eid, event_data)
         guests = copy.deepcopy(event_data.get("guests", []))
         meta = copy.deepcopy(event_data)
         meta.pop("guests", None)
 
         with self._table.batch_writer() as batch:
-            batch.put_item(Item={"PK": pk, "SK": "META", "payload": meta})
+            meta_item: dict[str, Any] = {"PK": pk, "SK": "META", "payload": meta}
+            if ttl_val is not None:
+                meta_item["ttl"] = ttl_val
+            batch.put_item(Item=meta_item)
             for g in guests:
-                batch.put_item(
-                    Item={"PK": pk, "SK": f"GUEST#{g['guestId']}", "payload": g}
-                )
+                guest_item: dict[str, Any] = {
+                    "PK": pk,
+                    "SK": f"GUEST#{g['guestId']}",
+                    "payload": g,
+                }
+                if ttl_val is not None:
+                    guest_item["ttl"] = ttl_val
+                batch.put_item(Item=guest_item)
         return copy.deepcopy(event_data)
 
     def update_guest_pin(
@@ -108,7 +129,10 @@ class DynamoDBRepo(SeatingRepository):
             return None
         guest = self._from_ddb(item["payload"])
         guest["pinnedTableId"] = pinned_table_id
-        self._table.put_item(Item={"PK": pk, "SK": sk, "payload": guest})
+        put_item: dict[str, Any] = {"PK": pk, "SK": sk, "payload": guest}
+        if isinstance(item.get("ttl"), int) or event_id != _DEFAULT_EVENT_ID:
+            put_item["ttl"] = int(item.get("ttl") or (int(time.time()) + _CUSTOM_TTL_SECONDS))
+        self._table.put_item(Item=put_item)
         return guest
 
     def get_plan(self, event_id: str, plan_id: str) -> dict[str, Any] | None:
@@ -134,13 +158,22 @@ class DynamoDBRepo(SeatingRepository):
     def save_plan(self, event_id: str, plan_data: dict[str, Any]) -> dict[str, Any]:
         pk = self._pk(event_id)
         pid = plan_data["planId"]
-        self._table.put_item(Item={"PK": pk, "SK": f"PLAN#{pid}", "payload": plan_data})
         meta_resp = self._table.get_item(Key={"PK": pk, "SK": "META"})
         meta_item = meta_resp.get("Item")
-        if meta_item:
-            meta = self._from_ddb(meta_item["payload"])
+        meta = self._from_ddb(meta_item["payload"]) if meta_item else None
+        ttl_val = self._ttl_for_event(event_id, meta)
+
+        plan_item: dict[str, Any] = {"PK": pk, "SK": f"PLAN#{pid}", "payload": plan_data}
+        if ttl_val is not None:
+            plan_item["ttl"] = ttl_val
+        self._table.put_item(Item=plan_item)
+
+        if meta is not None:
             meta["latestPlanId"] = pid
-            self._table.put_item(Item={"PK": pk, "SK": "META", "payload": meta})
+            meta_put: dict[str, Any] = {"PK": pk, "SK": "META", "payload": meta}
+            if ttl_val is not None:
+                meta_put["ttl"] = ttl_val
+            self._table.put_item(Item=meta_put)
         return copy.deepcopy(plan_data)
 
     def publish_plan(self, event_id: str, plan_id: str) -> dict[str, Any] | None:

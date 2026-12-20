@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Accessibility, Pin, Search } from "lucide-react";
+import { getAvatarColor, getGuestInitials } from "../familyNames";
 import type {
   GuestAssignment,
   LateRsvpDiffPayload,
@@ -12,6 +13,7 @@ interface GuestListProps {
   event: WeddingEvent;
   plan: SeatingPlan;
   diff: LateRsvpDiffPayload | null;
+  familyNames: Map<string, string>;
   selectedGuestId: string | null;
   onSelectGuest: (guestId: string) => void;
   onChangeRsvp: (guestId: string, status: RsvpStatus) => void;
@@ -24,6 +26,7 @@ export const GuestList: React.FC<GuestListProps> = ({
   event,
   plan,
   diff,
+  familyNames,
   selectedGuestId,
   onSelectGuest,
   onChangeRsvp,
@@ -62,14 +65,15 @@ export const GuestList: React.FC<GuestListProps> = ({
 
       if (!q) return true;
       const assignedTid = assignmentByGuest.get(g.guestId)?.tableId ?? "";
+      const famName = (familyNames.get(g.familyId) ?? g.familyId).toLowerCase();
       return (
         g.name.toLowerCase().includes(q) ||
-        g.guestId.toLowerCase().includes(q) ||
+        famName.includes(q) ||
         g.familyId.toLowerCase().includes(q) ||
         assignedTid.toLowerCase().includes(q)
       );
     });
-  }, [event.guests, filter, q, movedIds, addedIds, assignmentByGuest]);
+  }, [event.guests, filter, q, movedIds, addedIds, assignmentByGuest, familyNames]);
 
   const pageSize = 25;
   const totalPages = Math.max(1, Math.ceil(filteredGuests.length / pageSize));
@@ -81,15 +85,15 @@ export const GuestList: React.FC<GuestListProps> = ({
   return (
     <section className="flex flex-col gap-lg">
       {/* Filter & Search Bar */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-md shadow-sm flex flex-wrap items-center justify-between gap-md">
         <div className="flex flex-wrap items-center gap-xs" role="group" aria-label="Guest list filters">
           {(
             [
-              ["all", "All"],
+              ["all", "All guests"],
               ["wheelchair", "Wheelchair"],
-              ["elder", "Elderly / No-Draught"],
-              ["late", "Late RSVP"],
-              ["changed", "Moved / Added"],
+              ["elder", "Elders & comfort"],
+              ["late", "Late arrivals"],
+              ["changed", "Moved or added"],
               ["cancelled", "Cancelled"],
             ] as Array<[GuestFilter, string]>
           ).map(([key, label]) => {
@@ -103,10 +107,10 @@ export const GuestList: React.FC<GuestListProps> = ({
                   setFilter(key);
                   setPage(1);
                 }}
-                className={`px-md py-xs rounded-full font-label text-label-md transition-colors ${
+                className={`sticker-chip px-md py-xs font-label text-label-md ${
                   pressed
-                    ? "bg-light-primary text-light-on-primary"
-                    : "bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low"
+                    ? "bg-accent text-light-on-primary border-accent"
+                    : "bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container"
                 }`}
               >
                 {label}
@@ -115,7 +119,7 @@ export const GuestList: React.FC<GuestListProps> = ({
           })}
         </div>
 
-        <div className="relative min-w-[240px] flex-1 sm:flex-initial">
+        <div className="relative min-w-[220px] flex-1 sm:flex-initial">
           <Search
             className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -127,14 +131,14 @@ export const GuestList: React.FC<GuestListProps> = ({
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search guest name, ID, or family..."
+            placeholder="Search guest, family, or table..."
             className="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
           />
         </div>
       </div>
 
-      {/* Paginated Guest Table */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-sm overflow-hidden">
+      {/* Paginated Scrapbook Guest Book */}
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -143,19 +147,19 @@ export const GuestList: React.FC<GuestListProps> = ({
                   Guest
                 </th>
                 <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Family ID
+                  Family
                 </th>
                 <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
                   Needs
                 </th>
                 <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Assigned Table
+                  Table
                 </th>
                 <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
                   RSVP
                 </th>
                 <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Pin Table
+                  Lock table
                 </th>
               </tr>
             </thead>
@@ -165,58 +169,70 @@ export const GuestList: React.FC<GuestListProps> = ({
                 const isSelected = g.guestId === selectedGuestId;
                 const isMoved = movedIds.has(g.guestId);
                 const isAdded = addedIds.has(g.guestId);
+                const familyLabel = familyNames.get(g.familyId) ?? g.familyId;
 
                 return (
                   <tr
                     key={g.guestId}
                     onClick={() => onSelectGuest(g.guestId)}
-                    className={`cursor-pointer transition-colors duration-state-change ${
+                    className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? "bg-light-primary-tint/50"
+                        ? "bg-light-primary-tint"
                         : "hover:bg-light-surface-container-low"
                     }`}
                   >
                     <td className="px-md py-sm">
-                      <div className="flex items-center gap-xs">
-                        <span className="font-medium text-body-md text-light-on-surface">
-                          {g.name}
+                      <div className="flex items-center gap-sm">
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: getAvatarColor(g.guestId) }}
+                          className="w-8 h-8 rounded-full text-light-on-primary text-label-sm font-bold flex items-center justify-center shrink-0"
+                        >
+                          {getGuestInitials(g.name)}
                         </span>
-                        {isAdded && (
-                          <span className="px-xs rounded-sm bg-light-secondary text-light-on-secondary font-label text-label-sm">
-                            New
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-xs flex-wrap">
+                            <span className="font-semibold text-body-md text-light-on-surface">
+                              {g.name}
+                            </span>
+                            {isAdded && (
+                              <span className="px-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
+                                New
+                              </span>
+                            )}
+                            {isMoved && (
+                              <span className="px-xs rounded-full bg-warm-zone-container border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+                                Moved
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-body-sm text-light-on-surface-variant capitalize">
+                            {g.side} side · {g.role}
                           </span>
-                        )}
-                        {isMoved && (
-                          <span className="px-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
-                            Moved
-                          </span>
-                        )}
+                        </div>
                       </div>
-                      <span className="text-body-sm text-light-on-surface-variant font-mono capitalize">
-                        {g.guestId} &middot; {g.side} &middot; {g.role}
-                      </span>
                     </td>
 
-                    <td className="px-md py-sm font-mono text-mono-sm text-light-on-surface-variant">
-                      {g.familyId}
+                    <td className="px-md py-sm text-body-md text-light-on-surface-variant">
+                      {familyLabel}
                     </td>
 
                     <td className="px-md py-sm">
                       <div className="flex flex-wrap gap-xs">
                         {g.wheelchair && (
-                          <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">
-                            <Accessibility className="w-3.5 h-3.5" aria-hidden="true" />
-                            Wheelchair
+                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-light-surface-container text-light-on-surface font-label text-label-sm">
+                            <Accessibility className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                            Wheelchair (2 seats)
                           </span>
                         )}
                         {g.noDraught && (
-                          <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warm-zone-container text-on-warm-zone-container font-label text-label-sm">
-                            No Draught
+                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-warm-zone-container text-light-on-surface font-label text-label-sm">
+                            Warm &amp; quiet
                           </span>
                         )}
                         {g.avoidGuestIds.length > 0 && (
-                          <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-                            Conflict
+                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-light-surface-container text-light-on-surface font-label text-label-sm">
+                            Keep apart
                           </span>
                         )}
                         {!g.wheelchair && !g.noDraught && g.avoidGuestIds.length === 0 && (
@@ -226,7 +242,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                     </td>
 
                     <td className="px-md py-sm">
-                      <span className="inline-flex items-center gap-xs font-mono text-mono-md text-light-primary">
+                      <span className="inline-flex items-center gap-xs font-semibold text-body-md text-light-primary tabular-nums">
                         {g.pinnedTableId && <Pin className="w-3.5 h-3.5" aria-hidden="true" />}
                         {g.rsvpStatus === "cancelled" ? "—" : assignment?.tableId ?? "—"}
                       </span>
@@ -253,7 +269,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                         }
                         className="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-40 focus:outline-none focus:border-light-primary"
                       >
-                        <option value="">Auto</option>
+                        <option value="">Automatic</option>
                         {event.tables.map((t) => (
                           <option key={t.tableId} value={t.tableId}>
                             {t.tableId}
@@ -279,7 +295,7 @@ export const GuestList: React.FC<GuestListProps> = ({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
+              className="sticker-chip px-md py-xs bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
             >
               Previous
             </button>
@@ -287,7 +303,7 @@ export const GuestList: React.FC<GuestListProps> = ({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
+              className="sticker-chip px-md py-xs bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
             >
               Next
             </button>

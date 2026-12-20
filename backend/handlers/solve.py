@@ -8,8 +8,15 @@ from shared.adapter import (
     DEFAULT_EVENT_ID,
     event_to_solve_request,
     solve_result_to_api_plan,
+    validate_event_data,
 )
-from shared.http import get_http_method, get_path_param, json_response, parse_body
+from shared.http import (
+    PayloadTooLargeError,
+    get_http_method,
+    get_path_param,
+    json_response,
+    parse_body,
+)
 
 
 def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
@@ -19,6 +26,8 @@ def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
 
     try:
         body = parse_body(event)
+    except PayloadTooLargeError as exc:
+        return json_response(400, {"error": "PAYLOAD_TOO_LARGE", "message": str(exc)})
     except ValueError as exc:
         return json_response(400, {"error": "INVALID_JSON", "message": str(exc)})
 
@@ -37,18 +46,46 @@ def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
                 {"error": "EVENT_NOT_FOUND", "message": f"Event '{event_id}' does not exist."},
             )
 
-    solve_req = event_to_solve_request(event_data, body=body)
-    result = solve_seating(solve_req)
-    if result.status not in ("OPTIMAL", "FEASIBLE"):
+    report = validate_event_data(event_data)
+    if not report["valid"]:
+        conflicts = report["errors"]
+        summary = "; ".join(c["detail"] for c in conflicts[:3])
         return json_response(
             422,
             {
                 "error": "INFEASIBLE_PLAN",
-                "message": "No valid seating plan satisfies all hard constraints.",
-                "conflicts": [
-                    {"code": "CONSTRAINT_CONFLICT", "detail": reason}
-                    for reason in result.conflict_reasons
-                ],
+                "message": f"Cannot solve seating: {summary}",
+                "conflicts": conflicts,
+            },
+        )
+
+    try:
+        solve_req = event_to_solve_request(event_data, body=body)
+        result = solve_seating(solve_req)
+    except (KeyError, TypeError, ValueError) as exc:
+        return json_response(
+            400,
+            {"error": "INVALID_SOLVE_REQUEST", "message": f"Invalid solve request: {exc}"},
+        )
+    if result.status not in ("OPTIMAL", "FEASIBLE"):
+        conflicts = [
+            {"code": "CONSTRAINT_CONFLICT", "detail": reason}
+            for reason in result.conflict_reasons
+        ]
+        for w in report.get("warnings", []):
+            conflicts.append({"code": w["code"], "detail": w["detail"]})
+        plain_msg = (
+            "No valid seating plan could be found satisfying all hard constraints "
+            "(capacities, wheelchair tables, pins, and separation pairs)."
+        )
+        if conflicts:
+            plain_msg += " Likely conflicts: " + "; ".join(c["detail"] for c in conflicts[:3])
+        return json_response(
+            422,
+            {
+                "error": "INFEASIBLE_PLAN",
+                "message": plain_msg,
+                "conflicts": conflicts,
             },
         )
 

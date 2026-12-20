@@ -362,57 +362,436 @@ def test_seeded_400_guest_seed_and_reset_via_in_memory_repo() -> None:
     assert repo.get_event("shaadi-2026-winter")["guests"][0]["pinnedTableId"] is None
 
 
-def test_lambda_router_bearer_auth_protects_mutations(monkeypatch: pytest.MonkeyPatch) -> None:
-    set_repository(InMemoryRepo(seed_event_path=None, seed_plan_path=None))
-    repo = get_repository()
-    repo.save_event(_small_event("auth-test"))
+def test_open_demo_solve_late_rsvp_and_reset_without_auth(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Solve, late RSVP, and reset succeed with no auth header even when STORAGE_BACKEND=dynamodb."""
+    mem = InMemoryRepo(seed_event_path=None, seed_plan_path=None)
+    mem.save_event(_small_event("open-demo"))
+    set_repository(mem)
 
-    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret-token")
-
-    # GET remains accessible without token
-    health_res = router_handler({"rawPath": "/health", "requestContext": {"http": {"method": "GET"}}})
-    assert health_res["statusCode"] == 200
-
-    # POST without token -> 401
-    unauth_res = router_handler(
-        {
-            "rawPath": "/api/events/auth-test/solve",
-            "requestContext": {"http": {"method": "POST"}},
-            "body": "{}",
-        }
-    )
-    assert unauth_res["statusCode"] == 401
-
-    # POST with wrong token -> 401
-    wrong_res = router_handler(
-        {
-            "rawPath": "/api/events/auth-test/solve",
-            "requestContext": {"http": {"method": "POST"}},
-            "headers": {"authorization": "Bearer wrong-token"},
-            "body": "{}",
-        }
-    )
-    assert wrong_res["statusCode"] == 401
-
-    # POST with valid Bearer token -> 200
-    ok_res = router_handler(
-        {
-            "rawPath": "/api/events/auth-test/solve",
-            "requestContext": {"http": {"method": "POST"}},
-            "headers": {"authorization": "Bearer test-secret-token"},
-            "body": "{}",
-        }
-    )
-    assert ok_res["statusCode"] == 200
-
-    # Fail-closed when STORAGE_BACKEND=dynamodb and API_AUTH_TOKEN is empty
+    # Ensure dynamodb mode does not fail closed at the router when no token is configured
     monkeypatch.setenv("STORAGE_BACKEND", "dynamodb")
-    monkeypatch.delenv("API_AUTH_TOKEN", raising=False)
-    fail_closed_res = router_handler(
+    monkeypatch.setattr("handlers.solve.get_repository", lambda: mem)
+    monkeypatch.setattr("handlers.rsvp.get_repository", lambda: mem)
+
+    solve_res = router_handler(
         {
-            "rawPath": "/api/events/auth-test/solve",
+            "rawPath": "/api/events/open-demo/solve",
             "requestContext": {"http": {"method": "POST"}},
             "body": "{}",
         }
     )
-    assert fail_closed_res["statusCode"] == 401
+    assert solve_res["statusCode"] == 200
+    _assert_cors(solve_res)
+    assert json.loads(solve_res["body"])["solverStatus"] in ("OPTIMAL", "FEASIBLE")
+
+    rsvp_res = router_handler(
+        {
+            "rawPath": "/api/events/open-demo/rsvp/late",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "addGuests": [
+                        {
+                            "guestId": "G_LATE_1",
+                            "name": "Late Auntie",
+                            "familyId": "FAM-LATE",
+                            "side": "groom",
+                            "role": "adult",
+                            "rsvpStatus": "late_add",
+                            "wheelchair": False,
+                            "noDraught": False,
+                            "warmthPreference": 1,
+                            "seatUnits": 1,
+                            "avoidGuestIds": [],
+                            "pinnedTableId": None,
+                            "tags": ["late-rsvp"],
+                        }
+                    ],
+                    "cancelGuestIds": [],
+                }
+            ),
+        }
+    )
+    assert rsvp_res["statusCode"] == 200
+    assert json.loads(rsvp_res["body"])["diff"]["summary"]["addedCount"] == 1
+
+    # Seed default 400-guest InMemoryRepo for reset test (still without any auth header)
+    monkeypatch.delenv("STORAGE_BACKEND", raising=False)
+    set_repository(None)
+    reset_res = router_handler(
+        {
+            "rawPath": "/api/events/shaadi-2026-winter/reset",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert reset_res["statusCode"] == 200
+    assert json.loads(reset_res["body"])["guestCount"] == 400
+
+
+def test_input_validation_rejects_oversized_body_and_30_guest_late_rsvp() -> None:
+    """Reject >256 KB bodies and >25-guest /rsvp/late batches with clear 400 JSON errors."""
+    mem = InMemoryRepo(seed_event_path=None, seed_plan_path=None)
+    mem.save_event(_small_event("cap-test"))
+    set_repository(mem)
+
+    solve_ok = router_handler(
+        {
+            "rawPath": "/api/events/cap-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert solve_ok["statusCode"] == 200
+
+    # 1. Oversized body (> 256 KB) -> 400
+    oversized_body = json.dumps({"padding": "x" * (256 * 1024 + 128)})
+    oversized_res = router_handler(
+        {
+            "rawPath": "/api/events/cap-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": oversized_body,
+        }
+    )
+    assert oversized_res["statusCode"] == 400
+    oversized_payload = json.loads(oversized_res["body"])
+    assert oversized_payload["error"] == "PAYLOAD_TOO_LARGE"
+    assert "256 KB" in oversized_payload["message"]
+
+    # 2. 30-guest late RSVP (> 25 guest cap) -> 400 via Lambda router and FastAPI
+    thirty_guests = [
+        {
+            "guestId": f"G_CAP_{i:02d}",
+            "name": f"Late Guest {i}",
+            "familyId": "FAM-CAP",
+            "side": "bride",
+            "role": "adult",
+            "rsvpStatus": "late_add",
+            "wheelchair": False,
+            "noDraught": False,
+            "warmthPreference": 0,
+            "seatUnits": 1,
+            "avoidGuestIds": [],
+            "pinnedTableId": None,
+        }
+        for i in range(30)
+    ]
+    cap_res = router_handler(
+        {
+            "rawPath": "/api/events/cap-test/rsvp/late",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps({"addGuests": thirty_guests, "cancelGuestIds": []}),
+        }
+    )
+    assert cap_res["statusCode"] == 400
+    cap_payload = json.loads(cap_res["body"])
+    assert cap_payload["error"] == "LATE_RSVP_LIMIT_EXCEEDED"
+    assert "25" in cap_payload["message"]
+
+    async def _check_fastapi_caps() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            r_big = await client.post("/api/events/cap-test/solve", content=oversized_body)
+            assert r_big.status_code == 400
+            assert r_big.json()["error"] == "PAYLOAD_TOO_LARGE"
+
+            r_30 = await client.post(
+                "/api/events/cap-test/rsvp/late",
+                json={"addGuests": thirty_guests, "cancelGuestIds": []},
+            )
+            assert r_30.status_code == 400
+            assert r_30.json()["error"] == "LATE_RSVP_LIMIT_EXCEEDED"
+
+    asyncio.run(_check_fastapi_caps())
+
+
+def test_create_custom_event_stores_solves_expires_and_preserves_default() -> None:
+    """POST /api/events assigns random ID + 24h TTL, does not alter default event, solves & supports /rsvp/late."""
+    set_repository(None)
+    repo = get_repository()
+    default_before = len(repo.get_event("shaadi-2026-winter")["guests"])
+    assert default_before == 400
+
+    custom_payload = {
+        "name": "Judges Test Reception",
+        "tables": [
+            {"tableId": "T1", "capacity": 6, "zone": "warm", "wheelchairAccessible": True},
+            {"tableId": "T2", "capacity": 6, "zone": "neutral", "wheelchairAccessible": False},
+        ],
+        "guests": [
+            {
+                "guestId": "CG1",
+                "name": "Dadi Asha",
+                "familyId": "FAM-A",
+                "age": 76,
+                "wheelchair": True,
+                "cold_sensitive": True,
+            },
+            {
+                "guestId": "CG2",
+                "name": "Chacha Vikram",
+                "familyId": "FAM-A",
+                "age": 52,
+            },
+            {
+                "guestId": "CG3",
+                "name": "Mama Arun",
+                "familyId": "FAM-B",
+                "age": 55,
+            },
+        ],
+        "constraints": {
+            "separate_pairs": [["CG2", "CG3"]],
+            "keep_together": ["FAM-A"],
+        },
+    }
+
+    create_res = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(custom_payload),
+        }
+    )
+    assert create_res["statusCode"] == 201
+    created = json.loads(create_res["body"])
+    custom_id = created["eventId"]
+    assert custom_id.startswith("custom-")
+    assert custom_id != "shaadi-2026-winter"
+    assert created["event"]["ttl"] > 0
+    assert created["expiresAt"]
+
+    # Default event remains untouched (400 guests, no TTL)
+    default_ev = repo.get_event("shaadi-2026-winter")
+    assert len(default_ev["guests"]) == 400
+    assert "ttl" not in default_ev
+
+    # Solve custom event
+    solve_res = router_handler(
+        {
+            "rawPath": f"/api/events/{custom_id}/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert solve_res["statusCode"] == 200
+    solved = json.loads(solve_res["body"])
+    assert solved["solverStatus"] in ("OPTIMAL", "FEASIBLE")
+    assert solved["metrics"]["totalGuests"] == 3
+
+    # Trigger /rsvp/late on custom event
+    late_res = router_handler(
+        {
+            "rawPath": f"/api/events/{custom_id}/rsvp/late",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "addGuests": [
+                        {
+                            "guestId": "CG4",
+                            "name": "Late Cousin",
+                            "familyId": "FAM-B",
+                            "age": 29,
+                            "wheelchair": False,
+                            "cold_sensitive": False,
+                        }
+                    ],
+                    "cancelGuestIds": [],
+                }
+            ),
+        }
+    )
+    assert late_res["statusCode"] == 200
+    assert json.loads(late_res["body"])["diff"]["summary"]["addedCount"] == 1
+
+    # Expired custom event (TTL in the past) is evicted
+    ev_stored = repo._events[custom_id]  # type: ignore[attr-defined]
+    ev_stored["ttl"] = 1
+    assert repo.get_event(custom_id) is None
+
+
+def test_create_custom_event_validation_rules_and_limits() -> None:
+    """POST /api/events rejects missing fields, duplicates, bad refs, >500 guests, >60 tables with clear 400 messages."""
+    set_repository(InMemoryRepo(seed_event_path=None, seed_plan_path=None))
+
+    def _post(body_obj: object) -> tuple[int, dict]:
+        res = router_handler(
+            {
+                "rawPath": "/api/events",
+                "requestContext": {"http": {"method": "POST"}},
+                "body": json.dumps(body_obj),
+            }
+        )
+        return res["statusCode"], json.loads(res["body"])
+
+    # Missing tables
+    sc, err = _post({"guests": [{"guestId": "G1", "name": "A"}]})
+    assert sc == 400 and "tables" in err["message"].lower()
+
+    # Missing guest name
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T1", "capacity": 6}],
+            "guests": [{"guestId": "G1"}],
+        }
+    )
+    assert sc == 400 and "name" in err["message"].lower() and "G1" in err["message"]
+
+    # Duplicate guest ID
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T1", "capacity": 6}],
+            "guests": [{"guestId": "G_DUP", "name": "One"}, {"guestId": "G_DUP", "name": "Two"}],
+        }
+    )
+    assert sc == 400 and "G_DUP" in err["message"]
+
+    # Duplicate table ID
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T_DUP", "capacity": 6}, {"tableId": "T_DUP", "capacity": 6}],
+            "guests": [{"guestId": "G1", "name": "One"}],
+        }
+    )
+    assert sc == 400 and "T_DUP" in err["message"]
+
+    # Unknown table reference in pin
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T1", "capacity": 6}],
+            "guests": [{"guestId": "G1", "name": "One", "pinnedTableId": "T_MISSING"}],
+        }
+    )
+    assert sc == 400 and "T_MISSING" in err["message"]
+
+    # Unknown family reference in keep_together
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T1", "capacity": 6}],
+            "guests": [{"guestId": "G1", "name": "One", "familyId": "FAM-1"}],
+            "constraints": {"keep_together": ["FAM-UNKNOWN"]},
+        }
+    )
+    assert sc == 400 and "FAM-UNKNOWN" in err["message"]
+
+    # Unknown guest reference in separate_pairs
+    sc, err = _post(
+        {
+            "tables": [{"tableId": "T1", "capacity": 6}],
+            "guests": [{"guestId": "G1", "name": "One", "familyId": "FAM-1"}],
+            "constraints": {"separate_pairs": [["G1", "G_GHOST"]]},
+        }
+    )
+    assert sc == 400 and "G_GHOST" in err["message"]
+
+    # Over 60 tables
+    sc, err = _post(
+        {
+            "tables": [{"tableId": f"T{i}", "capacity": 8} for i in range(61)],
+            "guests": [{"guestId": "G1", "name": "One"}],
+        }
+    )
+    assert sc == 400 and "60" in err["message"]
+
+    # Over 500 guests
+    sc, err = _post(
+        {
+            "tables": [{"tableId": f"T{i}", "capacity": 10} for i in range(55)],
+            "guests": [{"guestId": f"G{i}", "name": f"Guest {i}"} for i in range(501)],
+        }
+    )
+    assert sc == 400 and "500" in err["message"]
+
+
+def test_preflight_feasibility_and_infeasible_cp_sat_plain_messages() -> None:
+    """Preflight catches capacity, wheelchair, and mandatory-family separation conflicts; infeasible CP-SAT returns readable conflicts."""
+    mem = InMemoryRepo(seed_event_path=None, seed_plan_path=None)
+    set_repository(mem)
+
+    def _post_event(body_obj: dict) -> tuple[int, dict]:
+        res = router_handler(
+            {
+                "rawPath": "/api/events",
+                "requestContext": {"http": {"method": "POST"}},
+                "body": json.dumps(body_obj),
+            }
+        )
+        return res["statusCode"], json.loads(res["body"])
+
+    # 1. Total seat-units exceed capacity
+    sc, err = _post_event(
+        {
+            "tables": [{"tableId": "T1", "capacity": 2}],
+            "guests": [
+                {"guestId": "G1", "name": "A"},
+                {"guestId": "G2", "name": "B"},
+                {"guestId": "G3", "name": "C"},
+            ],
+        }
+    )
+    assert sc == 400 and "seat-units" in err["message"].lower()
+
+    # 2. Wheelchair guests exceed accessible capacity
+    sc, err = _post_event(
+        {
+            "tables": [
+                {"tableId": "T1", "capacity": 8, "wheelchairAccessible": False},
+            ],
+            "guests": [
+                {"guestId": "G1", "name": "Wheelchair Guest", "wheelchair": True},
+            ],
+        }
+    )
+    assert sc == 400 and "wheelchair" in err["message"].lower()
+
+    # 3. Separation pair inside mandatory family group
+    sc, err = _post_event(
+        {
+            "tables": [
+                {"tableId": "T1", "capacity": 8},
+                {"tableId": "T2", "capacity": 8},
+            ],
+            "guests": [
+                {"guestId": "G1", "name": "Uncle A", "familyId": "FAM-X"},
+                {"guestId": "G2", "name": "Uncle B", "familyId": "FAM-X"},
+            ],
+            "constraints": {
+                "separate_pairs": [["G1", "G2"]],
+                "keep_together": ["FAM-X"],
+            },
+        }
+    )
+    assert sc == 400
+    assert any(c["code"] == "FAMILY_SEPARATION_CONFLICT" for c in err["conflicts"])
+
+    # 4. Preflight passes, but CP-SAT infeasible (4 mutually separated guests across only 3 tables)
+    mem.save_event(
+        {
+            "eventId": "pigeonhole",
+            "name": "Pigeonhole",
+            "date": "2026-12-20",
+            "tables": [
+                {"tableId": "T1", "label": "T1", "capacity": 4, "zone": "warm", "warmthScore": 10, "draughtRisk": False, "wheelchairAccessible": False, "maxWheelchairs": 0, "x": 0, "y": 0},
+                {"tableId": "T2", "label": "T2", "capacity": 4, "zone": "neutral", "warmthScore": 5, "draughtRisk": False, "wheelchairAccessible": False, "maxWheelchairs": 0, "x": 0, "y": 0},
+                {"tableId": "T3", "label": "T3", "capacity": 4, "zone": "neutral", "warmthScore": 5, "draughtRisk": False, "wheelchairAccessible": False, "maxWheelchairs": 0, "x": 0, "y": 0},
+            ],
+            "guests": [
+                {"guestId": "G1", "name": "A", "familyId": "F1", "avoidGuestIds": ["G2", "G3", "G4"]},
+                {"guestId": "G2", "name": "B", "familyId": "F2", "avoidGuestIds": ["G1", "G3", "G4"]},
+                {"guestId": "G3", "name": "C", "familyId": "F3", "avoidGuestIds": ["G1", "G2", "G4"]},
+                {"guestId": "G4", "name": "D", "familyId": "F4", "avoidGuestIds": ["G1", "G2", "G3"]},
+            ],
+        }
+    )
+    solve_fail = router_handler(
+        {
+            "rawPath": "/api/events/pigeonhole/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert solve_fail["statusCode"] == 422
+    fail_body = json.loads(solve_fail["body"])
+    assert fail_body["error"] == "INFEASIBLE_PLAN"
+    assert len(fail_body["conflicts"]) >= 1
+    assert "hard constraints" in fail_body["message"].lower()

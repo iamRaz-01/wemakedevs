@@ -68,9 +68,28 @@ export interface WeddingEvent {
   name: string;
   date: string;
   latestPlanId: string | null;
+  isCustom?: boolean;
+  expiresAt?: string;
   venue: VenueLayout;
   tables: WeddingTable[];
   guests: Guest[];
+  constraints?: {
+    separate_pairs?: Array<[string, string]>;
+    keep_together?: string[];
+  };
+}
+
+export interface ApiDetailItem {
+  code?: string;
+  detail: string;
+}
+
+export interface CreateCustomEventResponse {
+  eventId: string;
+  expiresAt?: string;
+  warnings: ApiDetailItem[];
+  summary: Record<string, number>;
+  event: WeddingEvent;
 }
 
 export interface PlanMetrics {

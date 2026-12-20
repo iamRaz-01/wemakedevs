@@ -2,7 +2,9 @@
 
 Base URL (local FastAPI): `http://localhost:8000`
 Base URL (AWS API Gateway): `https://<api-id>.execute-api.<region>.amazonaws.com`
-Content-Type: `application/json` (no auth required for hackathon demo)
+Content-Type: `application/json`
+
+**Demo API Guardrails:** Open access with **no auth**, **throttled** at the AWS HTTP API `$default` stage (`rateLimit: 5`, `burstLimit: 10`), **input-capped** (request bodies `> 256 KB` rejected with `400 PAYLOAD_TOO_LARGE`; `/rsvp/late` capped at `25` guests returning `400 LATE_RSVP_LIMIT_EXCEEDED`), and backed by a **shared demo state** restorable via **Reset demo** (`POST /api/events/{eventId}/reset`). Malformed JSON or invalid payloads return clear `400` JSON errors with a `message` (never a stack trace).
 
 ---
 
@@ -11,6 +13,7 @@ Content-Type: `application/json` (no auth required for hackathon demo)
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Health check + active storage backend |
+| `POST` | `/api/events` | Validate custom wedding JSON, assign random ID (`24h` TTL), store event |
 | `GET` | `/api/events/{eventId}` | Fetch event metadata, 2D venue layout, tables, and guests |
 | `POST` | `/api/events/{eventId}/solve` | Run CP-SAT initial solve; return plan with per-guest explanations |
 | `POST` | `/api/events/{eventId}/rsvp/late` | Apply late RSVP family change + minimal-disruption re-solve + diff |
@@ -211,6 +214,15 @@ Applies a late RSVP change (adding guests, cancelling guests, or updating constr
 }
 ```
 
+### Error `400 Bad Request` (Payload size or guest cap exceeded)
+```json
+{
+  "error": "LATE_RSVP_LIMIT_EXCEEDED",
+  "message": "Late RSVP requests are capped at 25 guests (received 30)."
+}
+```
+*(Request bodies over `256 KB` on any route return `400 PAYLOAD_TOO_LARGE`.)*
+
 ### Response `200 OK`
 Matches `/web/mock/late-rsvp-diff.json` (wrapped with `newPlan` or referenced directly in mock mode).
 
@@ -323,5 +335,67 @@ Restores the demo event to the clean 400-guest seed and clears derived plans.
   "eventId": "shaadi-2026-winter",
   "status": "reset",
   "guestCount": 400
+}
+```
+
+---
+
+## 8. `POST /api/events` (Custom Event Upload · 24h TTL)
+
+Creates a temporary custom seating event without touching the default `shaadi-2026-winter` event. Custom items carry a `24-hour` DynamoDB `ttl` attribute.
+
+### Validation Limits & Preflight Checks
+- Max body size: `256 KB` (`400 PAYLOAD_TOO_LARGE`)
+- Max guests: `500` (`400 TOO_MANY_GUESTS`)
+- Max tables: `60` (`400 TOO_MANY_TABLES`)
+- Structural validation: required `tables` & `guests`, `tableId` & positive `capacity`, `guestId` & `name`, unique guest/table IDs, valid `pinnedTableId`, valid `avoidGuestIds` / `separate_pairs`, valid `keep_together` family references (`400` with exact field/ID in `message`).
+- Quick preflight feasibility checks: total active seat-units vs. total capacity, wheelchair guests vs. accessible table slots (`capacity >= 2`), and separation pairs sharing a mandatory `constraints.keep_together` family group.
+
+### Commented Sample Template Format (`20` guests, `4` tables)
+*(Downloadable in the UI via **Try your own data** -> **Download sample template**, which strips comments to produce valid JSON.)*
+
+```jsonc
+{
+  "name": "Sample Winter Reception (20 Guests · 4 Tables)",
+  "date": "2026-12-20",
+  "tables": [
+    {
+      "tableId": "T02",                 // Unique table ID referenced by pinnedTableId
+      "capacity": 10,                   // Seat-units capacity (wheelchair = 2 units)
+      "zone": "warm",                   // "warm" | "neutral" | "draught" (or "draughty")
+      "wheelchairAccessible": true,     // Required true for wheelchair guests
+      "maxWheelchairs": 2               // Max wheelchair guests at this table
+    }
+    // ... plus T03 (warm), T05 (neutral, accessible), T36 (draught)
+  ],
+  "guests": [
+    {
+      "guestId": "G001",                // Unique guest ID referenced by constraints
+      "name": "Dadi Kamala Sharma",     // Display name shown on chips and Why Here?
+      "familyId": "FAM-001",            // Groups family members together
+      "role": "grandparent",            // "grandparent" | "elder" | "adult" | "child" | "vip"
+      "age": 76,                        // Optional explicit age (>= 65 treated as elder)
+      "wheelchair": true,               // True reserves 2 seat-units on accessible table
+      "noDraught": true,                // Or cold_sensitive: true; prefers warm/non-draught
+      "avoidGuestIds": [],              // Guest IDs who must sit at a different table
+      "pinnedTableId": null             // Optional hard table lock (e.g. "T02")
+    }
+    // ... 19 more guests
+  ],
+  "constraints": {
+    "separate_pairs": [["G011", "G015"]], // Hard conflict pairs (in addition to avoidGuestIds)
+    "keep_together": ["FAM-001"]          // Family IDs prioritized/checked for separation conflicts
+  }
+}
+```
+
+### Response `201 Created`
+```json
+{
+  "eventId": "custom-a1b2c3d4e5",
+  "expiresAt": "2026-12-21T11:00:00+00:00",
+  "warnings": [],
+  "summary": { "activeGuests": 20, "totalSeatUnits": 22, "totalCapacity": 40 },
+  "event": { "...normalized event document..." }
 }
 ```

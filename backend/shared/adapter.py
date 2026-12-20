@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import time
 from typing import Any
+import uuid
 
 from shaadi_solver import (
     Guest,
@@ -26,6 +28,9 @@ _ROLE_AGE_MAP: dict[str, int] = {
 }
 
 DEFAULT_EVENT_ID = "shaadi-2026-winter"
+MAX_CUSTOM_GUESTS = 500
+MAX_CUSTOM_TABLES = 60
+CUSTOM_EVENT_TTL_SECONDS = 24 * 60 * 60
 
 
 def _guest_to_solver(raw_guest: dict[str, Any]) -> Guest:
@@ -75,8 +80,9 @@ def _table_to_solver(raw_table: dict[str, Any]) -> Table:
 def _extract_constraints(
     raw_guests: list[dict[str, Any]],
     extra_pairs: list[tuple[str, str]] | None = None,
+    raw_constraints: dict[str, Any] | None = None,
 ) -> SolverConstraints:
-    """Extract separation pairs and family keep-together IDs from guest list."""
+    """Extract separation pairs and family keep-together IDs from guest list & constraints."""
     seen: set[tuple[str, str]] = set()
     pairs: list[tuple[str, str]] = []
     family_ids: list[str] = []
@@ -95,11 +101,26 @@ def _extract_constraints(
                 seen.add(key)
                 pairs.append((gid, oid))
 
+    rc = raw_constraints or {}
+    for pair in rc.get("separate_pairs") or rc.get("separatePairs") or []:
+        if isinstance(pair, (list, tuple)) and len(pair) == 2:
+            a, b = str(pair[0]), str(pair[1])
+            key = (a, b) if a <= b else (b, a)
+            if key not in seen:
+                seen.add(key)
+                pairs.append((a, b))
+
     for a, b in extra_pairs or []:
         key = (a, b) if a <= b else (b, a)
         if key not in seen:
             seen.add(key)
             pairs.append((a, b))
+
+    for fid in rc.get("keep_together") or rc.get("keepTogether") or []:
+        sfid = str(fid)
+        if sfid and sfid not in seen_fams:
+            seen_fams.add(sfid)
+            family_ids.append(sfid)
 
     return SolverConstraints(separate_pairs=pairs, keep_together=family_ids)
 
@@ -132,7 +153,11 @@ def event_to_solve_request(
     extra_pairs = [
         (str(p[0]), str(p[1])) for p in (body.get("addSeparatePairs") or []) if len(p) == 2
     ]
-    constraints = _extract_constraints(raw_guests, extra_pairs=extra_pairs)
+    constraints = _extract_constraints(
+        raw_guests,
+        extra_pairs=extra_pairs,
+        raw_constraints=event_data.get("constraints") if isinstance(event_data.get("constraints"), dict) else None,
+    )
     weights = _weights_from_body(body)
     timeout_ms = body.get("timeoutMs")
     timeout_seconds = min(10.0, max(0.5, float(timeout_ms) / 1000.0)) if timeout_ms else 8.0
@@ -208,13 +233,132 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                     }
                 )
         for av in g.get("avoidGuestIds") or []:
-            if av in guest_by_id and pin and guest_by_id[av].get("pinnedTableId") == pin:
+            if av not in guest_by_id:
+                errors.append(
+                    {
+                        "code": "UNKNOWN_GUEST_REF",
+                        "detail": f"Guest {gid} references unknown guest '{av}' in avoidGuestIds.",
+                    }
+                )
+            elif av in guest_by_id and pin and guest_by_id[av].get("pinnedTableId") == pin:
                 errors.append(
                     {
                         "code": "CONFLICTING_PINS",
                         "detail": f"Separated guests {gid} and {av} are both pinned to {pin}.",
                     }
                 )
+
+    # Check explicit constraints block (unknown references + mandatory keep_together vs separate_pairs)
+    raw_constraints = event_data.get("constraints") or {}
+    if isinstance(raw_constraints, dict):
+        all_fams = {str(g.get("familyId") or "") for g in guests if g.get("familyId")}
+        mandatory_fams = {
+            str(fid)
+            for fid in (raw_constraints.get("keep_together") or raw_constraints.get("keepTogether") or [])
+            if str(fid)
+        }
+        for fid in sorted(mandatory_fams):
+            if fid not in all_fams:
+                errors.append(
+                    {
+                        "code": "UNKNOWN_FAMILY_REF",
+                        "detail": f"Constraint keep_together references unknown family ID '{fid}'.",
+                    }
+                )
+
+        # Collect all separation pairs (guest avoidGuestIds + constraints.separate_pairs)
+        active_by_id = {g.get("guestId"): g for g in active_guests if g.get("guestId")}
+        sep_seen: set[tuple[str, str]] = set()
+        sep_pairs: list[tuple[str, str]] = []
+        for g in guests:
+            gid = g.get("guestId")
+            for av in g.get("avoidGuestIds") or []:
+                if gid and av:
+                    k = (gid, av) if gid <= av else (av, gid)
+                    if k not in sep_seen:
+                        sep_seen.add(k)
+                        sep_pairs.append(k)
+        for pair in raw_constraints.get("separate_pairs") or raw_constraints.get("separatePairs") or []:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                errors.append(
+                    {
+                        "code": "INVALID_CONSTRAINT",
+                        "detail": "Each entry in constraints.separate_pairs must be a 2-guest [idA, idB] pair.",
+                    }
+                )
+                continue
+            a, b = str(pair[0]), str(pair[1])
+            if a not in guest_by_id:
+                errors.append(
+                    {
+                        "code": "UNKNOWN_GUEST_REF",
+                        "detail": f"Separation pair [{a}, {b}] references unknown guest '{a}'.",
+                    }
+                )
+            if b not in guest_by_id:
+                errors.append(
+                    {
+                        "code": "UNKNOWN_GUEST_REF",
+                        "detail": f"Separation pair [{a}, {b}] references unknown guest '{b}'.",
+                    }
+                )
+            if a == b:
+                errors.append(
+                    {
+                        "code": "INVALID_CONSTRAINT",
+                        "detail": f"Guest '{a}' cannot be separated from themselves.",
+                    }
+                )
+            k = (a, b) if a <= b else (b, a)
+            if k not in sep_seen:
+                sep_seen.add(k)
+                sep_pairs.append(k)
+
+        for a, b in sep_pairs:
+            ga = active_by_id.get(a)
+            gb = active_by_id.get(b)
+            if ga and gb and ga.get("familyId") and ga.get("familyId") == gb.get("familyId"):
+                fam = str(ga.get("familyId"))
+                if fam in mandatory_fams:
+                    errors.append(
+                        {
+                            "code": "FAMILY_SEPARATION_CONFLICT",
+                            "detail": (
+                                f"Separated guests {ga.get('name', a)} ({a}) and {gb.get('name', b)} ({b}) "
+                                f"share mandatory keep_together family '{fam}'."
+                            ),
+                        }
+                    )
+
+    # Check per-table pinned capacity overflow
+    pinned_units_by_table: dict[str, int] = {}
+    pinned_wc_by_table: dict[str, int] = {}
+    for g in active_guests:
+        pin = g.get("pinnedTableId")
+        if pin and pin in table_by_id:
+            pinned_units_by_table[pin] = pinned_units_by_table.get(pin, 0) + int(
+                g.get("seatUnits") or (2 if g.get("wheelchair") else 1)
+            )
+            if g.get("wheelchair"):
+                pinned_wc_by_table[pin] = pinned_wc_by_table.get(pin, 0) + 1
+    for tid, units in pinned_units_by_table.items():
+        t = table_by_id[tid]
+        cap = int(t.get("capacity") or 0)
+        if units > cap:
+            errors.append(
+                {
+                    "code": "PINNED_CAPACITY_EXCEEDED",
+                    "detail": f"Pinned guests at table {tid} require {units} seat-units, exceeding capacity {cap}.",
+                }
+            )
+        wc_max = int(t.get("maxWheelchairs", 2 if t.get("wheelchairAccessible") else 0))
+        if pinned_wc_by_table.get(tid, 0) > wc_max:
+            errors.append(
+                {
+                    "code": "PINNED_WHEELCHAIR_EXCEEDED",
+                    "detail": f"Pinned wheelchair guests at table {tid} ({pinned_wc_by_table[tid]}) exceed table limit ({wc_max}).",
+                }
+            )
 
     warm_cap = sum(int(t.get("capacity") or 0) for t in tables if t.get("zone") == "warm")
     warm_reqs = sum(1 for g in active_guests if g.get("warmthPreference") == 2)
@@ -528,3 +672,346 @@ def resolve_result_to_rsvp_response(
         },
         "newScore": resolved.new_score.model_dump(),
     }
+
+
+class CustomEventValidationError(ValueError):
+    """Structured validation error carrying exact field/constraint issues."""
+
+    def __init__(
+        self,
+        message: str,
+        errors: list[dict[str, str]],
+        code: str = "INVALID_EVENT_PAYLOAD",
+    ) -> None:
+        super().__init__(message)
+        self.message = message
+        self.errors = errors
+        self.code = code
+
+
+def _default_venue(raw_venue: Any, tables: list[dict[str, Any]]) -> dict[str, Any]:
+    if isinstance(raw_venue, dict) and "stage" in raw_venue:
+        return {
+            "width": int(raw_venue.get("width") or 1200),
+            "height": int(raw_venue.get("height") or 800),
+            "stage": raw_venue["stage"],
+            "heaters": list(raw_venue.get("heaters") or []),
+            "doors": list(raw_venue.get("doors") or []),
+        }
+    return {
+        "width": 1200,
+        "height": 800,
+        "stage": {"label": "Mandap / Stage", "x": 450, "y": 24, "width": 300, "height": 72},
+        "heaters": [
+            {"id": "H1", "label": "Patio Heater North-West", "x": 210, "y": 220, "radius": 230},
+            {"id": "H2", "label": "Patio Heater North-East", "x": 990, "y": 220, "radius": 230},
+        ],
+        "doors": [
+            {"id": "D1", "label": "Main Garden Entrance", "x": 110, "y": 770, "draughtRadius": 220},
+            {"id": "D2", "label": "Service Courtyard Door", "x": 1090, "y": 770, "draughtRadius": 220},
+        ],
+    }
+
+
+def prepare_and_validate_custom_event(
+    raw_body: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate custom event JSON, enforce caps & feasibility, and assign a random ID + 24h TTL."""
+    if not isinstance(raw_body, dict):
+        raise CustomEventValidationError(
+            "Event payload must be a JSON object.",
+            [{"code": "INVALID_PAYLOAD", "detail": "Event payload must be a JSON object."}],
+        )
+
+    errors: list[dict[str, str]] = []
+    raw_tables = raw_body.get("tables")
+    raw_guests = raw_body.get("guests")
+
+    if "tables" not in raw_body or not isinstance(raw_tables, list) or len(raw_tables) == 0:
+        errors.append(
+            {
+                "code": "MISSING_TABLES",
+                "detail": "Missing required field 'tables' (must be a non-empty JSON array).",
+            }
+        )
+    elif len(raw_tables) > MAX_CUSTOM_TABLES:
+        errors.append(
+            {
+                "code": "TOO_MANY_TABLES",
+                "detail": f"Custom events are limited to {MAX_CUSTOM_TABLES} tables (received {len(raw_tables)}).",
+            }
+        )
+
+    if "guests" not in raw_body or not isinstance(raw_guests, list) or len(raw_guests) == 0:
+        errors.append(
+            {
+                "code": "MISSING_GUESTS",
+                "detail": "Missing required field 'guests' (must be a non-empty JSON array).",
+            }
+        )
+    elif len(raw_guests) > MAX_CUSTOM_GUESTS:
+        errors.append(
+            {
+                "code": "TOO_MANY_GUESTS",
+                "detail": f"Custom events are limited to {MAX_CUSTOM_GUESTS} guests (received {len(raw_guests)}).",
+            }
+        )
+
+    raw_constraints = raw_body.get("constraints")
+    if raw_constraints is not None and not isinstance(raw_constraints, dict):
+        errors.append(
+            {
+                "code": "INVALID_CONSTRAINTS",
+                "detail": "Field 'constraints' must be a JSON object when provided.",
+            }
+        )
+
+    if errors:
+        raise CustomEventValidationError(errors[0]["detail"], errors)
+
+    # Normalize & validate tables
+    normalized_tables: list[dict[str, Any]] = []
+    seen_tables: set[str] = set()
+    for idx, t in enumerate(raw_tables):
+        if not isinstance(t, dict):
+            errors.append(
+                {
+                    "code": "INVALID_TABLE",
+                    "detail": f"Table at index {idx} must be a JSON object.",
+                }
+            )
+            continue
+        raw_tid = t.get("tableId") if "tableId" in t else t.get("id")
+        tid = str(raw_tid).strip() if raw_tid is not None else ""
+        if not tid:
+            errors.append(
+                {
+                    "code": "MISSING_FIELD",
+                    "detail": f"Table at index {idx} is missing required field 'tableId'.",
+                }
+            )
+            continue
+        if tid in seen_tables:
+            errors.append(
+                {
+                    "code": "DUPLICATE_TABLE_ID",
+                    "detail": f"Duplicate table ID '{tid}'. Each tableId must be unique.",
+                }
+            )
+            continue
+        seen_tables.add(tid)
+
+        cap_val = t.get("capacity")
+        if isinstance(cap_val, bool) or not isinstance(cap_val, int) or cap_val < 1:
+            errors.append(
+                {
+                    "code": "INVALID_CAPACITY",
+                    "detail": f"Table '{tid}' is missing a valid positive integer 'capacity'.",
+                }
+            )
+            continue
+
+        raw_zone = str(t.get("zone") or ("draught" if t.get("draughtRisk") else "neutral")).strip().lower()
+        if raw_zone not in ("warm", "neutral", "draught", "draughty"):
+            errors.append(
+                {
+                    "code": "INVALID_ZONE",
+                    "detail": f"Table '{tid}' has invalid zone '{raw_zone}' (expected warm, neutral, or draught/draughty).",
+                }
+            )
+            continue
+        ui_zone = "draught" if raw_zone == "draughty" else raw_zone
+        accessible = bool(
+            t.get("wheelchairAccessible")
+            if "wheelchairAccessible" in t
+            else t.get("wheelchair_accessible", False)
+        )
+        max_wc_raw = t.get("maxWheelchairs", t.get("max_wheelchairs"))
+        max_wc = int(max_wc_raw) if max_wc_raw is not None else (2 if accessible else 0)
+        warmth_default = 10 if ui_zone == "warm" else (1 if ui_zone == "draught" else 5)
+        normalized_tables.append(
+            {
+                "tableId": tid,
+                "label": str(t.get("label") or f"Table {idx + 1}"),
+                "capacity": cap_val,
+                "x": int(t.get("x") if t.get("x") is not None else 180 + (idx % 5) * 210),
+                "y": int(t.get("y") if t.get("y") is not None else 170 + (idx // 5) * 140),
+                "zone": ui_zone,
+                "warmthScore": int(t.get("warmthScore") if t.get("warmthScore") is not None else warmth_default),
+                "draughtRisk": bool(
+                    t.get("draughtRisk") if "draughtRisk" in t else ui_zone == "draught"
+                ),
+                "wheelchairAccessible": accessible,
+                "maxWheelchairs": max_wc,
+            }
+        )
+
+    # Normalize & validate guests
+    normalized_guests: list[dict[str, Any]] = []
+    seen_guests: set[str] = set()
+    for idx, g in enumerate(raw_guests):
+        if not isinstance(g, dict):
+            errors.append(
+                {
+                    "code": "INVALID_GUEST",
+                    "detail": f"Guest at index {idx} must be a JSON object.",
+                }
+            )
+            continue
+        raw_gid = g.get("guestId") if "guestId" in g else g.get("id")
+        gid = str(raw_gid).strip() if raw_gid is not None else ""
+        if not gid:
+            errors.append(
+                {
+                    "code": "MISSING_FIELD",
+                    "detail": f"Guest at index {idx} is missing required field 'guestId'.",
+                }
+            )
+            continue
+        if gid in seen_guests:
+            errors.append(
+                {
+                    "code": "DUPLICATE_GUEST_ID",
+                    "detail": f"Duplicate guest ID '{gid}'. Each guestId must be unique.",
+                }
+            )
+            continue
+        seen_guests.add(gid)
+
+        name = str(g.get("name") or "").strip()
+        if not name:
+            errors.append(
+                {
+                    "code": "MISSING_FIELD",
+                    "detail": f"Guest '{gid}' is missing required field 'name'.",
+                }
+            )
+            continue
+
+        wheelchair = bool(
+            g.get("wheelchair") if "wheelchair" in g else g.get("needs_wheelchair", False)
+        )
+        cold_sensitive = bool(
+            g.get("cold_sensitive")
+            if "cold_sensitive" in g
+            else g.get("noDraught", False)
+        )
+        age_raw = g.get("age")
+        age = int(age_raw) if isinstance(age_raw, int) and not isinstance(age_raw, bool) else None
+        raw_role = str(g.get("role") or ("elder" if (age is not None and age >= 65) else "adult")).lower()
+        if raw_role not in ("grandparent", "elder", "adult", "child", "vip"):
+            raw_role = "adult"
+        raw_side = str(g.get("side") or "mutual").lower()
+        if raw_side not in ("bride", "groom", "mutual"):
+            raw_side = "mutual"
+        raw_rsvp = str(g.get("rsvpStatus") or g.get("rsvp_status") or "confirmed").lower()
+        if raw_rsvp not in ("confirmed", "late_add", "cancelled", "pending"):
+            errors.append(
+                {
+                    "code": "INVALID_RSVP_STATUS",
+                    "detail": f"Guest '{gid}' has invalid rsvpStatus '{raw_rsvp}'.",
+                }
+            )
+            continue
+        if raw_rsvp == "pending":
+            raw_rsvp = "confirmed"
+
+        no_draught = bool(
+            g.get("noDraught")
+            if "noDraught" in g
+            else (cold_sensitive or raw_role in ("grandparent", "elder"))
+        )
+        warm_pref_raw = g.get("warmthPreference")
+        warm_pref = (
+            int(warm_pref_raw)
+            if warm_pref_raw in (0, 1, 2)
+            else (2 if (no_draught or cold_sensitive) else 1)
+        )
+        seat_units = int(g.get("seatUnits") or (2 if wheelchair else 1))
+        family_id = str(g.get("familyId") or g.get("family_id") or "FAM-SOLO").strip() or "FAM-SOLO"
+        pinned_tid = g.get("pinnedTableId") if "pinnedTableId" in g else g.get("pinned_table_id")
+        if pinned_tid is not None:
+            pinned_tid = str(pinned_tid).strip() or None
+
+        avoid_raw = g.get("avoidGuestIds")
+        if avoid_raw is not None and not isinstance(avoid_raw, list):
+            errors.append(
+                {
+                    "code": "INVALID_AVOID_LIST",
+                    "detail": f"Guest '{gid}' field 'avoidGuestIds' must be an array.",
+                }
+            )
+            continue
+        avoid_ids = [str(x).strip() for x in (avoid_raw or []) if str(x).strip()]
+
+        guest_doc: dict[str, Any] = {
+            "guestId": gid,
+            "name": name,
+            "familyId": family_id,
+            "side": raw_side,
+            "role": raw_role,
+            "rsvpStatus": raw_rsvp,
+            "wheelchair": wheelchair,
+            "noDraught": no_draught,
+            "warmthPreference": warm_pref,
+            "seatUnits": seat_units,
+            "avoidGuestIds": avoid_ids,
+            "pinnedTableId": pinned_tid,
+            "tags": list(g.get("tags") or []),
+        }
+        if age is not None:
+            guest_doc["age"] = age
+        normalized_guests.append(guest_doc)
+
+    if errors:
+        raise CustomEventValidationError(errors[0]["detail"], errors)
+
+    # Propagate explicit separate_pairs symmetrically onto guest avoidGuestIds after ref validation
+    guest_by_id = {g["guestId"]: g for g in normalized_guests}
+    constraints_doc: dict[str, Any] = {}
+    if isinstance(raw_constraints, dict):
+        raw_pairs = raw_constraints.get("separate_pairs") or raw_constraints.get("separatePairs") or []
+        raw_keep = raw_constraints.get("keep_together") or raw_constraints.get("keepTogether") or []
+        constraints_doc = {
+            "separate_pairs": raw_pairs,
+            "keep_together": raw_keep,
+        }
+
+    now_epoch = int(time.time())
+    expires_at = datetime.fromtimestamp(now_epoch + CUSTOM_EVENT_TTL_SECONDS, tz=timezone.utc).isoformat()
+    new_event_id = f"custom-{uuid.uuid4().hex[:10]}"
+
+    event_doc: dict[str, Any] = {
+        "eventId": new_event_id,
+        "name": str(raw_body.get("name") or "Custom Wedding Seating Event").strip(),
+        "date": str(raw_body.get("date") or datetime.now(timezone.utc).date().isoformat()).strip(),
+        "latestPlanId": None,
+        "isCustom": True,
+        "ttl": now_epoch + CUSTOM_EVENT_TTL_SECONDS,
+        "expiresAt": expires_at,
+        "venue": _default_venue(raw_body.get("venue"), normalized_tables),
+        "tables": normalized_tables,
+        "guests": normalized_guests,
+    }
+    if constraints_doc:
+        event_doc["constraints"] = constraints_doc
+
+    report = validate_event_data(event_doc)
+    if not report["valid"]:
+        errs = report["errors"]
+        summary_msg = " ".join(e["detail"] for e in errs[:3])
+        if len(errs) > 3:
+            summary_msg += f" (+{len(errs) - 3} more)"
+        raise CustomEventValidationError(summary_msg, errs, code=errs[0]["code"])
+
+    # Mirror validated constraints.separate_pairs symmetrically onto avoidGuestIds for UI visibility
+    for pair in constraints_doc.get("separate_pairs") or []:
+        if isinstance(pair, (list, tuple)) and len(pair) == 2:
+            a, b = str(pair[0]), str(pair[1])
+            if a in guest_by_id and b in guest_by_id:
+                if b not in guest_by_id[a]["avoidGuestIds"]:
+                    guest_by_id[a]["avoidGuestIds"].append(b)
+                if a not in guest_by_id[b]["avoidGuestIds"]:
+                    guest_by_id[b]["avoidGuestIds"].append(a)
+
+    return event_doc, report

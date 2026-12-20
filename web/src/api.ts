@@ -3,12 +3,14 @@ import mockSolvedPlanJson from "../mock/solved-plan.json";
 import mockLateRsvpJson from "../mock/late-rsvp-diff.json";
 import type {
   BootstrapResponse,
+  CreateCustomEventResponse,
   Guest,
   LateRsvpDiffPayload,
   LateRsvpResponse,
   RsvpStatus,
   SeatingPlan,
   WeddingEvent,
+  WeddingTable,
 } from "./types";
 
 const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000")
@@ -20,25 +22,6 @@ const ALLOW_MOCK_FALLBACK = import.meta.env.VITE_ALLOW_MOCK_FALLBACK !== "false"
 export const API_BASE_URL = RAW_BASE_URL || "http://localhost:8000";
 export const USE_MOCK_DATA = FORCE_MOCK;
 export const DEFAULT_EVENT_ID = (import.meta.env.VITE_EVENT_ID ?? "shaadi-2026-winter").trim();
-
-const AUTH_STORAGE_KEY = "bandhan_runtime_bearer_token";
-let runtimeAuthToken =
-  typeof window !== "undefined" ? window.sessionStorage.getItem(AUTH_STORAGE_KEY) ?? "" : "";
-
-export function getAuthToken(): string {
-  return runtimeAuthToken;
-}
-
-export function setAuthToken(token: string): void {
-  runtimeAuthToken = token.trim();
-  if (typeof window !== "undefined") {
-    if (runtimeAuthToken) {
-      window.sessionStorage.setItem(AUTH_STORAGE_KEY, runtimeAuthToken);
-    } else {
-      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    }
-  }
-}
 
 let activeMockFallback = FORCE_MOCK;
 
@@ -143,45 +126,60 @@ const mockStore: MockStoreState = {
   lateApplied: false,
 };
 
-class ApiHttpError extends Error {
+const mockStores = new Map<string, MockStoreState>([[DEFAULT_EVENT_ID, mockStore]]);
+
+function getMockState(eventId: string): MockStoreState {
+  const found = mockStores.get(eventId);
+  if (!found) {
+    throw new ApiHttpError(404, `Event '${eventId}' was not found or expired after 24 hours.`);
+  }
+  return found;
+}
+
+export class ApiHttpError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  details: string[];
+  constructor(status: number, message: string, details: string[] = []) {
     super(message);
     this.status = status;
+    this.details = details;
   }
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const { headers: initHeaders, ...restInit } = init ?? {};
-  const method = (restInit.method ?? "GET").toUpperCase();
-  const isMutation = method !== "GET" && method !== "HEAD" && method !== "OPTIONS";
-  const authHeaders: Record<string, string> =
-    isMutation && runtimeAuthToken ? { Authorization: `Bearer ${runtimeAuthToken}` } : {};
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...restInit,
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders,
       ...(initHeaders ?? {}),
     },
   });
   if (!response.ok) {
     const text = await response.text();
     let msg = text || `HTTP ${response.status} on ${path}`;
+    let details: string[] = [];
     try {
       const parsed = JSON.parse(text) as {
         message?: string;
+        errors?: Array<{ detail?: string }>;
         conflicts?: Array<{ detail?: string }>;
       };
+      details = Array.from(
+        new Set(
+          [...(parsed.conflicts ?? []), ...(parsed.errors ?? [])]
+            .map((c) => c.detail)
+            .filter((d): d is string => Boolean(d))
+        )
+      );
       if (parsed.message) {
-        const extra = parsed.conflicts?.map((c) => c.detail).filter(Boolean).join(" ");
-        msg = extra ? `${parsed.message} ${extra}` : parsed.message;
+        msg = parsed.message;
       }
     } catch {
       // keep raw text
     }
-    throw new ApiHttpError(response.status, msg);
+    throw new ApiHttpError(response.status, msg, details);
   }
   return (await response.json()) as T;
 }
@@ -234,7 +232,9 @@ function recomputeMockPlanFromState(basePlan: SeatingPlan, event: WeddingEvent):
   const assignedIds = new Set(activeAssignments.map((a) => a.guestId));
   for (const g of event.guests) {
     if (g.rsvpStatus !== "cancelled" && !assignedIds.has(g.guestId)) {
-      const fallbackTid = g.pinnedTableId ?? (g.wheelchair ? "T02" : "T15");
+      const accessible = event.tables.find((x) => x.wheelchairAccessible)?.tableId;
+      const fallbackTid =
+        g.pinnedTableId ?? (g.wheelchair && accessible ? accessible : event.tables[0]?.tableId ?? "T01");
       const t = tableById.get(fallbackTid) ?? event.tables[0];
       activeAssignments.push({
         guestId: g.guestId,
@@ -316,6 +316,110 @@ function recomputeMockPlanFromState(basePlan: SeatingPlan, event: WeddingEvent):
   return plan;
 }
 
+export async function createCustomEvent(
+  payload: unknown
+): Promise<CreateCustomEventResponse> {
+  return withMockFallback(
+    () =>
+      fetchJson<CreateCustomEventResponse>(`/api/events`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    async () => {
+      const raw = payload as Record<string, unknown>;
+      if (!raw || typeof raw !== "object") {
+        throw new ApiHttpError(400, "Event payload must be a JSON object.");
+      }
+      const rawTables = raw.tables as Array<Record<string, unknown>> | undefined;
+      const rawGuests = raw.guests as Array<Record<string, unknown>> | undefined;
+      if (!Array.isArray(rawTables) || rawTables.length === 0) {
+        throw new ApiHttpError(400, "Missing required field 'tables' (must be a non-empty array).");
+      }
+      if (!Array.isArray(rawGuests) || rawGuests.length === 0) {
+        throw new ApiHttpError(400, "Missing required field 'guests' (must be a non-empty array).");
+      }
+      if (rawTables.length > 60) {
+        throw new ApiHttpError(400, `Custom events are limited to 60 tables (received ${rawTables.length}).`);
+      }
+      if (rawGuests.length > 500) {
+        throw new ApiHttpError(400, `Custom events are limited to 500 guests (received ${rawGuests.length}).`);
+      }
+      const eventId = `custom-${Math.random().toString(16).slice(2, 12)}`;
+      const tables: WeddingTable[] = rawTables.map((t, idx) => ({
+        tableId: String(t.tableId ?? t.id ?? `T${idx + 1}`),
+        label: String(t.label ?? `Table ${idx + 1}`),
+        capacity: Number(t.capacity ?? 8),
+        x: Number(t.x ?? 180 + (idx % 5) * 210),
+        y: Number(t.y ?? 170 + Math.floor(idx / 5) * 140),
+        zone: (t.zone as WeddingTable["zone"]) ?? "neutral",
+        warmthScore: Number(t.warmthScore ?? (t.zone === "warm" ? 10 : 5)),
+        draughtRisk: Boolean(t.draughtRisk ?? (t.zone === "draught" || t.zone === "draughty")),
+        wheelchairAccessible: Boolean(t.wheelchairAccessible ?? t.wheelchair_accessible ?? false),
+        maxWheelchairs: Number(t.maxWheelchairs ?? t.max_wheelchairs ?? (t.wheelchairAccessible ? 2 : 0)),
+      }));
+      const guests: Guest[] = rawGuests.map((g, idx) => {
+        const wc = Boolean(g.wheelchair ?? g.needs_wheelchair ?? false);
+        const nd = Boolean(g.noDraught ?? g.cold_sensitive ?? false);
+        return {
+          guestId: String(g.guestId ?? g.id ?? `G${idx + 1}`),
+          name: String(g.name ?? `Guest ${idx + 1}`),
+          familyId: String(g.familyId ?? g.family_id ?? "FAM-SOLO"),
+          side: (g.side as Guest["side"]) ?? "mutual",
+          role: (g.role as Guest["role"]) ?? (nd ? "elder" : "adult"),
+          rsvpStatus: (g.rsvpStatus as RsvpStatus) ?? "confirmed",
+          wheelchair: wc,
+          noDraught: nd,
+          warmthPreference: (g.warmthPreference as 0 | 1 | 2) ?? (nd ? 2 : 1),
+          seatUnits: Number(g.seatUnits ?? (wc ? 2 : 1)),
+          avoidGuestIds: Array.isArray(g.avoidGuestIds) ? g.avoidGuestIds.map(String) : [],
+          pinnedTableId: (g.pinnedTableId as string | null) ?? null,
+          tags: Array.isArray(g.tags) ? g.tags.map(String) : [],
+        };
+      });
+      const eventObj: WeddingEvent = {
+        eventId,
+        name: String(raw.name ?? "Custom Wedding Seating Event"),
+        date: String(raw.date ?? new Date().toISOString().slice(0, 10)),
+        latestPlanId: "plan-001",
+        isCustom: true,
+        venue: (raw.venue as WeddingEvent["venue"]) ?? deepClone((mockEventJson as WeddingEvent).venue),
+        tables,
+        guests,
+      };
+      const initPlan = recomputeMockPlanFromState(
+        {
+          planId: "plan-001",
+          eventId,
+          createdAt: new Date().toISOString(),
+          solverStatus: "FEASIBLE",
+          solveTimeMs: 120,
+          metrics: {
+            totalGuests: guests.length,
+            totalSeatUnitsUsed: guests.reduce((s, x) => s + x.seatUnits, 0),
+            totalCapacity: tables.reduce((s, x) => s + x.capacity, 0),
+            hardViolations: 0,
+            familiesSplit: 0,
+            warmRequestsTotal: 0,
+            warmRequestsSatisfied: 0,
+            noDraughtProtected: 0,
+            wheelchairsSeated: 0,
+          },
+          tableSummaries: [],
+          assignments: [],
+        },
+        eventObj
+      );
+      mockStores.set(eventId, { event: eventObj, plan: initPlan, diff: null, lateApplied: false });
+      return {
+        eventId,
+        warnings: [],
+        summary: { activeGuests: guests.length },
+        event: deepClone(eventObj),
+      };
+    }
+  );
+}
+
 export async function bootstrapEvent(
   eventId: string = DEFAULT_EVENT_ID
 ): Promise<BootstrapResponse> {
@@ -330,11 +434,14 @@ export async function bootstrapEvent(
           });
       return { event, plan, diff: null };
     },
-    async () => ({
-      event: deepClone(mockStore.event),
-      plan: deepClone(mockStore.plan),
-      diff: mockStore.diff ? deepClone(mockStore.diff) : null,
-    })
+    async () => {
+      const st = getMockState(eventId);
+      return {
+        event: deepClone(st.event),
+        plan: deepClone(st.plan),
+        diff: st.diff ? deepClone(st.diff) : null,
+      };
+    }
   );
 }
 
@@ -349,8 +456,9 @@ export async function solveSeatingPlan(
       }),
     async () => {
       await new Promise((r) => setTimeout(r, 250));
-      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
-      return deepClone(mockStore.plan);
+      const st = getMockState(eventId);
+      st.plan = recomputeMockPlanFromState(st.plan, st.event);
+      return deepClone(st.plan);
     }
   );
 }
@@ -373,23 +481,66 @@ export async function triggerLateRsvp(
       }),
     async () => {
       await new Promise((r) => setTimeout(r, 300));
-      const fixture = deepClone(mockLateRsvpJson as LateRsvpResponse);
-      if (!mockStore.lateApplied) {
-        const existingIds = new Set(mockStore.event.guests.map((g) => g.guestId));
-        for (const g of addGuests) {
-          if (!existingIds.has(g.guestId)) {
-            mockStore.event.guests.push(deepClone(g));
+      const st = getMockState(eventId);
+      if (eventId === DEFAULT_EVENT_ID && addGuests === DEFAULT_LATE_RSVP_FAMILY && cancelGuestIds.length === 0) {
+        const fixture = deepClone(mockLateRsvpJson as LateRsvpResponse);
+        if (!st.lateApplied) {
+          const existingIds = new Set(st.event.guests.map((g) => g.guestId));
+          for (const g of addGuests) {
+            if (!existingIds.has(g.guestId)) st.event.guests.push(deepClone(g));
           }
+          st.lateApplied = true;
         }
-        mockStore.lateApplied = true;
+        st.plan = recomputeMockPlanFromState(fixture.newPlan, st.event);
+        st.diff = fixture.diff;
+        st.event.latestPlanId = st.plan.planId;
+        return {
+          previousPlanId: fixture.previousPlanId,
+          newPlan: deepClone(st.plan),
+          diff: deepClone(fixture.diff),
+        };
       }
-      mockStore.plan = recomputeMockPlanFromState(fixture.newPlan, mockStore.event);
-      mockStore.diff = fixture.diff;
-      mockStore.event.latestPlanId = mockStore.plan.planId;
+
+      const prevCount = st.event.guests.filter((g) => g.rsvpStatus !== "cancelled").length;
+      const existingIds = new Set(st.event.guests.map((g) => g.guestId));
+      const addedItems = [];
+      for (const g of addGuests) {
+        if (!existingIds.has(g.guestId)) {
+          st.event.guests.push(deepClone(g));
+          existingIds.add(g.guestId);
+        }
+      }
+      st.plan = recomputeMockPlanFromState(st.plan, st.event);
+      const assignMap = new Map(st.plan.assignments.map((a) => [a.guestId, a.tableId]));
+      for (const g of addGuests) {
+        const tid = assignMap.get(g.guestId) ?? st.event.tables[0]?.tableId ?? "T01";
+        addedItems.push({
+          guestId: g.guestId,
+          name: g.name,
+          familyId: g.familyId,
+          toTableId: tid,
+          reason: `Late RSVP placed at ${tid} while keeping prior assignments anchored.`,
+        });
+      }
+      const nextDiff: LateRsvpDiffPayload = {
+        previousPlanId: st.plan.planId,
+        newPlanId: "plan-custom-rsvp",
+        summary: {
+          addedCount: addedItems.length,
+          removedCount: cancelGuestIds.length,
+          movedCount: 0,
+          unchangedCount: prevCount,
+          tablesImpacted: Array.from(new Set(addedItems.map((i) => i.toTableId))),
+        },
+        added: addedItems,
+        removed: [],
+        moved: [],
+      };
+      st.diff = nextDiff;
       return {
-        previousPlanId: fixture.previousPlanId,
-        newPlan: deepClone(mockStore.plan),
-        diff: deepClone(fixture.diff),
+        previousPlanId: st.plan.planId,
+        newPlan: deepClone(st.plan),
+        diff: deepClone(nextDiff),
       };
     }
   );
@@ -414,13 +565,14 @@ export async function pinGuestToTable(
       return { event, plan, diff: null };
     },
     async () => {
-      const g = mockStore.event.guests.find((x) => x.guestId === guestId);
+      const st = getMockState(eventId);
+      const g = st.event.guests.find((x) => x.guestId === guestId);
       if (g) g.pinnedTableId = pinnedTableId;
-      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      st.plan = recomputeMockPlanFromState(st.plan, st.event);
       return {
-        event: deepClone(mockStore.event),
-        plan: deepClone(mockStore.plan),
-        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+        event: deepClone(st.event),
+        plan: deepClone(st.plan),
+        diff: st.diff ? deepClone(st.diff) : null,
       };
     }
   );
@@ -459,13 +611,14 @@ export async function updateGuestRsvpStatus(
       return { event, plan, diff: null };
     },
     async () => {
-      const g = mockStore.event.guests.find((x) => x.guestId === guestId);
+      const st = getMockState(eventId);
+      const g = st.event.guests.find((x) => x.guestId === guestId);
       if (g) g.rsvpStatus = rsvpStatus;
-      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      st.plan = recomputeMockPlanFromState(st.plan, st.event);
       return {
-        event: deepClone(mockStore.event),
-        plan: deepClone(mockStore.plan),
-        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+        event: deepClone(st.event),
+        plan: deepClone(st.plan),
+        diff: st.diff ? deepClone(st.diff) : null,
       };
     }
   );
@@ -492,17 +645,18 @@ export async function addSeparationConstraint(
       return { event, plan: res.newPlan, diff: res.diff };
     },
     async () => {
-      const a = mockStore.event.guests.find((x) => x.guestId === guestAId);
-      const b = mockStore.event.guests.find((x) => x.guestId === guestBId);
+      const st = getMockState(eventId);
+      const a = st.event.guests.find((x) => x.guestId === guestAId);
+      const b = st.event.guests.find((x) => x.guestId === guestBId);
       if (a && b && a.guestId !== b.guestId) {
         if (!a.avoidGuestIds.includes(b.guestId)) a.avoidGuestIds.push(b.guestId);
         if (!b.avoidGuestIds.includes(a.guestId)) b.avoidGuestIds.push(a.guestId);
       }
-      mockStore.plan = recomputeMockPlanFromState(mockStore.plan, mockStore.event);
+      st.plan = recomputeMockPlanFromState(st.plan, st.event);
       return {
-        event: deepClone(mockStore.event),
-        plan: deepClone(mockStore.plan),
-        diff: mockStore.diff ? deepClone(mockStore.diff) : null,
+        event: deepClone(st.event),
+        plan: deepClone(st.plan),
+        diff: st.diff ? deepClone(st.diff) : null,
       };
     }
   );

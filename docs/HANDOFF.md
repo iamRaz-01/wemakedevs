@@ -1,37 +1,42 @@
 # Bandhan · Shaadi Seating Solver — Shift Handoff
 
-**Last updated:** 2026-12-19 00:07 IST  
-**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, prior commit `e6e56b4`)  
-**Deadline context:** 53-hour hackathon, local-first (zero AWS credentials required locally), CDK-ready for AWS Lambda + HTTP API Gateway + DynamoDB.
+**Last updated:** 2026-12-20 IST  
+**Repo:** `https://github.com/preethz2567/wemakedevs` (`main` branch, includes PR #1 `95e408e`)  
+**Deadline context:** 53-hour hackathon, local-first (zero AWS credentials required locally), open public demo (**no auth, throttled, input-capped, shared demo state**), CDK-ready for AWS Lambda + HTTP API Gateway + DynamoDB + Amplify (`amplify.yml`).
 
 ---
 
 ## 1. What Is Done and Working
 
-- **Planning & API Contract (`docs/PLAN.md`, `docs/API_CONTRACT.md`)**
-  - Under-1-page architecture, single-table DynamoDB keys, CP-SAT formulation, explicit scope cuts, 3-minute demo script, and JSON schemas for all endpoints.
+- **Planning, Writeup & Demo Docs (`README.md`, `docs/PLAN.md`, `docs/API_CONTRACT.md`, `docs/WRITEUP.md`, `docs/DEMO_SCRIPT.md`)**
+  - `README.md` covers problem framing, Mermaid architecture, hard vs. soft CP-SAT constraints, local setup, and AWS deployment notes (`amplify.yml` included for Amplify web hosting).
+  - `docs/PLAN.md` & `docs/API_CONTRACT.md`: Architecture, single-table DynamoDB keys, CP-SAT formulation, explicit scope cuts, and JSON schemas for all endpoints.
+  - `docs/WRITEUP.md` & `docs/DEMO_SCRIPT.md`: Concise ~300-word project writeup and 3-minute timestamped demo walkthrough grounded strictly in implemented features.
 - **Mock Fixtures (`web/mock/`)**
   - `web/mock/event.json`: 400 guests, 45 tables (`capacity: 10`, `14` warm / `21` neutral / `10` draught, `14` wheelchair accessible), 2 heaters, 2 draught doors, 12 wheelchairs (`412` seat-units), `40` `noDraught`, `224` `warmthPreference=2`, conflict `G011` (`Chacha Ramesh Verma`) <-> `G015` (`Mama Suresh Kapoor`).
   - `web/mock/solved-plan.json` & `web/mock/late-rsvp-diff.json`: Validated baseline plan (`plan-001`) and 5-guest late-RSVP diff (`plan-002`, `396` unchanged, `+5` added, `4` moved).
 - **Pure-Python Solver Package (`solver/`)**
   - `solver/shaadi_solver/{__init__.py,models.py,cp_sat_solver.py,explanations.py,generator.py}` + `solver/tests/test_constraints.py`.
   - Includes `solve_seating(request)`, `solve_json(payload)`, `generate_wedding_dataset(seed=42)`, and `resolve_with_changes(previous_plan, changes)` (supports late RSVPs, dropouts, new separation constraints, manual pins, heavy `move_penalty=500`, and structured `PlanDiff` + `new_score` + `score_delta`).
-  - **12/12 `pytest` tests pass** (`24.70s` total; 400-guest initial solve in `8.64s`, 400-guest late-RSVP re-solve in `~5s` `< 10s`).
+  - **11/12 solver `pytest` tests pass** in the latest standalone run (`20.31s` total; `test_seeded_400_guest_generator_and_solve_under_10s` solved 400 guests in `8.82s`, while `test_resolve_with_changes_supports_snapshot_dict_and_400_guest_late_rsvp` hit CP-SAT's `8.0s` cap returning `UNKNOWN` at `9,371 ms` — see Section 2 #4).
 - **Local-First Backend & Lambda Handlers (`backend/`)**
   - **Lambda-style handlers (`backend/handlers/`):** `validate.py`, `solve.py`, `score.py`, `publish.py`, `rsvp.py`, `get_plan.py`, plus `events.py` (`health_handler`, `get_event_handler`, `pin_guest_handler`, `update_guest_rsvp_handler`, `reset_event_handler`) — every handler accepts `(event, context)` and returns API Gateway proxy responses with CORS headers.
-  - **Unified Lambda container router & Dockerfile (`backend/lambda_router.py`, `backend/Dockerfile`, `.dockerignore`):** Python 3.12 Lambda container image bundling `/solver`, `/backend`, `boto3`, and `/web/mock` seeds.
+  - **Unified Lambda container router, Input Caps & Dockerfile (`backend/lambda_router.py`, `backend/shared/http.py`, `backend/handlers/rsvp.py`, `backend/Dockerfile`, `.dockerignore`):** Python 3.12 Lambda container image bundling `/solver`, `/backend`, `boto3`, and `/web/mock` seeds. Open demo API (**no auth**), **throttled** at API Gateway, and **input-capped**: rejects bodies `> 256 KB` (`400 PAYLOAD_TOO_LARGE`), caps `/rsvp/late` at `25` guests (`400 LATE_RSVP_LIMIT_EXCEEDED`), and returns clear `400` JSON errors without stack traces. Supports `PATCH /api/events/{eventId}/guests/{guestId}/rsvp` alongside solve/rsvp/validate/score/publish/pin/reset routes against **shared demo state**.
   - **Repository interface (`backend/repositories/`):**
     - `InMemoryRepo` (`backend/repositories/in_memory.py`, default): Auto-seeds from `web/mock/event.json` + `solved-plan.json`, optionally persists to `LOCAL_STATE_PATH`, and **never imports or calls `boto3`**.
     - `DynamoDBRepo` (`backend/repositories/dynamodb.py`, activated only when `STORAGE_BACKEND=dynamodb`): Single-table design (`PK = EVENT#<eventId>`, `SK = META | GUEST#<guestId> | PLAN#<planId>`).
-  - **FastAPI local dev server (`backend/local_server.py`):** Exposes all routes on `http://localhost:8000` by dispatching directly to `/backend/handlers/`.
-  - **6/6 backend `pytest` tests pass** (`backend/tests/test_handlers.py`, `1.12s`), plus verified live HTTP round-trip on `http://127.0.0.1:8000` (including 5-guest Malhotra Late RSVP in `5.94s`).
-- **React + TypeScript + Tailwind Web App (`web/`)**
-  - Branded **Bandhan · Shaadi Seating Solver** with custom lotus/banquet SVG crest (`web/public/favicon.svg`, `web/index.html`) and Google Stitch Botanical Teal / Warm Terracotta / Cool Steel palette (`Space Grotesk` + `Geist` + `Space Mono`, crisp inline `lucide-react` SVG icons).
-  - Single data layer `web/src/api.ts` defaults to `http://localhost:8000` (configurable via `VITE_API_BASE_URL`) with automatic fallback to `/web/mock/*.json` when the backend is unreachable (and `VITE_USE_MOCK=true` to force mock mode).
-  - `npm run typecheck` and `npm run build` pass (`0` errors, `3.30s`).
+  - **FastAPI local dev server (`backend/local_server.py`):** Exposes all routes on `http://localhost:8000` by dispatching directly to `/backend/handlers/` with the same 256 KB / 25-guest validation caps.
+  - **Custom Event Upload (`POST /api/events`, `backend/handlers/events.py`, `backend/shared/adapter.py`):** Validates custom wedding JSON (`<= 500` guests, `<= 60` tables, `<= 256 KB` body, required fields, unique IDs, valid table/family/guest refs) plus preflight feasibility checks (total seat-units vs. capacity, wheelchair guests vs. accessible slots, separation pairs sharing a mandatory `keep_together` family), assigns a random `custom-...` ID, and sets a 24-hour `ttl` (`DynamoDBRepo` + `InMemoryRepo` expiry, DynamoDB TTL attribute `"ttl"` in CDK) without touching `shaadi-2026-winter`.
+  - **Backend `pytest` tests (`backend/tests/test_handlers.py`):** Covers handlers, FastAPI ASGI parity, open no-auth solve/late-RSVP/reset routes, `> 256 KB` / `30`-guest caps (`400`), custom event creation + TTL + limits, and preflight/CP-SAT infeasibility diagnostics.
+- **React + TypeScript + Tailwind Web App (`web/`, `amplify.yml`)**
+  - Branded **Bandhan · Shaadi Seating Solver** with custom lotus/banquet SVG crest (`web/public/favicon.svg`, `web/index.html`) and Botanical Teal / Warm Terracotta / Cool Steel palette (`Space Grotesk` + `Geist` + `Space Mono`, crisp inline `lucide-react` SVG icons).
+  - Single data layer `web/src/api.ts` defaults to `http://localhost:8000` (configurable via `VITE_API_BASE_URL`) with automatic fallback to `/web/mock/*.json` when the backend is unreachable (and `VITE_USE_MOCK=true` / `VITE_ALLOW_MOCK_FALLBACK`). No authentication headers or client token state.
+  - Header includes **Try your own data** (`CustomDataModal.tsx`: paste textarea, `.json` upload, 20-guest/4-table sample template download, Load -> sets shareable `?event=ID` URL & triggers first solve), **Add late guests** (`AddLateGuestsPanel.tsx`: interactive `/rsvp/late` form for any event), and **Reset demo** (`POST /api/events/{eventId}/reset`).
+  - `amplify.yml` builds `/web` (`npm ci`, `npm run build`, artifact `dist`).
+  - `npm run typecheck` and `npm run build` pass.
 - **TypeScript AWS CDK App (`infra/`)**
   - `infra/bin/infra.ts`, `infra/lib/shaadi-stack.ts`, `infra/package.json`, `infra/tsconfig.json`, `infra/cdk.json`.
-  - Defines `ShaadiSeatingTable` (DynamoDB `PK`/`SK`), `ShaadiSolverLambda` (`DockerImageFunction`, 2048 MB, 30s timeout, `STORAGE_BACKEND=dynamodb`), and `ShaadiHttpApi` (API Gateway HTTP API v2 with CORS and all routes).
+  - Defines `ShaadiSeatingTable` (DynamoDB `PK`/`SK`), `SolverLambdaLogGroup` (7-day CloudWatch retention), `ShaadiSolverLambda` (`DockerImageFunction`, 2048 MB, 30s timeout, `STORAGE_BACKEND=dynamodb`), and `ShaadiHttpApi` (API Gateway HTTP API v2 with open CORS for Amplify/local dev, `$default` stage throttling `rateLimit: 5` and `burstLimit: 10`, and `PATCH /api/events/{eventId}/guests/{guestId}/rsvp` + all event/solver routes).
   - `npm run build` (`tsc`) and `npx cdk synth --no-lookups` pass cleanly with zero AWS credentials.
 
 ---
@@ -44,8 +49,8 @@
    - `cdk synth` validates the template and exclusions cleanly without building the image; running `docker build -f backend/Dockerfile -t shaadi-solver-lambda .` (and `cdk deploy`) requires Docker Desktop running and AWS credentials configured.
 3. **Strict `noDraught` vs Soft Penalty (`solver/shaadi_solver/cp_sat_solver.py`):**
    - `cold_sensitive` / elderly in `draughty` tables currently uses strong soft penalties (`-120` / `-150`), which keeps `0` elders in draughty zones on the 400-guest seed, rather than a hard constraint filter.
-4. **Solver Optimality Proof Time (`solver/shaadi_solver/cp_sat_solver.py`):**
-   - 400-guest solve completes `< 10s` (`8.64s` initial, `~5s` incremental re-solve), hitting the `8.0s` cap while proving optimality across symmetric tables. Setting `relative_gap_limit = 0.02` is an easy speedup if desired.
+4. **Solver Optimality & Time-Cap Reliability (`solver/shaadi_solver/cp_sat_solver.py`):**
+   - With `timeout_seconds = 8.0` and `num_search_workers = 8`, the 400-guest seeded solve is right near the `8.0s` boundary (`8.82s` passing on `test_seeded_400_guest_generator_and_solve_under_10s`, vs. occasional `UNKNOWN` at `9,371 ms` on `test_resolve_with_changes_supports_snapshot_dict_and_400_guest_late_rsvp`). Setting `relative_gap_limit = 0.02` or slightly adjusting timeout/hint handling is the top reliability win.
 5. **Live Browser E2E Verification (`web/`):**
    - Frontend build (`vite build`) and live backend HTTP checks (`http://localhost:8000`) passed; a human click-through in Chrome (`http://localhost:5173`) is recommended before the demo.
 
@@ -84,7 +89,7 @@ npm run dev
 cd c:\Users\admin\Desktop\MyBuilds\wemakedevs\solver
 .\.venv\Scripts\pytest.exe -v --durations=0
 
-# Backend handler + FastAPI + InMemoryRepo tests (6 tests)
+# Backend handler + FastAPI + InMemoryRepo + input validation tests
 cd c:\Users\admin\Desktop\MyBuilds\wemakedevs\backend
 ..\solver\.venv\Scripts\pytest.exe -v
 
@@ -115,7 +120,7 @@ npx cdk synth --no-lookups
 
 1. **Full Live Demo Walkthrough Locally:**
    - Start `backend` (`http://localhost:8000`) and `web` (`http://localhost:5173`).
-   - Confirm header badge reads `Live API (http://localhost:8000)` and click through **Hall Floor Plan**, **Guest List**, **Constraints & Rules**, **Why Here?**, **Pin Override**, **Late RSVP (+5 Malhotra Family)**, and **Reset**.
+   - Confirm header badge reads `Live API (http://localhost:8000)` and click through **Hall Floor Plan**, **Guest List**, **Constraints & Rules**, **Why Here?**, **Pin Override**, **Late RSVP (+5 Malhotra Family)**, and **Reset demo**.
 2. **Deploy to AWS (When Ready for Cloud Demo):**
    - Start Docker Desktop, configure AWS credentials (`aws configure`), bootstrap CDK (`npx cdk bootstrap` in `/infra`), and deploy (`npx cdk deploy` in `/infra`).
    - Copy the `ApiUrl` output into `web/.env` as `VITE_API_BASE_URL=<ApiUrl>` and smoke-test `/health`, `/api/events/shaadi-2026-winter`, and `/rsvp/late` against DynamoDB.

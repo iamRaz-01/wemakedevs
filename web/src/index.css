@@ -2,11 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-page: #fbf5ec;
+  --bg-card: #fffdf8;
+  --bg-cream: #f6efe3;
+  --text-ink: #2a2230;
+  --text-muted: #5c4e63;
+  --primary: #5b3a5e;
+  --primary-hover: #472b4a;
+  --secondary: #4c6b4a;
+  --secondary-soft: #e8f0e6;
+  --blush: #f4d6ce;
+  --blush-soft: #faece8;
+  --accent: #0e5c63;
+  --accent-soft: #e3f0f1;
+  --hall-panel: #3a2540;
+  --zone-warm: #f3c9b4;
+  --zone-neutral: #efe6d6;
+  --zone-draughty: #a9c4c0;
+  --border-warm: #e5d7c6;
+  --border-strong: #c9b5a0;
+}
+
 @layer base {
+  html,
   body {
-    background-color: #f7faf8;
-    color: #181c1c;
-    font-family: "Geist", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    background-image:
+      radial-gradient(rgba(91, 58, 94, 0.04) 1px, transparent 1px),
+      radial-gradient(rgba(14, 92, 99, 0.03) 1px, transparent 1px);
+    background-size: 26px 26px, 42px 42px;
+    background-position: 0 0, 13px 18px;
+    color: var(--text-ink);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+}
+
+.sticker-chip {
+  border-radius: 16px;
+  border: 1.5px solid var(--border-warm);
+  box-shadow: 0 3px 10px -3px rgba(42, 34, 48, 0.09);
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.sticker-chip:hover {
+  transform: translateY(-1px);
+}
+
+.washi-tape {
+  height: 14px;
+  width: 72px;
+  background-color: rgba(244, 214, 206, 0.85);
+  border-left: 1px dashed rgba(91, 58, 94, 0.25);
+  border-right: 1px dashed rgba(91, 58, 94, 0.25);
+  box-shadow: 0 1px 3px rgba(42, 34, 48, 0.09);
+}
+
+.washi-tape-sage {
+  background-color: rgba(169, 196, 192, 0.85);
+}
+
+.washi-tape-apricot {
+  background-color: rgba(243, 201, 180, 0.85);
+}
+
+.washi-tape-sand {
+  background-color: rgba(239, 230, 214, 0.92);
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--petal-drift, 40px), 108vh, 0) rotate(var(--petal-spin, 260deg));
+    opacity: 0;
+  }
+}
+
+.petal-piece {
+  position: fixed;
+  top: -24px;
+  pointer-events: none;
+  z-index: 60;
+  border-radius: 80% 10% 75% 20% / 75% 20% 80% 10%;
+  animation-name: petal-fall;
+  animation-timing-function: cubic-bezier(0.32, 0.08, 0.45, 1);
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-piece {
+    display: none !important;
+    animation: none !important;
+  }
+  .sticker-chip:hover {
+    transform: none;
   }
 }
 
@@ -19,7 +119,7 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(110, 121, 119, 0.35);
+    background-color: rgba(91, 58, 94, 0.28);
     border-radius: 9999px;
   }
 }

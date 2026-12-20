@@ -3,8 +3,18 @@ from __future__ import annotations
 from typing import Any
 
 from repositories import get_repository
-from shared.adapter import DEFAULT_EVENT_ID
-from shared.http import get_http_method, get_path_param, json_response, parse_body
+from shared.adapter import (
+    CustomEventValidationError,
+    DEFAULT_EVENT_ID,
+    prepare_and_validate_custom_event,
+)
+from shared.http import (
+    PayloadTooLargeError,
+    get_http_method,
+    get_path_param,
+    json_response,
+    parse_body,
+)
 
 
 def health_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
@@ -19,6 +29,45 @@ def health_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             "storage": repo.backend_name,
             "solver": "ortools_cpsat",
             "version": "0.1.0",
+        },
+    )
+
+
+def create_event_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
+    """Lambda handler: validate, assign random ID, and store a 24h custom wedding event."""
+    if get_http_method(event) == "OPTIONS":
+        return json_response(200, {"ok": True})
+
+    try:
+        body = parse_body(event)
+    except PayloadTooLargeError as exc:
+        return json_response(400, {"error": "PAYLOAD_TOO_LARGE", "message": str(exc)})
+    except ValueError as exc:
+        return json_response(400, {"error": "INVALID_JSON", "message": str(exc)})
+
+    try:
+        event_doc, report = prepare_and_validate_custom_event(body)
+    except CustomEventValidationError as exc:
+        return json_response(
+            400,
+            {
+                "error": exc.code,
+                "message": exc.message,
+                "errors": exc.errors,
+                "conflicts": exc.errors,
+            },
+        )
+
+    repo = get_repository()
+    stored = repo.save_event(event_doc)
+    return json_response(
+        201,
+        {
+            "eventId": stored["eventId"],
+            "expiresAt": stored.get("expiresAt"),
+            "warnings": report.get("warnings", []),
+            "summary": report.get("summary", {}),
+            "event": stored,
         },
     )
 

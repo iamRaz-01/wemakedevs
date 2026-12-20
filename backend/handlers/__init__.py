@@ -1,4 +1,5 @@
 from .events import (
+    create_event_handler,
     get_event_handler,
     health_handler,
     pin_guest_handler,
@@ -13,6 +14,7 @@ from .solve import handler as solve_handler
 from .validate import handler as validate_handler
 
 __all__ = [
+    "create_event_handler",
     "get_event_handler",
     "get_plan_handler",
     "health_handler",
