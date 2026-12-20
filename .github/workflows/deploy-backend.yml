@@ -1,6 +1,15 @@
 name: Deploy Backend (AWS CDK)
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - backend/**
+      - solver/**
+      - infra/**
+      - web/mock/**
+      - .github/workflows/deploy-backend.yml
   workflow_dispatch:
 
 concurrency:
