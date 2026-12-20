@@ -214,7 +214,6 @@ switch ($Phase) {
           --stack-name $StackName `
           --change-set-name $csName `
           --template-url $templateS3Url `
-          --parameters ParameterKey=ApiAuthToken,UsePreviousValue=true `
           --capabilities CAPABILITY_IAM `
           --role-arn $CfnExecRoleArn `
           --profile $Profile `

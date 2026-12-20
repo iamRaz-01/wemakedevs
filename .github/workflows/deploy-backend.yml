@@ -149,9 +149,6 @@ jobs:
           role_arn = stack.get("RoleARN", "")
           if "cdk-hnb659fds-cfn-exec-role" in role_arn or role_arn != os.environ["CFN_EXEC_ROLE_ARN"]:
               raise SystemExit(f"Blocked: Stack RoleARN ({role_arn}) must be migrated to {os.environ['CFN_EXEC_ROLE_ARN']} first.")
-          param_keys = {p["ParameterKey"] for p in stack.get("Parameters", [])}
-          if "ApiAuthToken" not in param_keys:
-              raise SystemExit("Blocked: Existing ApiAuthToken parameter missing on stack.")
           print("Stack preflight passed. RoleARN:", role_arn)
           PY
 
@@ -182,7 +179,6 @@ jobs:
             --stack-name "${{ env.STACK_NAME }}" \
             --change-set-name "$CS_NAME" \
             --template-url "$TEMPLATE_URL" \
-            --parameters "ParameterKey=ApiAuthToken,UsePreviousValue=true" \
             --capabilities CAPABILITY_IAM \
             --role-arn "${{ env.CFN_EXEC_ROLE_ARN }}" \
             --region "${{ env.AWS_REGION }}" > /dev/null
