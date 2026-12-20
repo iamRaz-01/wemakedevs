@@ -113,7 +113,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
         <div
           title={MUST_HAVE_TIP}
-          className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-md shadow-md flex items-start gap-sm"
+          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-md shadow-md flex items-start gap-sm"
         >
           <HelpCircle className="w-4 h-4 text-light-primary shrink-0 mt-1" aria-hidden="true" />
           <div className="text-body-sm text-light-on-surface-variant">
@@ -122,7 +122,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </div>
         <div
           title={NICE_TO_HAVE_TIP}
-          className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-md shadow-md flex items-start gap-sm"
+          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-md shadow-md flex items-start gap-sm"
         >
           <HelpCircle className="w-4 h-4 text-light-primary shrink-0 mt-1" aria-hidden="true" />
           <div className="text-body-sm text-light-on-surface-variant">
@@ -141,7 +141,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </datalist>
 
         {/* Card 1: Keep-Apart Rules (slightly tilted note card + washi tape, flat <640px) */}
-        <article className="relative bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col justify-between gap-md">
+        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col justify-between gap-md">
           <span
             aria-hidden="true"
             className="washi-tape absolute -top-2 left-10 rounded-sm -rotate-2"
@@ -162,7 +162,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
                   Pairs of guests who must never share a banquet table
                 </p>
               </div>
-              <Ban className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
+              <Ban className="w-5 h-5 text-rose shrink-0" aria-hidden="true" />
             </header>
 
             <div className="flex flex-col gap-sm">
@@ -199,7 +199,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
                       <span
                         className={`sticker-chip inline-flex items-center gap-xs px-sm py-xs font-label text-label-sm ${
                           pair.sameTable
-                            ? "bg-blush text-light-on-surface"
+                            ? "bg-rose-soft border-rose text-rose"
                             : "bg-light-surface-container-lowest text-light-on-surface"
                         }`}
                       >
@@ -250,7 +250,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 2: Wheelchair Access */}
-        <article className="relative bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
+        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
           <span
             aria-hidden="true"
             className="washi-tape washi-tape-sage absolute -top-2 right-10 rounded-sm rotate-2"
@@ -307,7 +307,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 3: Warmth & Door Comfort */}
-        <article className="relative bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
+        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
           <span
             aria-hidden="true"
             className="washi-tape absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm -rotate-1"
@@ -330,7 +330,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
             <Thermometer className="w-5 h-5 text-light-primary shrink-0" aria-hidden="true" />
           </header>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <div className="bg-light-surface-container-low border border-light-primary/10 rounded-[18px] p-md flex flex-col gap-xs">
+            <div className="bg-light-surface-container-low border border-light-outline-variant rounded-[18px] p-md flex flex-col gap-xs">
               <span className="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface">
                 <CheckCircle2 className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
                 Away from cold doors
@@ -340,7 +340,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
               </p>
               <p className="text-body-sm text-light-on-surface-variant">Kept clear of draughty doorways</p>
             </div>
-            <div className="bg-warm-zone-container/45 border border-light-primary/10 rounded-[18px] p-md flex flex-col gap-xs">
+            <div className="bg-warm-zone-container/45 border border-light-outline-variant rounded-[18px] p-md flex flex-col gap-xs">
               <span className="font-label text-label-sm text-light-on-surface">
                 Warm seats filled
               </span>
@@ -355,7 +355,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 4: Locked Seats */}
-        <article className="relative bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
+        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
           <span
             aria-hidden="true"
             className="washi-tape washi-tape-sage absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm rotate-1"

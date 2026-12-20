@@ -32,7 +32,7 @@ const PAGE_BATCH = 40;
 const TAPE_CLASSES = [
   "washi-tape",
   "washi-tape washi-tape-sage",
-  "washi-tape washi-tape-apricot",
+  "washi-tape washi-tape-mint",
   "washi-tape washi-tape-sand",
 ];
 const CARD_TILTS = [
@@ -129,8 +129,8 @@ export const GuestList: React.FC<GuestListProps> = ({
 
   return (
     <section className="flex flex-col gap-lg">
-      {/* Unified Deep Plum Toolbar (matches Hall map header smoothly) */}
-      <div className="bg-hall-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
+      {/* Unified Deep Emerald Toolbar (matches Hall map header smoothly) */}
+      <div className="bg-map-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
         <PlumTabToolbar
           activeTab={activeTab}
           onTabChange={onTabChange}
@@ -167,7 +167,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                   }}
                   className={`px-md py-1 rounded-full border font-label text-label-sm transition-colors ${
                     pressed
-                      ? "bg-accent text-light-on-primary border-accent"
+                      ? "bg-light-primary text-light-on-primary border-light-background/70"
                       : "bg-transparent text-light-background border-light-background/35 hover:border-light-background/70"
                   }`}
                 >
@@ -190,7 +190,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                 setVisibleCount(PAGE_BATCH);
               }}
               placeholder="Search guest, family, or table"
-              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-background border border-light-outline text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-surface-bright border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary"
             />
           </div>
         </div>
@@ -204,7 +204,7 @@ export const GuestList: React.FC<GuestListProps> = ({
 
       {/* Masonry Mood Board (1 col mobile, 2 cols tablet, 3 cols wide) */}
       {visibleSlice.length === 0 ? (
-        <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-xl shadow-md text-center text-body-md text-light-on-surface">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-xl shadow-md text-center text-body-md text-light-on-surface">
           No guests match the selected filter and search query.
         </div>
       ) : (
@@ -227,12 +227,16 @@ export const GuestList: React.FC<GuestListProps> = ({
                 key={g.guestId}
                 onClick={() => onSelectGuest(g.guestId)}
                 className={`relative break-inside-avoid inline-block w-full mt-sm cursor-pointer rounded-[22px] border px-md pt-lg pb-md shadow-md transition-all flex flex-col gap-sm ${tiltClass} ${
-                  isSelected
-                    ? "bg-blush-soft border-accent ring-2 ring-accent/30"
-                    : "bg-light-surface-container-lowest border-light-primary/10 hover:border-accent"
+                  isMoved
+                    ? isSelected
+                      ? "bg-rose-soft border-rose ring-2 ring-rose/30"
+                      : "bg-rose-soft/65 border-rose/60 hover:border-rose"
+                    : isSelected
+                      ? "bg-light-primary-tint border-light-primary ring-2 ring-light-primary/25"
+                      : "bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary"
                 }`}
               >
-                {/* Pastel Washi Tape Strip */}
+                {/* Washi Tape Strip */}
                 <span
                   aria-hidden="true"
                   className={`${tapeClass} absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm`}
@@ -244,7 +248,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                     <span
                       aria-hidden="true"
                       style={avatarStyle}
-                      className="w-9 h-9 rounded-full border border-light-primary/15 text-label-sm font-bold flex items-center justify-center shrink-0"
+                      className="w-9 h-9 rounded-full border border-light-outline-variant text-label-sm font-bold flex items-center justify-center shrink-0"
                     >
                       {initials}
                     </span>
@@ -252,20 +256,20 @@ export const GuestList: React.FC<GuestListProps> = ({
                       <h3 className="font-body font-semibold text-body-md text-light-on-surface leading-snug">
                         {g.name}
                       </h3>
-                      <p className="text-body-sm text-light-on-surface capitalize">
-                        <span className="font-semibold">{familyLabel}</span> · {g.role}
+                      <p className="text-body-sm text-light-on-surface-variant capitalize">
+                        <span className="font-semibold text-light-on-surface">{familyLabel}</span> · {g.role}
                       </p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-body-sm font-semibold text-light-primary shrink-0 tabular-nums">
+                  <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-body-sm font-semibold text-light-primary shrink-0 tabular-nums">
                     {g.pinnedTableId && <Pin className="w-3.5 h-3.5" aria-hidden="true" />}
                     {g.rsvpStatus === "cancelled" ? "—" : assignment?.tableId ?? "—"}
                   </span>
                 </div>
 
-                {/* Handwritten Quote in Caveat */}
-                <p className="font-hand text-[20px] leading-snug text-light-primary not-italic">
+                {/* Quote in Playfair Display Italic */}
+                <p className="font-headline italic text-[17px] leading-snug text-light-primary font-normal">
                   &ldquo;{quoteLine}&rdquo;
                 </p>
 
@@ -277,25 +281,25 @@ export const GuestList: React.FC<GuestListProps> = ({
                     </span>
                   )}
                   {isMoved && (
-                    <span className="px-sm py-0.5 rounded-full bg-warm-zone-container border border-light-primary/15 text-light-on-surface text-label-sm">
+                    <span className="px-sm py-0.5 rounded-full bg-rose text-light-on-primary text-label-sm">
                       Moved
                     </span>
                   )}
                   {g.wheelchair && (
-                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-light-on-surface text-label-sm">
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface text-label-sm">
                       <Accessibility className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
                       Wheelchair
                     </span>
                   )}
                   {g.noDraught && (
-                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-warm-zone-container/60 border border-light-primary/15 text-light-on-surface text-label-sm">
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-warm-zone-container/45 border border-light-outline-variant text-light-on-surface text-label-sm">
                       <Flame className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
                       Warm &amp; quiet
                     </span>
                   )}
                   {g.avoidGuestIds.length > 0 && (
-                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-light-on-surface text-label-sm">
-                      <Ban className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-rose/45 text-rose text-label-sm">
+                      <Ban className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
                       Keep apart
                     </span>
                   )}
@@ -310,7 +314,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                     aria-label={`RSVP status for ${g.name}`}
                     value={g.rsvpStatus}
                     onChange={(e) => onChangeRsvp(g.guestId, e.target.value as RsvpStatus)}
-                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-primary/15 text-body-sm text-light-on-surface focus:outline-none focus:border-accent"
+                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:outline-none focus:border-light-primary"
                   >
                     <option value="confirmed">Confirmed</option>
                     <option value="late_add">Late RSVP</option>
@@ -324,7 +328,7 @@ export const GuestList: React.FC<GuestListProps> = ({
                     onChange={(e) =>
                       onPinGuest(g.guestId, e.target.value ? e.target.value : null)
                     }
-                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-primary/15 text-body-sm text-light-on-surface disabled:opacity-40 focus:outline-none focus:border-accent"
+                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-40 focus:outline-none focus:border-light-primary"
                   >
                     <option value="">Automatic</option>
                     {event.tables.map((t) => (

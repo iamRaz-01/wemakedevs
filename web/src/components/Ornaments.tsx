@@ -31,7 +31,7 @@ export const PaisleyCorner: React.FC<{ className?: string; flip?: boolean }> = (
 
 export const GarlandDivider: React.FC<{ label?: string }> = ({ label }) => (
   <div className="flex items-center justify-center gap-md py-xs select-none" aria-hidden="true">
-    <svg viewBox="0 0 220 28" className="w-40 sm:w-56 h-7 text-light-secondary opacity-75" fill="none">
+    <svg viewBox="0 0 220 28" className="w-40 sm:w-56 h-7 text-light-primary opacity-75" fill="none">
       <path
         d="M6 10 Q 55 24, 110 10 T 214 10"
         stroke="currentColor"
@@ -39,25 +39,27 @@ export const GarlandDivider: React.FC<{ label?: string }> = ({ label }) => (
         strokeLinecap="round"
       />
       <circle cx="34" cy="16" r="4.5" fill="var(--zone-warm)" stroke="var(--primary)" strokeWidth="1" />
-      <circle cx="82" cy="16" r="4" fill="var(--blush)" stroke="var(--primary)" strokeWidth="1" />
-      <circle cx="110" cy="10" r="5" fill="var(--accent)" stroke="var(--bg-card)" strokeWidth="1.2" />
-      <circle cx="138" cy="16" r="4" fill="var(--blush)" stroke="var(--primary)" strokeWidth="1" />
-      <circle cx="186" cy="16" r="4.5" fill="var(--zone-draughty)" stroke="var(--secondary)" strokeWidth="1" />
+      <circle cx="82" cy="16" r="4" fill="var(--zone-neutral)" stroke="var(--primary)" strokeWidth="1" />
+      <circle cx="110" cy="10" r="5" fill="var(--primary)" stroke="var(--bg-card)" strokeWidth="1.2" />
+      <circle cx="138" cy="16" r="4" fill="var(--zone-neutral)" stroke="var(--primary)" strokeWidth="1" />
+      <circle cx="186" cy="16" r="4.5" fill="var(--zone-draughty)" stroke="var(--primary)" strokeWidth="1" />
     </svg>
     {label && (
-      <span className="font-body text-body-md font-semibold text-light-primary whitespace-nowrap">{label}</span>
+      <span className="font-body text-body-md font-semibold text-light-primary whitespace-nowrap">
+        {label}
+      </span>
     )}
-    <svg viewBox="0 0 220 28" className="w-40 sm:w-56 h-7 text-light-secondary opacity-75 hidden sm:block" fill="none">
+    <svg viewBox="0 0 220 28" className="w-40 sm:w-56 h-7 text-light-primary opacity-75 hidden sm:block" fill="none">
       <path
         d="M6 10 Q 55 24, 110 10 T 214 10"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
-      <circle cx="34" cy="16" r="4.5" fill="var(--zone-draughty)" stroke="var(--secondary)" strokeWidth="1" />
-      <circle cx="82" cy="16" r="4" fill="var(--blush)" stroke="var(--primary)" strokeWidth="1" />
-      <circle cx="110" cy="10" r="5" fill="var(--accent)" stroke="var(--bg-card)" strokeWidth="1.2" />
-      <circle cx="138" cy="16" r="4" fill="var(--blush)" stroke="var(--primary)" strokeWidth="1" />
+      <circle cx="34" cy="16" r="4.5" fill="var(--zone-draughty)" stroke="var(--primary)" strokeWidth="1" />
+      <circle cx="82" cy="16" r="4" fill="var(--zone-neutral)" stroke="var(--primary)" strokeWidth="1" />
+      <circle cx="110" cy="10" r="5" fill="var(--primary)" stroke="var(--bg-card)" strokeWidth="1.2" />
+      <circle cx="138" cy="16" r="4" fill="var(--zone-neutral)" stroke="var(--primary)" strokeWidth="1" />
       <circle cx="186" cy="16" r="4.5" fill="var(--zone-warm)" stroke="var(--primary)" strokeWidth="1" />
     </svg>
   </div>

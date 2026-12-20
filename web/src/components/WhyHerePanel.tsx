@@ -95,7 +95,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
   return (
     <aside
       aria-label="Why Here Guest Inspector"
-      className={`relative mt-sm bg-blush border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md flex flex-col gap-sm ${
+      className={`relative mt-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md flex flex-col gap-sm ${
         hasDrawerOpen ? "lg:max-h-[49vh]" : "lg:max-h-[calc(100vh-2.5rem)]"
       }`}
     >
@@ -117,13 +117,13 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
         decoding="async"
         alt=""
         aria-hidden="true"
-        className="hidden sm:block pointer-events-none select-none opacity-[0.07] w-24 h-24 object-contain absolute bottom-1 right-1"
+        className="hidden sm:block pointer-events-none select-none opacity-[0.06] w-24 h-24 object-contain absolute bottom-1 right-1"
       />
 
       {/* Header: Why here? + Meera's scrapbook note + Kalash */}
-      <div className="relative z-10 flex items-baseline justify-between gap-sm border-b border-light-primary/15 pb-xs flex-wrap shrink-0">
+      <div className="relative z-10 flex items-baseline justify-between gap-sm border-b border-light-outline-variant pb-xs flex-wrap shrink-0">
         <h2 className="font-headline text-headline-md text-light-primary">Why here?</h2>
-        <span className="inline-flex items-center gap-xs font-hand text-[22px] leading-tight text-light-primary not-italic">
+        <span className="inline-flex items-center gap-xs font-body text-body-sm font-medium text-light-on-surface-variant">
           <img
             src="/art/kalash.png"
             width={20}
@@ -144,7 +144,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
           <span
             aria-hidden="true"
             style={avatarStyle}
-            className="w-11 h-11 rounded-full border border-light-primary/15 text-label-lg font-bold flex items-center justify-center shrink-0 shadow-sm"
+            className="w-11 h-11 rounded-full border border-light-outline-variant text-label-lg font-bold flex items-center justify-center shrink-0 shadow-sm"
           >
             {initials}
           </span>
@@ -152,22 +152,22 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
             <h3 className="font-body font-semibold text-body-lg text-light-on-surface leading-snug">
               {guest.name}
             </h3>
-            <p className="text-body-sm text-light-on-surface capitalize">
-              <span className="font-semibold">{familyDisplayName}</span> · {guest.role} · {guest.side} side
+            <p className="text-body-sm text-light-on-surface-variant capitalize">
+              <span className="font-semibold text-light-on-surface">{familyDisplayName}</span> · {guest.role} · {guest.side} side
             </p>
           </div>
         </div>
 
-        {/* Handwritten Quote + Full Real Rationale Below in DM Sans */}
-        <blockquote className="rounded-[18px] bg-light-surface-container-lowest border border-light-primary/10 p-md shadow-sm flex flex-col gap-xs">
-          <p className="font-hand text-[22px] text-light-on-surface leading-snug not-italic">
+        {/* Quote in Playfair Display Italic + Full Real Rationale Below in DM Sans */}
+        <blockquote className="rounded-[18px] bg-light-surface-container-low border border-light-outline-variant p-md shadow-sm flex flex-col gap-xs">
+          <p className="font-headline italic text-[18px] text-light-on-surface leading-snug font-normal">
             &ldquo;{handwrittenQuote}&rdquo;
           </p>
           <p className="text-body-sm text-light-on-surface border-t border-light-outline-variant pt-xs">
             {plainExplanation}
           </p>
           {movedEntry && (
-            <p className="text-body-sm text-light-on-surface">
+            <p className="text-body-sm text-rose">
               <strong>Moved note:</strong> {formatPlainText(movedEntry.reason, familyNames)}
             </p>
           )}
@@ -212,17 +212,17 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
             </span>
           )}
           {movedEntry && (
-            <span className="sticker-chip px-sm py-xs bg-light-surface-container-lowest text-light-primary border-light-primary/25 font-label text-label-sm">
+            <span className="sticker-chip px-sm py-xs bg-rose text-light-on-primary border-rose font-label text-label-sm">
               Moved {movedEntry.fromTableId} &rarr; {movedEntry.toTableId}
             </span>
           )}
         </div>
 
         {/* Assigned Table Box */}
-        <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[18px] p-md flex flex-col gap-xs">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[18px] p-md flex flex-col gap-xs">
           <div className="flex items-center justify-between gap-sm">
             <span className="text-body-sm text-light-on-surface-variant">Seated at</span>
-            <span className={`px-sm py-0.5 rounded-full border border-light-primary/15 font-label text-label-sm ${zoneBadgeStyle}`}>
+            <span className={`px-sm py-0.5 rounded-full border border-light-outline-variant font-label text-label-sm ${zoneBadgeStyle}`}>
               {zoneLabel}
             </span>
           </div>
@@ -254,7 +254,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
             value={guest.pinnedTableId ?? ""}
             disabled={guest.rsvpStatus === "cancelled"}
             onChange={(e) => onPinGuest(guest.guestId, e.target.value ? e.target.value : null)}
-            className="w-full px-md py-sm rounded-md bg-light-surface-container-lowest border border-light-primary/15 text-body-md text-light-on-surface focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent disabled:opacity-40"
+            className="w-full px-md py-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary disabled:opacity-40"
           >
             <option value="">Automatic (best fit)</option>
             {event.tables.map((t) => (
@@ -281,8 +281,8 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
                   onClick={() => onSelectGuest(fm.guestId)}
                   className={`px-sm py-xs rounded-full border font-label text-label-sm transition-colors ${
                     active
-                      ? "bg-accent text-light-on-primary border-accent"
-                      : "bg-light-surface-container-lowest border-light-primary/15 text-light-on-surface hover:border-accent"
+                      ? "bg-light-primary text-light-on-primary border-light-primary"
+                      : "bg-light-surface-container-lowest border-light-outline-variant text-light-on-surface hover:border-light-primary"
                   }`}
                 >
                   {fm.name.split(" ")[0]} ({fmAssign?.tableId ?? "—"})

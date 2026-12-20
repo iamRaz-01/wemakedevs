@@ -96,11 +96,11 @@ export function formatPlainText(
 
 const AVATAR_STYLES: Array<{ backgroundColor: string; color: string }> = [
   { backgroundColor: "var(--primary)", color: "var(--bg-card)" },
-  { backgroundColor: "var(--blush)", color: "var(--text-ink)" },
-  { backgroundColor: "var(--zone-warm)", color: "var(--text-ink)" },
-  { backgroundColor: "var(--zone-draughty)", color: "var(--text-ink)" },
-  { backgroundColor: "var(--hall-panel)", color: "var(--bg-card)" },
   { backgroundColor: "var(--zone-neutral)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--zone-draughty)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--map-panel)", color: "var(--bg-card)" },
+  { backgroundColor: "var(--zone-warm)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--primary-tint)", color: "var(--text-ink)" },
 ];
 
 export function getGuestInitials(name: string): string {

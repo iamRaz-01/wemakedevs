@@ -126,7 +126,7 @@ export const AddLateGuestsPanel: React.FC<AddLateGuestsPanelProps> = ({
   return (
     <section
       aria-label="Add late guests form"
-      className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg shadow-md flex flex-col gap-md"
+      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg shadow-md flex flex-col gap-md"
     >
       <div className="flex items-center justify-between gap-sm border-b border-light-outline-variant pb-sm">
         <div>

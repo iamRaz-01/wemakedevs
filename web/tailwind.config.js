@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Zone colors on the deep plum hall panel (RGB channels support /opacity modifiers)
+        // Seating zone colors on the deep emerald map panel
         "draught-zone": "rgb(var(--zone-draughty-rgb) / <alpha-value>)",
         "on-draught-zone": "rgb(var(--text-ink-rgb) / <alpha-value>)",
         "draught-zone-container": "rgb(var(--zone-draughty-rgb) / <alpha-value>)",
@@ -20,38 +20,26 @@ export default {
         "warm-zone-container": "rgb(var(--zone-warm-rgb) / <alpha-value>)",
         "on-warm-zone-container": "rgb(var(--text-ink-rgb) / <alpha-value>)",
 
-        // Scrapbook semantic CSS variable tokens (no red, gold, blue, indigo, or slate)
+        // Core emerald + ivory + rose palette (no red, gold, blue, slate, plum, blush)
         "light-primary": "rgb(var(--primary-rgb) / <alpha-value>)",
         "light-on-primary": "rgb(var(--bg-card-rgb) / <alpha-value>)",
         "light-primary-container": "rgb(var(--primary-hover-rgb) / <alpha-value>)",
         "light-on-primary-container": "rgb(var(--bg-card-rgb) / <alpha-value>)",
-        "light-primary-tint": "rgb(var(--blush-soft-rgb) / <alpha-value>)",
+        "light-primary-tint": "rgb(var(--primary-tint-rgb) / <alpha-value>)",
         "light-on-primary-tint": "rgb(var(--text-ink-rgb) / <alpha-value>)",
 
-        "light-secondary": "rgb(var(--secondary-rgb) / <alpha-value>)",
-        "light-on-secondary": "rgb(var(--bg-card-rgb) / <alpha-value>)",
-        "light-secondary-container": "rgb(var(--secondary-soft-rgb) / <alpha-value>)",
-        "light-on-secondary-container": "rgb(var(--text-ink-rgb) / <alpha-value>)",
+        "map-panel": "rgb(var(--map-panel-rgb) / <alpha-value>)",
+        rose: "rgb(var(--rose-rgb) / <alpha-value>)",
+        "rose-soft": "rgb(var(--rose-soft-rgb) / <alpha-value>)",
 
-        accent: "rgb(var(--accent-rgb) / <alpha-value>)",
-        "accent-soft": "rgb(var(--accent-soft-rgb) / <alpha-value>)",
-        "hall-panel": "rgb(var(--hall-panel-rgb) / <alpha-value>)",
-        blush: "rgb(var(--blush-rgb) / <alpha-value>)",
-        "blush-soft": "rgb(var(--blush-soft-rgb) / <alpha-value>)",
-
-        success: "rgb(var(--secondary-rgb) / <alpha-value>)",
+        success: "rgb(var(--primary-rgb) / <alpha-value>)",
         "on-success": "rgb(var(--bg-card-rgb) / <alpha-value>)",
-        "success-container": "rgb(var(--secondary-soft-rgb) / <alpha-value>)",
+        "success-container": "rgb(var(--primary-tint-rgb) / <alpha-value>)",
         "on-success-container": "rgb(var(--text-ink-rgb) / <alpha-value>)",
 
-        warning: "rgb(var(--zone-warm-rgb) / <alpha-value>)",
-        "on-warning": "rgb(var(--text-ink-rgb) / <alpha-value>)",
-        "warning-container": "rgb(var(--blush-soft-rgb) / <alpha-value>)",
-        "on-warning-container": "rgb(var(--text-ink-rgb) / <alpha-value>)",
-
-        "light-error": "rgb(var(--primary-rgb) / <alpha-value>)",
+        "light-error": "rgb(var(--rose-rgb) / <alpha-value>)",
         "on-error": "rgb(var(--bg-card-rgb) / <alpha-value>)",
-        "light-error-container": "rgb(var(--blush-rgb) / <alpha-value>)",
+        "light-error-container": "rgb(var(--rose-soft-rgb) / <alpha-value>)",
         "on-error-container": "rgb(var(--text-ink-rgb) / <alpha-value>)",
 
         "light-background": "rgb(var(--bg-page-rgb) / <alpha-value>)",
@@ -60,12 +48,12 @@ export default {
         "light-surface-bright": "rgb(var(--bg-card-rgb) / <alpha-value>)",
         "light-surface-container-lowest": "rgb(var(--bg-card-rgb) / <alpha-value>)",
         "light-surface-container-low": "rgb(var(--bg-cream-rgb) / <alpha-value>)",
-        "light-surface-container": "rgb(var(--blush-soft-rgb) / <alpha-value>)",
-        "light-surface-container-high": "rgb(var(--blush-rgb) / <alpha-value>)",
+        "light-surface-container": "rgb(var(--primary-tint-rgb) / <alpha-value>)",
+        "light-surface-container-high": "rgb(var(--zone-neutral-rgb) / <alpha-value>)",
         "light-on-surface": "rgb(var(--text-ink-rgb) / <alpha-value>)",
         "light-on-surface-variant": "rgb(var(--text-muted-rgb) / <alpha-value>)",
-        "light-outline": "var(--border-strong)",
-        "light-outline-variant": "var(--border-warm)",
+        "light-outline": "rgb(var(--border-strong-rgb) / <alpha-value>)",
+        "light-outline-variant": "rgb(var(--border-warm-rgb) / <alpha-value>)",
       },
       spacing: {
         xs: "4px",
@@ -85,22 +73,21 @@ export default {
         full: "9999px",
       },
       boxShadow: {
-        sm: "0 4px 14px -4px rgba(58, 37, 64, 0.07)",
-        md: "0 8px 24px rgba(58, 37, 64, 0.08)",
-        lg: "0 16px 36px -8px rgba(58, 37, 64, 0.14)",
+        sm: "0 4px 12px -4px rgba(12, 59, 52, 0.06)",
+        md: "0 8px 24px rgba(12, 59, 52, 0.07)",
+        lg: "0 16px 36px -8px rgba(12, 59, 52, 0.14)",
       },
       fontFamily: {
-        display: ['"Fraunces"', "Georgia", "serif"],
-        headline: ['"Fraunces"', "Georgia", "serif"],
-        hand: ['"Caveat"', "cursive"],
+        display: ['"Playfair Display"', "Georgia", "serif"],
+        headline: ['"Playfair Display"', "Georgia", "serif"],
         body: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
         label: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
         mono: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],
       },
       fontSize: {
-        "display-md": ["34px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "600" }],
-        "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "600" }],
-        "headline-md": ["24px", { lineHeight: "30px", letterSpacing: "-0.015em", fontWeight: "600" }],
+        "display-md": ["34px", { lineHeight: "42px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "headline-lg": ["28px", { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "700" }],
+        "headline-md": ["24px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }],
         "headline-sm": ["20px", { lineHeight: "26px", fontWeight: "600" }],
         "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
         "body-md": ["15px", { lineHeight: "22px", fontWeight: "400" }],
@@ -108,9 +95,6 @@ export default {
         "label-lg": ["15px", { lineHeight: "20px", fontWeight: "600" }],
         "label-md": ["14px", { lineHeight: "19px", fontWeight: "500" }],
         "label-sm": ["14px", { lineHeight: "18px", fontWeight: "600" }],
-        "hand-lg": ["26px", { lineHeight: "30px", fontWeight: "600" }],
-        "hand-md": ["22px", { lineHeight: "26px", fontWeight: "600" }],
-        "hand-sm": ["20px", { lineHeight: "24px", fontWeight: "600" }],
       },
     },
   },

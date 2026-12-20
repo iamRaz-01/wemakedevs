@@ -51,10 +51,10 @@ function zoneColors(zone: "warm" | "neutral" | "draughty"): {
   label: string;
 } {
   if (zone === "warm") {
-    return { fill: "var(--zone-warm)", stroke: "var(--blush)", label: "Warm apricot" };
+    return { fill: "var(--zone-warm)", stroke: "var(--bg-page)", label: "Warm apricot" };
   }
   if (zone === "draughty") {
-    return { fill: "var(--zone-draughty)", stroke: "var(--secondary)", label: "Draughty sage" };
+    return { fill: "var(--zone-draughty)", stroke: "var(--border-warm)", label: "Draughty sage" };
   }
   return { fill: "var(--zone-neutral)", stroke: "var(--border-strong)", label: "Neutral sand" };
 }
@@ -79,7 +79,7 @@ function shortReasonNote(guest: Guest, zone: "warm" | "neutral" | "draughty"): s
 const TAPE_CLASSES = [
   "washi-tape",
   "washi-tape washi-tape-sage",
-  "washi-tape washi-tape-apricot",
+  "washi-tape washi-tape-mint",
   "washi-tape washi-tape-sand",
 ];
 const CARD_TILTS = [
@@ -138,7 +138,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
   return (
     <aside
       aria-label={`Table ${drawerTable.tableId} drawer`}
-      className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg shadow-md flex flex-col gap-sm lg:max-h-[43vh]"
+      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg shadow-md flex flex-col gap-sm lg:max-h-[43vh]"
     >
       <header className="flex items-start justify-between gap-sm border-b border-light-outline-variant pb-sm shrink-0">
         <div className="flex flex-col gap-xs">
@@ -157,13 +157,13 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
               {drawerTable.tableId} · {drawerTable.label}
             </h2>
             <span
-              className="px-sm py-0.5 rounded-full border border-light-primary/15 font-label text-label-sm text-light-on-surface"
+              className="px-sm py-0.5 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface"
               style={{ backgroundColor: zoneColors(normalizeZone(drawerTable.zone)).fill }}
             >
               {zoneColors(normalizeZone(drawerTable.zone)).label}
             </span>
           </div>
-          <p className="text-body-sm text-light-on-surface tabular-nums">
+          <p className="text-body-sm text-light-on-surface-variant tabular-nums">
             {drawerSummary?.seatUnitsUsed ?? 0} of {drawerTable.capacity} seats filled ·{" "}
             {drawerTable.wheelchairAccessible
               ? `Wheelchair accessible (max ${drawerTable.maxWheelchairs})`
@@ -216,9 +216,13 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                 type="button"
                 onClick={() => onSelectGuest(g.guestId)}
                 className={`relative mt-xs w-full text-left rounded-[18px] border px-md pt-lg pb-md shadow-sm transition-all flex flex-col gap-xs ${tiltClass} ${
-                  isSelected
-                    ? "bg-blush-soft border-accent ring-2 ring-accent/30"
-                    : "bg-light-surface-container-lowest border-light-primary/10 hover:border-accent"
+                  moved
+                    ? isSelected
+                      ? "bg-rose-soft border-rose ring-2 ring-rose/30"
+                      : "bg-rose-soft/65 border-rose/60 hover:border-rose"
+                    : isSelected
+                      ? "bg-light-primary-tint border-light-primary ring-2 ring-light-primary/25"
+                      : "bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary"
                 }`}
               >
                 <span
@@ -231,7 +235,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                     <span
                       aria-hidden="true"
                       style={avatarStyle}
-                      className="w-8 h-8 rounded-full border border-light-primary/15 text-label-sm font-bold flex items-center justify-center shrink-0"
+                      className="w-8 h-8 rounded-full border border-light-outline-variant text-label-sm font-bold flex items-center justify-center shrink-0"
                     >
                       {initials}
                     </span>
@@ -253,7 +257,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                     )}
                     {g.avoidGuestIds.length > 0 && (
                       <span title="Must-have: keep apart">
-                        <Ban className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                        <Ban className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
                       </span>
                     )}
                     {assign?.pinned && (
@@ -264,13 +268,13 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                   </div>
                 </div>
 
-                <p className="font-hand text-[20px] leading-snug text-light-primary pl-10 not-italic">
+                <p className="font-headline italic text-[17px] leading-snug text-light-primary pl-10 font-normal">
                   &ldquo;{noteLine}&rdquo;
                 </p>
 
                 <div className="flex items-center justify-between gap-xs text-body-sm text-light-on-surface pl-10 flex-wrap">
                   <span className="font-semibold text-light-on-surface">
-                    {famLabel} <span className="font-normal">· {g.role}</span>
+                    {famLabel} <span className="font-normal text-light-on-surface-variant">· {g.role}</span>
                   </span>
                   <div className="flex items-center gap-xs">
                     {isAdded && (
@@ -279,7 +283,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                       </span>
                     )}
                     {moved && (
-                      <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-light-on-surface text-label-sm">
+                      <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-rose text-light-on-primary text-label-sm">
                         {moved.fromTableId}
                         <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         {moved.toTableId}
@@ -298,7 +302,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
         )}
       </div>
 
-      <p className="text-body-sm text-light-on-surface border-t border-light-outline-variant pt-xs flex items-center gap-xs shrink-0">
+      <p className="text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-xs flex items-center gap-xs shrink-0">
         <Users className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
         <span>Tap any card to see Meera&apos;s note below.</span>
       </p>
@@ -324,7 +328,7 @@ export const PlumTabToolbar: React.FC<{
   <div
     className={`flex flex-wrap items-center justify-between gap-sm ${
       standalone
-        ? "bg-hall-panel rounded-[22px] px-lg py-md shadow-md"
+        ? "bg-map-panel rounded-[22px] px-lg py-md shadow-md"
         : "pb-sm border-b border-light-surface-bright/15"
     }`}
   >
@@ -490,8 +494,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
 
   return (
     <section className="flex flex-col gap-md">
-      {/* Unified Deep Plum Night-Time Hall Panel (toolbar + map + legend) */}
-      <div className="bg-hall-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
+      {/* Unified Deep Emerald Map Panel (toolbar + map + legend) */}
+      <div className="bg-map-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
         {/* Inline Tabs Row */}
         <PlumTabToolbar
           activeTab={activeTab}
@@ -527,7 +531,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   onClick={() => setZoneFilter(key)}
                   className={`px-md py-1 rounded-full border font-label text-label-sm transition-colors ${
                     pressed
-                      ? "bg-accent text-light-on-primary border-accent"
+                      ? "bg-light-primary text-light-on-primary border-light-background/70"
                       : "bg-transparent text-light-background border-light-background/35 hover:border-light-background/70"
                   }`}
                 >
@@ -542,12 +546,12 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
-            <input
+              <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find guest, family, or table"
-              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-background border border-light-outline text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-surface-bright border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary"
             />
           </div>
         </div>
@@ -562,8 +566,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           >
             <defs>
               <radialGradient id="heaterGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#F3C9B4" stopOpacity="0.42" />
-                <stop offset="100%" stopColor="#F3C9B4" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F6C3A0" stopOpacity="0.42" />
+                <stop offset="100%" stopColor="#F6C3A0" stopOpacity="0" />
               </radialGradient>
               <marker
                 id="moveArrowHead"
@@ -574,11 +578,11 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 markerHeight="7"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F4D6CE" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C9456F" />
               </marker>
             </defs>
 
-            <rect width="1200" height={svgHeight} rx="20" fill="#3A2540" />
+            <rect width="1200" height={svgHeight} rx="20" fill="#0C3B34" />
 
             {/* Soft ambient warmth glow around heaters */}
             {(event.venue.heaters ?? []).map((h) => (
@@ -590,16 +594,16 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   width="192"
                   height="28"
                   rx="14"
-                  fill="#F3C9B4"
-                  stroke="#FFFDF8"
-                  strokeOpacity="0.55"
+                  fill="#F6C3A0"
+                  stroke="#FFFFFF"
+                  strokeOpacity="0.65"
                   strokeWidth="1.5"
                 />
                 <text
                   x={h.x}
                   y={h.y - 100}
                   textAnchor="middle"
-                  fill="#2A2230"
+                  fill="#1E2A28"
                   fontSize="12.5"
                   fontWeight="700"
                 >
@@ -616,15 +620,15 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 width={event.venue.stage.width}
                 height={event.venue.stage.height}
                 rx="20"
-                fill="#F4D6CE"
-                stroke="#FFFDF8"
+                fill="#F1E8D8"
+                stroke="#FFFFFF"
                 strokeWidth="2"
               />
               <text
                 x={event.venue.stage.x + event.venue.stage.width / 2}
                 y={event.venue.stage.y + 34}
                 textAnchor="middle"
-                fill="#2A2230"
+                fill="#1E2A28"
                 fontSize="19"
                 fontWeight="700"
               >
@@ -634,7 +638,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 x={event.venue.stage.x + event.venue.stage.width / 2}
                 y={event.venue.stage.y + 56}
                 textAnchor="middle"
-                fill="#2A2230"
+                fill="#1E2A28"
                 fontSize="13.5"
                 fontWeight="500"
               >
@@ -654,8 +658,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     width="250"
                     height="34"
                     rx="14"
-                    fill="#A9C4C0"
-                    stroke="#FFFDF8"
+                    fill="#9FC5C8"
+                    stroke="#FFFFFF"
                     strokeOpacity="0.65"
                     strokeWidth="1.5"
                   />
@@ -663,7 +667,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     x={Math.max(149, Math.min(1051, doorX))}
                     y={doorY + 5}
                     textAnchor="middle"
-                    fill="#2A2230"
+                    fill="#1E2A28"
                     fontSize="12.5"
                     fontWeight="700"
                   >
@@ -712,7 +716,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   {nz === "warm" && (
                     <circle
                       r={tableRadius + 7}
-                      fill="#F3C9B4"
+                      fill="#F6C3A0"
                       fillOpacity="0.24"
                     />
                   )}
@@ -721,7 +725,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     <circle
                       r={tableRadius + 8}
                       fill="none"
-                      stroke="#0E5C63"
+                      stroke={isImpacted ? "#C9456F" : "#FFFFFF"}
                       strokeWidth="6"
                     />
                   )}
@@ -729,7 +733,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   <circle
                     r={tableRadius}
                     fill={colors.fill}
-                    stroke={isTealHighlighted ? "#FFFDF8" : colors.stroke}
+                    stroke={
+                      isImpacted
+                        ? "#C9456F"
+                        : isTealHighlighted
+                          ? "#0F5A4F"
+                          : colors.stroke
+                    }
                     strokeWidth={isTealHighlighted ? 3 : 2}
                   />
 
@@ -737,7 +747,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   <text
                     y={-2}
                     textAnchor="middle"
-                    fill="#2A2230"
+                    fill="#1E2A28"
                     fontSize="21"
                     fontWeight="700"
                   >
@@ -747,7 +757,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   <text
                     y={18}
                     textAnchor="middle"
-                    fill="#2A2230"
+                    fill="#1E2A28"
                     fontSize="14.5"
                     fontWeight="600"
                   >
@@ -758,14 +768,14 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     <g transform={`translate(${tableRadius - 9}, ${-tableRadius + 9})`}>
                       <circle
                         r="13"
-                        fill="#FFFDF8"
-                        stroke="#0E5C63"
+                        fill="#FFFFFF"
+                        stroke="#0F5A4F"
                         strokeWidth="2"
                       />
                       <text
                         y="4.5"
                         textAnchor="middle"
-                        fill="#0E5C63"
+                        fill="#0F5A4F"
                         fontSize="13.5"
                         fontWeight="700"
                       >
@@ -777,7 +787,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               );
             })}
 
-            {/* Dotted "kept apart" Arc & Name Tags for the Two Feuding Uncles */}
+            {/* Dotted rose "kept apart" Arc & Name Tags for the Two Feuding Uncles */}
             {uncleLink && uncleLink.apart && (() => {
               const ax = uncleLink.uncleA.table.x;
               const ay = uncleLink.uncleA.table.y;
@@ -792,8 +802,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   <path
                     d={`M ${ax} ${ay} Q ${midX} ${ctrlY} ${bx} ${by}`}
                     fill="none"
-                    stroke="#F4D6CE"
-                    strokeWidth="2.4"
+                    stroke="#C9456F"
+                    strokeWidth="2.8"
                     strokeDasharray="6 6"
                   />
 
@@ -804,14 +814,14 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                       width="96"
                       height="24"
                       rx="12"
-                      fill="#FFFDF8"
-                      stroke="#5B3A5E"
-                      strokeWidth="1.6"
+                      fill="#FFFFFF"
+                      stroke="#C9456F"
+                      strokeWidth="1.8"
                     />
                     <text
                       y="4"
                       textAnchor="middle"
-                      fill="#2A2230"
+                      fill="#C9456F"
                       fontSize="13"
                       fontWeight="700"
                     >
@@ -830,14 +840,14 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                         width="116"
                         height="22"
                         rx="11"
-                        fill="#FFFDF8"
-                        stroke="#5B3A5E"
-                        strokeWidth="1.4"
+                        fill="#FFFFFF"
+                        stroke="#C9456F"
+                        strokeWidth="1.5"
                       />
                       <text
                         y="4"
                         textAnchor="middle"
-                        fill="#2A2230"
+                        fill="#1E2A28"
                         fontSize="12.5"
                         fontWeight="700"
                       >
@@ -849,7 +859,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               );
             })()}
 
-            {/* Late RSVP Move Trajectory Arrows */}
+            {/* Late RSVP Move Trajectory Arrows (Rose highlight for moved guests) */}
             {moveArrows.map(({ from, to, names }) => {
               const dx = to.x - from.x;
               const dy = to.y - from.y;
@@ -867,7 +877,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   <path
                     d={`M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`}
                     fill="none"
-                    stroke="#F4D6CE"
+                    stroke="#C9456F"
                     strokeWidth="3.2"
                     strokeDasharray="7 4"
                     markerEnd="url(#moveArrowHead)"
@@ -878,15 +888,15 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     width="84"
                     height="24"
                     rx="12"
-                    fill="#5B3A5E"
-                    stroke="#FFFDF8"
+                    fill="#C9456F"
+                    stroke="#FFFFFF"
                     strokeWidth="1.5"
                   />
                   <text
                     x={midX}
                     y={midY + 4}
                     textAnchor="middle"
-                    fill="#FFFDF8"
+                    fill="#FFFFFF"
                     fontSize="12.5"
                     fontWeight="600"
                   >
@@ -898,7 +908,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           </svg>
         </div>
 
-        {/* Cream Hall Legend Strip Inside Plum Panel */}
+        {/* Ivory Hall Legend Strip Inside Map Panel */}
         <div className="flex flex-wrap items-center justify-between gap-sm pt-xs text-body-sm text-light-background">
           <div className="flex flex-wrap items-center gap-sm">
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
@@ -914,12 +924,12 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               Draughty sage
             </span>
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
-              <Accessibility className="w-4 h-4 text-blush" aria-hidden="true" />
+              <Accessibility className="w-4 h-4 text-draught-zone" aria-hidden="true" />
               Wheelchair accessible
             </span>
             {uncleLink && (
               <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
-                <span className="inline-block w-4 border-t-2 border-dashed border-blush" />
+                <span className="inline-block w-4 border-t-2 border-dashed border-rose" />
                 Uncles kept apart
               </span>
             )}
@@ -932,11 +942,11 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
 
       {/* Warmth & Door Comfort Notes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-md text-body-sm">
-        <div className="bg-warm-zone-container border border-light-primary/10 rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
+        <div className="bg-warm-zone-container/45 border border-light-outline-variant rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
           <Flame className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
           <span>North tables sit near the stage and patio heaters for elders.</span>
         </div>
-        <div className="bg-draught-zone-container border border-light-primary/10 rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
+        <div className="bg-draught-zone-container/45 border border-light-outline-variant rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
           <Snowflake className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
           <span>South tables sit near entrance doors where cool breezes enter.</span>
         </div>

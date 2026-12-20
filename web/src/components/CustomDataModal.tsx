@@ -104,7 +104,7 @@ export const CustomDataModal: React.FC<CustomDataModalProps> = ({
       aria-modal="true"
       aria-labelledby="custom-data-modal-title"
     >
-      <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <header className="px-lg py-md border-b border-light-outline-variant flex items-center justify-between gap-md">
           <div>
             <h2

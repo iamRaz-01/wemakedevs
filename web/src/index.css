@@ -3,42 +3,46 @@
 @tailwind utilities;
 
 :root {
-  --bg-page: #fbf5ec;
-  --bg-page-rgb: 251 245 236;
-  --bg-card: #fffdf8;
-  --bg-card-rgb: 255 253 248;
-  --bg-cream: #f6efe3;
-  --bg-cream-rgb: 246 239 227;
-  --text-ink: #2a2230;
-  --text-ink-rgb: 42 34 48;
-  --text-muted: #5c4e63;
-  --text-muted-rgb: 92 78 99;
-  --primary: #5b3a5e;
-  --primary-rgb: 91 58 94;
-  --primary-hover: #472b4a;
-  --primary-hover-rgb: 71 43 74;
-  --secondary: #4c6b4a;
-  --secondary-rgb: 76 107 74;
-  --secondary-soft: #e8f0e6;
-  --secondary-soft-rgb: 232 240 230;
-  --blush: #f4d6ce;
-  --blush-rgb: 244 214 206;
-  --blush-soft: #faece8;
-  --blush-soft-rgb: 250 236 232;
-  --accent: #0e5c63;
-  --accent-rgb: 14 92 99;
-  --accent-soft: #e3f0f1;
-  --accent-soft-rgb: 227 240 241;
-  --hall-panel: #3a2540;
-  --hall-panel-rgb: 58 37 64;
-  --zone-warm: #f3c9b4;
-  --zone-warm-rgb: 243 201 180;
-  --zone-neutral: #efe6d6;
-  --zone-neutral-rgb: 239 230 214;
-  --zone-draughty: #a9c4c0;
-  --zone-draughty-rgb: 169 196 192;
-  --border-warm: rgba(91, 58, 94, 0.14);
-  --border-strong: rgba(91, 58, 94, 0.28);
+  --bg-page: #fffbf5;
+  --bg-page-rgb: 255 251 245;
+  --bg-card: #ffffff;
+  --bg-card-rgb: 255 255 255;
+  --bg-cream: #f8f3ea;
+  --bg-cream-rgb: 248 243 234;
+
+  --text-ink: #1e2a28;
+  --text-ink-rgb: 30 42 40;
+  --text-muted: #5c6b67;
+  --text-muted-rgb: 92 107 103;
+
+  --primary: #0f5a4f;
+  --primary-rgb: 15 90 79;
+  --primary-hover: #0b463e;
+  --primary-hover-rgb: 11 70 62;
+  --primary-tint: #edf5f3;
+  --primary-tint-rgb: 237 245 243;
+
+  --map-panel: #0c3b34;
+  --map-panel-rgb: 12 59 52;
+
+  /* Accent rose strictly for the "kept apart" line and highlighting moved guests */
+  --rose: #c9456f;
+  --rose-rgb: 201 69 111;
+  --rose-soft: #faeef2;
+  --rose-soft-rgb: 250 238 242;
+
+  /* Seating zone colors */
+  --zone-warm: #f6c3a0;
+  --zone-warm-rgb: 246 195 160;
+  --zone-neutral: #f1e8d8;
+  --zone-neutral-rgb: 241 232 216;
+  --zone-draughty: #9fc5c8;
+  --zone-draughty-rgb: 159 197 200;
+
+  --border-warm: #efe6d8;
+  --border-warm-rgb: 239 230 216;
+  --border-strong: #d8ccb8;
+  --border-strong-rgb: 216 204 184;
 }
 
 @layer base {
@@ -46,10 +50,10 @@
   body {
     background-color: var(--bg-page);
     background-image:
-      radial-gradient(rgba(91, 58, 94, 0.04) 1px, transparent 1px),
-      radial-gradient(rgba(14, 92, 99, 0.03) 1px, transparent 1px);
-    background-size: 26px 26px, 42px 42px;
-    background-position: 0 0, 13px 18px;
+      radial-gradient(rgba(15, 90, 79, 0.035) 1px, transparent 1px),
+      radial-gradient(rgba(159, 197, 200, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px, 44px 44px;
+    background-position: 0 0, 14px 20px;
     color: var(--text-ink);
     font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     font-size: 15px;
@@ -59,8 +63,8 @@
 
 .sticker-chip {
   border-radius: 16px;
-  border: 1.5px solid var(--border-warm);
-  box-shadow: 0 3px 10px -3px rgba(42, 34, 48, 0.09);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 2px 8px -2px rgba(12, 59, 52, 0.06);
   transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -69,25 +73,25 @@
 }
 
 .washi-tape {
-  height: 15px;
-  width: 76px;
-  background-color: rgba(244, 214, 206, 0.95);
-  border: 1px solid rgba(91, 58, 94, 0.14);
-  border-left: 1.5px dashed rgba(91, 58, 94, 0.32);
-  border-right: 1.5px dashed rgba(91, 58, 94, 0.32);
-  box-shadow: 0 2px 4px rgba(58, 37, 64, 0.1);
+  height: 14px;
+  width: 72px;
+  background-color: rgba(241, 232, 216, 0.96);
+  border: 1px solid var(--border-warm);
+  border-left: 1.5px dashed var(--border-strong);
+  border-right: 1.5px dashed var(--border-strong);
+  box-shadow: 0 2px 4px rgba(12, 59, 52, 0.06);
 }
 
 .washi-tape-sage {
-  background-color: rgba(169, 196, 192, 0.95);
+  background-color: rgba(159, 197, 200, 0.82);
 }
 
-.washi-tape-apricot {
-  background-color: rgba(243, 201, 180, 0.95);
+.washi-tape-mint {
+  background-color: rgba(237, 245, 243, 0.96);
 }
 
 .washi-tape-sand {
-  background-color: rgba(239, 230, 214, 0.98);
+  background-color: rgba(241, 232, 216, 0.96);
 }
 
 @keyframes petal-fall {
@@ -96,10 +100,10 @@
     opacity: 0;
   }
   12% {
-    opacity: 0.92;
+    opacity: 0.9;
   }
   85% {
-    opacity: 0.85;
+    opacity: 0.82;
   }
   100% {
     transform: translate3d(var(--petal-drift, 40px), 108vh, 0) rotate(var(--petal-spin, 260deg));
@@ -137,7 +141,7 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: rgba(91, 58, 94, 0.28);
+    background-color: rgba(15, 90, 79, 0.25);
     border-radius: 9999px;
   }
 }

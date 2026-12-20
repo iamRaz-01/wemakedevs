@@ -118,7 +118,7 @@ export function App() {
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
-      return window.localStorage.getItem(WELCOME_SEEN_KEY) !== "true";
+      return window.sessionStorage.getItem(WELCOME_SEEN_KEY) !== "true";
     } catch {
       return true;
     }
@@ -127,9 +127,9 @@ export function App() {
   const dismissWelcome = () => {
     setWelcomeOpen(false);
     try {
-      window.localStorage.setItem(WELCOME_SEEN_KEY, "true");
+      window.sessionStorage.setItem(WELCOME_SEEN_KEY, "true");
     } catch {
-      // Ignore storage failures
+      // Ignore storage failures so splash shows next load
     }
   };
 
@@ -144,7 +144,7 @@ export function App() {
   );
 
   useEffect(() => {
-    document.title = "Bandhan · Wedding Seating Scrapbook";
+    document.title = "Bandhan · Wedding Seating Planner";
     let active = true;
     bootstrapEvent(activeEventId)
       .then((res) => {
@@ -362,10 +362,10 @@ export function App() {
       <PetalShower burstKey={petalBurstKey} />
       <WelcomeModal open={welcomeOpen} onClose={dismissWelcome} />
 
-      {/* Invitation Hero (blush -> cream gradient, compact so night-hall starts above fold at 1366x768) */}
+      {/* Invitation Hero (warm sand to ivory gradient, compact so map starts above fold at 1366x768) */}
       <section
         aria-label="Wedding reception invitation hero"
-        className="relative w-full bg-gradient-to-b from-blush to-light-background border-b border-light-primary/10 overflow-x-clip"
+        className="relative w-full bg-gradient-to-b from-neutral-zone/60 to-light-background border-b border-light-outline-variant overflow-x-clip"
       >
         {/* Seamless Full-Width Garland Strip Along Very Top */}
         <div
@@ -429,7 +429,7 @@ export function App() {
                 Bandhan
               </h1>
 
-              <p className="font-hand text-[22px] sm:text-[26px] leading-snug text-light-on-surface not-italic sm:whitespace-nowrap">
+              <p className="font-headline italic text-[20px] sm:text-[22px] leading-snug text-light-on-surface font-normal">
                 With love &amp; warm chai, seating the {event.guests.length} cherished guests of Aarav &amp; Meera
               </p>
             </div>
@@ -449,9 +449,9 @@ export function App() {
 
           <div className="mt-xs sm:mt-sm flex flex-col gap-sm sm:pr-[200px] lg:pr-[220px]">
             {/* Summary rounded pill (DM Sans 16px) with Lotus at end */}
-            <div className="inline-flex items-center gap-sm self-start rounded-[22px] sm:rounded-full bg-light-surface-container-lowest/95 border border-light-primary/10 px-lg py-xs shadow-sm max-w-full">
+            <div className="inline-flex items-center gap-sm self-start rounded-[22px] sm:rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-lg py-xs shadow-sm max-w-full">
               <CheckCircle2
-                className="w-5 h-5 text-success shrink-0"
+                className="w-5 h-5 text-light-primary shrink-0"
                 aria-hidden="true"
               />
               <p className="text-[16px] leading-[1.35] font-normal text-light-on-surface">
@@ -469,7 +469,7 @@ export function App() {
               />
             </div>
 
-            {/* Hero Actions: 1 filled plum primary + caption, 1 outlined plum secondary, remaining as small text links */}
+            {/* Hero Actions: 1 filled emerald primary + caption, 1 outlined emerald secondary, remaining as small text links */}
             <div className="pt-xs flex flex-col md:flex-row md:items-start gap-sm md:gap-lg flex-wrap">
               <div className="flex flex-col gap-xs items-start shrink-0">
                 {event.eventId === DEFAULT_EVENT_ID ? (
@@ -477,7 +477,7 @@ export function App() {
                     type="button"
                     disabled={busyAction !== null}
                     onClick={handleLateRsvp}
-                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-background font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
                   >
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                     <span>
@@ -489,13 +489,13 @@ export function App() {
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => setLateFormOpen((v) => !v)}
-                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-background font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
                   >
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                     <span>Mausi&apos;s family just landed</span>
                   </button>
                 )}
-                <p className="text-body-sm text-light-on-surface pl-xs">
+                <p className="text-body-sm text-light-on-surface-variant pl-xs">
                   Adds late arrivals and moves as few guests as possible
                 </p>
               </div>
@@ -505,14 +505,14 @@ export function App() {
                   type="button"
                   disabled={busyAction !== null}
                   onClick={handleSolve}
-                  className="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-full border-2 border-light-primary bg-transparent text-light-primary font-label text-label-md hover:bg-blush-soft transition-colors disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-full border-2 border-light-primary bg-transparent text-light-primary font-label text-label-md hover:bg-light-primary-tint transition-colors disabled:opacity-50"
                 >
                   <Wand2 className="w-4 h-4" aria-hidden="true" />
                   <span>{busyAction === "solve" ? "Reshuffling..." : "Reshuffle seating"}</span>
                 </button>
 
                 {petalBurstKey > 0 && busyAction === null && (
-                  <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest/90 border border-light-primary/15 text-body-sm font-medium text-light-primary">
+                  <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-body-sm font-medium text-light-primary">
                     <img
                       src="/art/lotus.png"
                       width={24}
@@ -711,14 +711,14 @@ export function App() {
             type="button"
             aria-expanded={detailsOpen}
             onClick={() => setDetailsOpen((v) => !v)}
-            className="sticker-chip inline-flex items-center gap-xs px-md py-xs bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:border-accent"
+            className="sticker-chip inline-flex items-center gap-xs px-md py-xs bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:border-light-primary"
           >
             <Info className="w-4 h-4 text-light-primary" aria-hidden="true" />
             <span>Details · {usingMock ? "Offline sample" : "Live planner"}</span>
           </button>
 
           {detailsOpen && (
-            <div className="absolute bottom-full right-0 mb-sm w-72 max-w-[calc(100vw-2rem)] rounded-[20px] border border-light-primary/10 bg-light-surface-container-lowest p-md shadow-lg z-40 flex flex-col gap-xs text-body-sm">
+            <div className="absolute bottom-full right-0 mb-sm w-72 max-w-[calc(100vw-2rem)] rounded-[20px] border border-light-outline-variant bg-light-surface-container-lowest p-md shadow-lg z-40 flex flex-col gap-xs text-body-sm">
               <div className="flex items-center justify-between">
                 <span className="text-light-on-surface-variant">Connection</span>
                 <span className="inline-flex items-center gap-xs font-semibold text-light-on-surface">

@@ -64,7 +64,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
   return (
     <section
       aria-label="Late RSVP changes summary"
-      className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] px-lg py-md shadow-md flex flex-col gap-md"
+      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] px-lg py-md shadow-md flex flex-col gap-md"
     >
       <div className="flex flex-wrap items-center justify-between gap-md">
         <div className="flex items-center gap-sm flex-wrap">
@@ -88,7 +88,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
               key={tid}
               type="button"
               onClick={() => onFocusTable(tid)}
-              className="sticker-chip px-sm py-xs bg-light-surface-container-low font-label text-label-sm text-light-primary hover:border-accent"
+              className="sticker-chip px-sm py-xs bg-light-surface-container-low font-label text-label-sm text-light-primary hover:border-light-primary"
             >
               {tid}
             </button>
@@ -130,7 +130,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
                       onFocusTable(item.toTableId);
                     }}
                     title={formatPlainText(item.reason, familyNames)}
-                    className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:border-accent"
+                    className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:border-light-primary"
                   >
                     <span className="px-xs rounded-full bg-light-primary text-light-on-primary">
                       New
@@ -165,12 +165,12 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({
                       onFocusTable(item.toTableId);
                     }}
                     title={formatPlainText(item.reason, familyNames)}
-                    className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-warm-zone-container font-label text-label-sm text-light-on-surface hover:border-accent"
+                    className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-rose-soft font-label text-label-sm text-light-on-surface border-rose/50 hover:border-rose"
                   >
-                    <span className="font-semibold">{item.name}</span>
+                    <span className="font-semibold text-light-on-surface">{item.name}</span>
                     <span className="text-light-on-surface-variant">{item.fromTableId}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
-                    <span className="font-semibold text-light-primary">{item.toTableId}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-rose" aria-hidden="true" />
+                    <span className="font-semibold text-rose">{item.toTableId}</span>
                   </button>
                 ))
               )}
