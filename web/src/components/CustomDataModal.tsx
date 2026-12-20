@@ -99,12 +99,12 @@ export const CustomDataModal: React.FC<CustomDataModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-on-background/55 p-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-data-modal-title"
     >
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] shadow-lg max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <header className="px-lg py-md border-b border-light-outline-variant flex items-center justify-between gap-md">
           <div>
             <h2
@@ -218,7 +218,7 @@ export const CustomDataModal: React.FC<CustomDataModalProps> = ({
             type="button"
             disabled={submitting}
             onClick={handleLoad}
-            className="inline-flex items-center gap-xs px-lg py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
+            className="inline-flex items-center gap-xs px-lg py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
             <span>{submitting ? "Validating & Solving..." : "Load"}</span>

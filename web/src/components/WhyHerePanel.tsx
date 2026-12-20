@@ -1,6 +1,6 @@
 import React from "react";
 import { Accessibility, HelpCircle, Pin, ThermometerSnowflake } from "lucide-react";
-import { formatPlainText, getAvatarColor, getGuestInitials } from "../familyNames";
+import { formatPlainText, getAvatarStyle, getGuestInitials } from "../familyNames";
 import type {
   Guest,
   GuestAssignment,
@@ -16,6 +16,7 @@ interface WhyHerePanelProps {
   diff: LateRsvpDiffPayload | null;
   familyNames: Map<string, string>;
   selectedGuestId: string | null;
+  hasDrawerOpen?: boolean;
   onSelectGuest: (guestId: string) => void;
   onPinGuest: (guestId: string, tableId: string | null) => void;
 }
@@ -53,6 +54,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
   diff,
   familyNames,
   selectedGuestId,
+  hasDrawerOpen = true,
   onSelectGuest,
   onPinGuest,
 }) => {
@@ -88,178 +90,206 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
 
   const handwrittenQuote = buildHandwrittenQuote(guest, table, plainExplanation);
   const initials = getGuestInitials(guest.name);
-  const avatarBg = getAvatarColor(guest.guestId);
+  const avatarStyle = getAvatarStyle(guest.name);
 
   return (
     <aside
       aria-label="Why Here Guest Inspector"
-      className="relative mt-sm bg-blush-soft border border-light-outline-variant rounded-xl p-lg pt-xl shadow-md sm:-rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md"
+      className={`relative mt-sm bg-blush border border-light-primary/10 rounded-[24px] p-lg pt-xl shadow-md flex flex-col gap-sm ${
+        hasDrawerOpen ? "lg:max-h-[49vh]" : "lg:max-h-[calc(100vh-2.5rem)]"
+      }`}
     >
       {/* Decorative Push Pin at Top Center */}
       <div
         aria-hidden="true"
-        className="absolute -top-3.5 left-1/2 -translate-x-1/2 flex flex-col items-center"
+        className="absolute -top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-10"
       >
         <span className="w-4 h-4 rounded-full bg-light-primary border-2 border-light-surface-container-lowest shadow-sm" />
         <span className="w-0.5 h-2 bg-light-on-surface/50" />
       </div>
 
-      {/* Header: Why here? + Meera's scrapbook note */}
-      <div className="flex items-baseline justify-between gap-sm border-b border-light-outline-variant pb-sm flex-wrap">
+      {/* Faint bottom-right Paisley corner ornament clipped cleanly below text */}
+      <img
+        src="/art/paisley.png"
+        width={120}
+        height={120}
+        loading="lazy"
+        decoding="async"
+        alt=""
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none select-none opacity-[0.07] w-24 h-24 object-contain absolute bottom-1 right-1"
+      />
+
+      {/* Header: Why here? + Meera's scrapbook note + Kalash */}
+      <div className="relative z-10 flex items-baseline justify-between gap-sm border-b border-light-primary/15 pb-xs flex-wrap shrink-0">
         <h2 className="font-headline text-headline-md text-light-primary">Why here?</h2>
-        <span className="font-hand text-hand-md text-accent">Meera&apos;s scrapbook note</span>
-      </div>
-
-      {/* Guest Header with Deterministic Initials Circle */}
-      <div className="flex items-center gap-md">
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: avatarBg }}
-          className="w-11 h-11 rounded-full text-light-on-primary text-label-lg font-bold flex items-center justify-center shrink-0 shadow-sm"
-        >
-          {initials}
+        <span className="inline-flex items-center gap-xs font-hand text-[22px] leading-tight text-light-primary not-italic">
+          <img
+            src="/art/kalash.png"
+            width={20}
+            height={27}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            aria-hidden="true"
+            className="w-5 h-[27px] object-contain shrink-0 pointer-events-none select-none"
+          />
+          <span>Meera&apos;s scrapbook note</span>
         </span>
-        <div className="min-w-0">
-          <h3 className="font-headline text-headline-md text-light-on-surface leading-snug">
-            {guest.name}
-          </h3>
-          <p className="text-body-sm text-light-on-surface capitalize">
-            {familyDisplayName} · {guest.role} · {guest.side} side
-          </p>
-        </div>
       </div>
 
-      {/* Handwritten Quote from Real Rationale */}
-      <blockquote className="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-md shadow-sm flex flex-col gap-xs">
-        <p className="font-hand text-hand-md text-light-on-surface leading-snug">
-          &ldquo;{handwrittenQuote}&rdquo;
-        </p>
-        <p className="text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-xs">
-          {plainExplanation}
-        </p>
-        {movedEntry && (
-          <p className="text-body-sm text-light-on-surface">
-            <strong>Moved note:</strong> {formatPlainText(movedEntry.reason, familyNames)}
-          </p>
-        )}
-        {addedEntry && (
-          <p className="text-body-sm text-light-on-surface">
-            <strong>Arrival note:</strong> {formatPlainText(addedEntry.reason, familyNames)}
-          </p>
-        )}
-      </blockquote>
-
-      {/* Must-have / Nice-to-have Badges */}
-      <div className="flex flex-wrap gap-xs">
-        {guest.wheelchair && (
+      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-xs scrollbar-thin flex flex-col gap-md">
+        {/* Guest Header with Deterministic Initials Circle */}
+        <div className="flex items-center gap-md">
           <span
-            title={MUST_HAVE_TIP}
-            className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+            aria-hidden="true"
+            style={avatarStyle}
+            className="w-11 h-11 rounded-full border border-light-primary/15 text-label-lg font-bold flex items-center justify-center shrink-0 shadow-sm"
           >
-            <Accessibility className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-            Must-have: Wheelchair (2 seats)
+            {initials}
           </span>
-        )}
-        {guest.noDraught && (
-          <span
-            title={NICE_TO_HAVE_TIP}
-            className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
-          >
-            <ThermometerSnowflake className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-            Nice-to-have: Away from doors
-          </span>
-        )}
-        {guest.avoidGuestIds.length > 0 && (
-          <span
-            title={MUST_HAVE_TIP}
-            className="sticker-chip px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
-          >
-            Must-have: Keep apart
-          </span>
-        )}
-        {addedEntry && (
-          <span className="sticker-chip px-sm py-xs bg-light-secondary text-light-on-secondary border-light-secondary font-label text-label-sm">
-            Just arrived
-          </span>
-        )}
-        {movedEntry && (
-          <span className="sticker-chip px-sm py-xs bg-accent text-light-on-primary border-accent font-label text-label-sm">
-            Moved {movedEntry.fromTableId} &rarr; {movedEntry.toTableId}
-          </span>
-        )}
-      </div>
-
-      {/* Assigned Table Box */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-xs">
-        <div className="flex items-center justify-between gap-sm">
-          <span className="text-body-sm text-light-on-surface-variant">Seated at</span>
-          <span className={`sticker-chip px-sm py-0.5 font-label text-label-sm ${zoneBadgeStyle}`}>
-            {zoneLabel}
-          </span>
+          <div className="min-w-0">
+            <h3 className="font-body font-semibold text-body-lg text-light-on-surface leading-snug">
+              {guest.name}
+            </h3>
+            <p className="text-body-sm text-light-on-surface capitalize">
+              <span className="font-semibold">{familyDisplayName}</span> · {guest.role} · {guest.side} side
+            </p>
+          </div>
         </div>
-        <div className="flex items-baseline justify-between gap-sm">
-          <p className="font-headline text-headline-sm text-light-on-surface">
-            {table ? `${table.tableId} · ${table.label}` : "Unseated"}
+
+        {/* Handwritten Quote + Full Real Rationale Below in DM Sans */}
+        <blockquote className="rounded-[18px] bg-light-surface-container-lowest border border-light-primary/10 p-md shadow-sm flex flex-col gap-xs">
+          <p className="font-hand text-[22px] text-light-on-surface leading-snug not-italic">
+            &ldquo;{handwrittenQuote}&rdquo;
           </p>
-          {table && (
-            <span className="text-body-sm font-medium text-light-on-surface tabular-nums">
-              Warmth {table.warmthScore}/10
+          <p className="text-body-sm text-light-on-surface border-t border-light-outline-variant pt-xs">
+            {plainExplanation}
+          </p>
+          {movedEntry && (
+            <p className="text-body-sm text-light-on-surface">
+              <strong>Moved note:</strong> {formatPlainText(movedEntry.reason, familyNames)}
+            </p>
+          )}
+          {addedEntry && (
+            <p className="text-body-sm text-light-on-surface">
+              <strong>Arrival note:</strong> {formatPlainText(addedEntry.reason, familyNames)}
+            </p>
+          )}
+        </blockquote>
+
+        {/* Must-have / Nice-to-have Badges */}
+        <div className="flex flex-wrap gap-xs">
+          {guest.wheelchair && (
+            <span
+              title={MUST_HAVE_TIP}
+              className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+            >
+              <Accessibility className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+              Must-have: Wheelchair (2 seats)
+            </span>
+          )}
+          {guest.noDraught && (
+            <span
+              title={NICE_TO_HAVE_TIP}
+              className="sticker-chip inline-flex items-center gap-xs px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+            >
+              <ThermometerSnowflake className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+              Nice-to-have: Away from doors
+            </span>
+          )}
+          {guest.avoidGuestIds.length > 0 && (
+            <span
+              title={MUST_HAVE_TIP}
+              className="sticker-chip px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+            >
+              Must-have: Keep apart
+            </span>
+          )}
+          {addedEntry && (
+            <span className="sticker-chip px-sm py-xs bg-light-primary text-light-on-primary border-light-primary font-label text-label-sm">
+              Just arrived
+            </span>
+          )}
+          {movedEntry && (
+            <span className="sticker-chip px-sm py-xs bg-light-surface-container-lowest text-light-primary border-light-primary/25 font-label text-label-sm">
+              Moved {movedEntry.fromTableId} &rarr; {movedEntry.toTableId}
             </span>
           )}
         </div>
-      </div>
 
-      {/* Pin Table Override */}
-      <div className="flex flex-col gap-xs">
-        <label
-          htmlFor="inspector-pin-select"
-          className="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface"
-          title={MUST_HAVE_TIP}
-        >
-          <Pin className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-          <span>Lock to a table (Must-have)</span>
-          <HelpCircle className="w-3.5 h-3.5 text-light-on-surface-variant" aria-hidden="true" />
-        </label>
-        <select
-          id="inspector-pin-select"
-          value={guest.pinnedTableId ?? ""}
-          disabled={guest.rsvpStatus === "cancelled"}
-          onChange={(e) => onPinGuest(guest.guestId, e.target.value ? e.target.value : null)}
-          className="w-full px-md py-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent disabled:opacity-40"
-        >
-          <option value="">Automatic (best fit)</option>
-          {event.tables.map((t) => (
-            <option key={t.tableId} value={t.tableId}>
-              Lock to {t.tableId} · {t.label} ({t.zone})
-            </option>
-          ))}
-        </select>
-      </div>
+        {/* Assigned Table Box */}
+        <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[18px] p-md flex flex-col gap-xs">
+          <div className="flex items-center justify-between gap-sm">
+            <span className="text-body-sm text-light-on-surface-variant">Seated at</span>
+            <span className={`px-sm py-0.5 rounded-full border border-light-primary/15 font-label text-label-sm ${zoneBadgeStyle}`}>
+              {zoneLabel}
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-sm">
+            <p className="font-headline text-headline-sm text-light-on-surface">
+              {table ? `${table.tableId} · ${table.label}` : "Unseated"}
+            </p>
+            {table && (
+              <span className="text-body-sm font-medium text-light-on-surface tabular-nums">
+                Warmth {table.warmthScore}/10
+              </span>
+            )}
+          </div>
+        </div>
 
-      {/* Family Members */}
-      <div className="flex flex-col gap-xs">
-        <span className="font-label text-label-md text-light-on-surface">
-          {familyDisplayName} ({familyMembers.length})
-        </span>
-        <div className="flex flex-wrap gap-xs">
-          {familyMembers.map((fm) => {
-            const active = fm.guestId === guest.guestId;
-            const fmAssign = plan.assignments.find((a) => a.guestId === fm.guestId);
-            return (
-              <button
-                key={fm.guestId}
-                type="button"
-                onClick={() => onSelectGuest(fm.guestId)}
-                className={`sticker-chip px-sm py-xs font-label text-label-sm ${
-                  active
-                    ? "bg-accent text-light-on-primary border-accent"
-                    : "bg-light-surface-container-lowest text-light-on-surface hover:border-accent"
-                }`}
-              >
-                {fm.name.split(" ")[0]} ({fmAssign?.tableId ?? "—"})
-              </button>
-            );
-          })}
+        {/* Pin Table Override */}
+        <div className="flex flex-col gap-xs">
+          <label
+            htmlFor="inspector-pin-select"
+            className="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface"
+            title={MUST_HAVE_TIP}
+          >
+            <Pin className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+            <span>Lock to a table (Must-have)</span>
+            <HelpCircle className="w-3.5 h-3.5 text-light-on-surface-variant" aria-hidden="true" />
+          </label>
+          <select
+            id="inspector-pin-select"
+            value={guest.pinnedTableId ?? ""}
+            disabled={guest.rsvpStatus === "cancelled"}
+            onChange={(e) => onPinGuest(guest.guestId, e.target.value ? e.target.value : null)}
+            className="w-full px-md py-sm rounded-md bg-light-surface-container-lowest border border-light-primary/15 text-body-md text-light-on-surface focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent disabled:opacity-40"
+          >
+            <option value="">Automatic (best fit)</option>
+            {event.tables.map((t) => (
+              <option key={t.tableId} value={t.tableId}>
+                Lock to {t.tableId} · {t.label} ({t.zone})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Family Members */}
+        <div className="flex flex-col gap-xs">
+          <span className="font-semibold text-body-md text-light-on-surface">
+            {familyDisplayName} ({familyMembers.length})
+          </span>
+          <div className="flex flex-wrap gap-xs">
+            {familyMembers.map((fm) => {
+              const active = fm.guestId === guest.guestId;
+              const fmAssign = plan.assignments.find((a) => a.guestId === fm.guestId);
+              return (
+                <button
+                  key={fm.guestId}
+                  type="button"
+                  onClick={() => onSelectGuest(fm.guestId)}
+                  className={`px-sm py-xs rounded-full border font-label text-label-sm transition-colors ${
+                    active
+                      ? "bg-accent text-light-on-primary border-accent"
+                      : "bg-light-surface-container-lowest border-light-primary/15 text-light-on-surface hover:border-accent"
+                  }`}
+                >
+                  {fm.name.split(" ")[0]} ({fmAssign?.tableId ?? "—"})
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </aside>

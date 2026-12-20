@@ -1,19 +1,25 @@
 import React, { useMemo, useState } from "react";
-import { Accessibility, Pin, Search } from "lucide-react";
-import { getAvatarColor, getGuestInitials } from "../familyNames";
+import { Accessibility, Ban, Flame, Pin, Search } from "lucide-react";
+import { getAvatarStyle, getGuestInitials } from "../familyNames";
 import type {
+  Guest,
   GuestAssignment,
   LateRsvpDiffPayload,
   RsvpStatus,
   SeatingPlan,
   WeddingEvent,
+  WeddingTable,
 } from "../types";
+import { PlumTabToolbar, type WorkspaceTab } from "./FloorPlan";
 
 interface GuestListProps {
   event: WeddingEvent;
   plan: SeatingPlan;
   diff: LateRsvpDiffPayload | null;
   familyNames: Map<string, string>;
+  activeTab: WorkspaceTab;
+  onTabChange: (tab: WorkspaceTab) => void;
+  highlightedCount: number;
   selectedGuestId: string | null;
   onSelectGuest: (guestId: string) => void;
   onChangeRsvp: (guestId: string, status: RsvpStatus) => void;
@@ -22,11 +28,50 @@ interface GuestListProps {
 
 type GuestFilter = "all" | "wheelchair" | "elder" | "late" | "changed" | "cancelled";
 
+const PAGE_BATCH = 40;
+const TAPE_CLASSES = [
+  "washi-tape",
+  "washi-tape washi-tape-sage",
+  "washi-tape washi-tape-apricot",
+  "washi-tape washi-tape-sand",
+];
+const CARD_TILTS = [
+  "sm:-rotate-[1.4deg]",
+  "sm:rotate-[1.2deg]",
+  "sm:-rotate-[0.8deg]",
+  "sm:rotate-[1.4deg]",
+];
+
+function shortMoodNote(guest: Guest, table: WeddingTable | undefined): string {
+  const first = guest.name.split(" ")[0] ?? guest.name;
+  if (guest.rsvpStatus === "cancelled") {
+    return `${first} marked unable to attend`;
+  }
+  if (guest.wheelchair) {
+    return table
+      ? `${first} sits at accessible ${table.tableId}`
+      : `${first} needs accessible room`;
+  }
+  if (guest.noDraught && table?.zone === "warm") {
+    return `${first} stays cozy near the heaters`;
+  }
+  if (table?.zone === "warm") {
+    return `${first} enjoys a warm front spot`;
+  }
+  if (table?.zone === "draught" || table?.zone === "draughty") {
+    return `${first} sits near the breezy doors`;
+  }
+  return `${first} sits together with family`;
+}
+
 export const GuestList: React.FC<GuestListProps> = ({
   event,
   plan,
   diff,
   familyNames,
+  activeTab,
+  onTabChange,
+  highlightedCount,
   selectedGuestId,
   onSelectGuest,
   onChangeRsvp,
@@ -34,11 +79,15 @@ export const GuestList: React.FC<GuestListProps> = ({
 }) => {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<GuestFilter>("all");
-  const [page, setPage] = useState(1);
+  const [visibleCount, setVisibleCount] = useState(PAGE_BATCH);
 
   const assignmentByGuest = useMemo(
     () => new Map<string, GuestAssignment>(plan.assignments.map((a) => [a.guestId, a])),
     [plan.assignments]
+  );
+  const tableById = useMemo(
+    () => new Map(event.tables.map((t) => [t.tableId, t])),
+    [event.tables]
   );
   const movedIds = useMemo(
     () => new Set(diff?.moved.map((m) => m.guestId) ?? []),
@@ -75,241 +124,234 @@ export const GuestList: React.FC<GuestListProps> = ({
     });
   }, [event.guests, filter, q, movedIds, addedIds, assignmentByGuest, familyNames]);
 
-  const pageSize = 25;
-  const totalPages = Math.max(1, Math.ceil(filteredGuests.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * pageSize;
-  const slice = filteredGuests.slice(start, start + pageSize);
-  const end = Math.min(filteredGuests.length, start + slice.length);
+  const visibleSlice = filteredGuests.slice(0, visibleCount);
+  const remaining = Math.max(0, filteredGuests.length - visibleSlice.length);
 
   return (
     <section className="flex flex-col gap-lg">
-      {/* Filter & Search Bar */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-md shadow-sm flex flex-wrap items-center justify-between gap-md">
-        <div className="flex flex-wrap items-center gap-xs" role="group" aria-label="Guest list filters">
-          {(
-            [
-              ["all", "All guests"],
-              ["wheelchair", "Wheelchair"],
-              ["elder", "Elders & comfort"],
-              ["late", "Late arrivals"],
-              ["changed", "Moved or added"],
-              ["cancelled", "Cancelled"],
-            ] as Array<[GuestFilter, string]>
-          ).map(([key, label]) => {
-            const pressed = filter === key;
+      {/* Unified Deep Plum Toolbar (matches Hall map header smoothly) */}
+      <div className="bg-hall-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
+        <PlumTabToolbar
+          activeTab={activeTab}
+          onTabChange={onTabChange}
+          guestCount={event.guests.length}
+          highlightedCount={highlightedCount}
+          totalTables={event.tables.length}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-sm">
+          <div
+            className="flex flex-wrap items-center gap-xs"
+            role="group"
+            aria-label="Guest list filters"
+          >
+            {(
+              [
+                ["all", "All guests"],
+                ["wheelchair", "Wheelchair"],
+                ["elder", "Elders & comfort"],
+                ["late", "Late arrivals"],
+                ["changed", "Moved or added"],
+                ["cancelled", "Cancelled"],
+              ] as Array<[GuestFilter, string]>
+            ).map(([key, label]) => {
+              const pressed = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={pressed}
+                  onClick={() => {
+                    setFilter(key);
+                    setVisibleCount(PAGE_BATCH);
+                  }}
+                  className={`px-md py-1 rounded-full border font-label text-label-sm transition-colors ${
+                    pressed
+                      ? "bg-accent text-light-on-primary border-accent"
+                      : "bg-transparent text-light-background border-light-background/35 hover:border-light-background/70"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative min-w-[200px] flex-1 sm:flex-initial sm:w-72">
+            <Search
+              className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleCount(PAGE_BATCH);
+              }}
+              placeholder="Search guest, family, or table"
+              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-background border border-light-outline text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </div>
+        </div>
+
+        <p className="text-body-sm text-light-background/80 tabular-nums">
+          {filteredGuests.length
+            ? `Showing ${visibleSlice.length} of ${filteredGuests.length} guest notes`
+            : "No matching guest notes"}
+        </p>
+      </div>
+
+      {/* Masonry Mood Board (1 col mobile, 2 cols tablet, 3 cols wide) */}
+      {visibleSlice.length === 0 ? (
+        <div className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-xl shadow-md text-center text-body-md text-light-on-surface">
+          No guests match the selected filter and search query.
+        </div>
+      ) : (
+        <div className="columns-1 sm:columns-2 xl:columns-3 gap-lg space-y-lg pt-md px-sm">
+          {visibleSlice.map((g, idx) => {
+            const assignment = assignmentByGuest.get(g.guestId);
+            const table = assignment ? tableById.get(assignment.tableId) : undefined;
+            const isSelected = g.guestId === selectedGuestId;
+            const isMoved = movedIds.has(g.guestId);
+            const isAdded = addedIds.has(g.guestId);
+            const familyLabel = familyNames.get(g.familyId) ?? g.familyId;
+            const tiltClass = `${CARD_TILTS[idx % CARD_TILTS.length]} sm:hover:rotate-0`;
+            const tapeClass = TAPE_CLASSES[idx % TAPE_CLASSES.length];
+            const quoteLine = shortMoodNote(g, table);
+            const initials = getGuestInitials(g.name);
+            const avatarStyle = getAvatarStyle(g.name);
+
             return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={pressed}
-                onClick={() => {
-                  setFilter(key);
-                  setPage(1);
-                }}
-                className={`sticker-chip px-md py-xs font-label text-label-md ${
-                  pressed
-                    ? "bg-accent text-light-on-primary border-accent"
-                    : "bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container"
+              <article
+                key={g.guestId}
+                onClick={() => onSelectGuest(g.guestId)}
+                className={`relative break-inside-avoid inline-block w-full mt-sm cursor-pointer rounded-[22px] border px-md pt-lg pb-md shadow-md transition-all flex flex-col gap-sm ${tiltClass} ${
+                  isSelected
+                    ? "bg-blush-soft border-accent ring-2 ring-accent/30"
+                    : "bg-light-surface-container-lowest border-light-primary/10 hover:border-accent"
                 }`}
               >
-                {label}
-              </button>
+                {/* Pastel Washi Tape Strip */}
+                <span
+                  aria-hidden="true"
+                  className={`${tapeClass} absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm`}
+                />
+
+                {/* Guest Identity + Table Tag */}
+                <div className="flex items-start justify-between gap-sm">
+                  <div className="flex items-center gap-sm min-w-0">
+                    <span
+                      aria-hidden="true"
+                      style={avatarStyle}
+                      className="w-9 h-9 rounded-full border border-light-primary/15 text-label-sm font-bold flex items-center justify-center shrink-0"
+                    >
+                      {initials}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-body font-semibold text-body-md text-light-on-surface leading-snug">
+                        {g.name}
+                      </h3>
+                      <p className="text-body-sm text-light-on-surface capitalize">
+                        <span className="font-semibold">{familyLabel}</span> · {g.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-body-sm font-semibold text-light-primary shrink-0 tabular-nums">
+                    {g.pinnedTableId && <Pin className="w-3.5 h-3.5" aria-hidden="true" />}
+                    {g.rsvpStatus === "cancelled" ? "—" : assignment?.tableId ?? "—"}
+                  </span>
+                </div>
+
+                {/* Handwritten Quote in Caveat */}
+                <p className="font-hand text-[20px] leading-snug text-light-primary not-italic">
+                  &ldquo;{quoteLine}&rdquo;
+                </p>
+
+                {/* Status / Needs Stickers */}
+                <div className="flex flex-wrap items-center gap-xs">
+                  {isAdded && (
+                    <span className="px-sm py-0.5 rounded-full bg-light-primary text-light-on-primary text-label-sm">
+                      New
+                    </span>
+                  )}
+                  {isMoved && (
+                    <span className="px-sm py-0.5 rounded-full bg-warm-zone-container border border-light-primary/15 text-light-on-surface text-label-sm">
+                      Moved
+                    </span>
+                  )}
+                  {g.wheelchair && (
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-light-on-surface text-label-sm">
+                      <Accessibility className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                      Wheelchair
+                    </span>
+                  )}
+                  {g.noDraught && (
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-warm-zone-container/60 border border-light-primary/15 text-light-on-surface text-label-sm">
+                      <Flame className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                      Warm &amp; quiet
+                    </span>
+                  )}
+                  {g.avoidGuestIds.length > 0 && (
+                    <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-surface-container-low border border-light-primary/15 text-light-on-surface text-label-sm">
+                      <Ban className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                      Keep apart
+                    </span>
+                  )}
+                </div>
+
+                {/* Inline RSVP & Pin Controls */}
+                <div
+                  className="pt-xs border-t border-light-outline-variant grid grid-cols-2 gap-xs"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <select
+                    aria-label={`RSVP status for ${g.name}`}
+                    value={g.rsvpStatus}
+                    onChange={(e) => onChangeRsvp(g.guestId, e.target.value as RsvpStatus)}
+                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-primary/15 text-body-sm text-light-on-surface focus:outline-none focus:border-accent"
+                  >
+                    <option value="confirmed">Confirmed</option>
+                    <option value="late_add">Late RSVP</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+
+                  <select
+                    aria-label={`Lock table for ${g.name}`}
+                    value={g.pinnedTableId ?? ""}
+                    disabled={g.rsvpStatus === "cancelled"}
+                    onChange={(e) =>
+                      onPinGuest(g.guestId, e.target.value ? e.target.value : null)
+                    }
+                    className="w-full min-w-0 px-sm py-xs rounded-md bg-light-surface-container-low border border-light-primary/15 text-body-sm text-light-on-surface disabled:opacity-40 focus:outline-none focus:border-accent"
+                  >
+                    <option value="">Automatic</option>
+                    {event.tables.map((t) => (
+                      <option key={t.tableId} value={t.tableId}>
+                        {t.tableId}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </article>
             );
           })}
         </div>
+      )}
 
-        <div className="relative min-w-[220px] flex-1 sm:flex-initial">
-          <Search
-            className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search guest, family, or table..."
-            className="w-full pl-9 pr-3 py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-          />
+      {/* Show More Button (renders 40 at a time) */}
+      {remaining > 0 && (
+        <div className="flex justify-center pt-xs">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((c) => c + PAGE_BATCH)}
+            className="px-xl py-sm rounded-full bg-light-primary text-light-background font-label text-label-md hover:bg-light-primary-container transition-colors shadow-sm"
+          >
+            Show more ({Math.min(PAGE_BATCH, remaining)} more · {remaining} left)
+          </button>
         </div>
-      </div>
-
-      {/* Paginated Scrapbook Guest Book */}
-      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-light-outline-variant bg-light-surface-container-low">
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Guest
-                </th>
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Family
-                </th>
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Needs
-                </th>
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Table
-                </th>
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  RSVP
-                </th>
-                <th scope="col" className="px-md py-md font-label text-label-md text-light-on-surface-variant">
-                  Lock table
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-outline-variant">
-              {slice.map((g) => {
-                const assignment = assignmentByGuest.get(g.guestId);
-                const isSelected = g.guestId === selectedGuestId;
-                const isMoved = movedIds.has(g.guestId);
-                const isAdded = addedIds.has(g.guestId);
-                const familyLabel = familyNames.get(g.familyId) ?? g.familyId;
-
-                return (
-                  <tr
-                    key={g.guestId}
-                    onClick={() => onSelectGuest(g.guestId)}
-                    className={`cursor-pointer transition-colors ${
-                      isSelected
-                        ? "bg-light-primary-tint"
-                        : "hover:bg-light-surface-container-low"
-                    }`}
-                  >
-                    <td className="px-md py-sm">
-                      <div className="flex items-center gap-sm">
-                        <span
-                          aria-hidden="true"
-                          style={{ backgroundColor: getAvatarColor(g.guestId) }}
-                          className="w-8 h-8 rounded-full text-light-on-primary text-label-sm font-bold flex items-center justify-center shrink-0"
-                        >
-                          {getGuestInitials(g.name)}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-xs flex-wrap">
-                            <span className="font-semibold text-body-md text-light-on-surface">
-                              {g.name}
-                            </span>
-                            {isAdded && (
-                              <span className="px-xs rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm">
-                                New
-                              </span>
-                            )}
-                            {isMoved && (
-                              <span className="px-xs rounded-full bg-warm-zone-container border border-light-outline-variant text-light-on-surface font-label text-label-sm">
-                                Moved
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-body-sm text-light-on-surface-variant capitalize">
-                            {g.side} side · {g.role}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="px-md py-sm text-body-md text-light-on-surface-variant">
-                      {familyLabel}
-                    </td>
-
-                    <td className="px-md py-sm">
-                      <div className="flex flex-wrap gap-xs">
-                        {g.wheelchair && (
-                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-light-surface-container text-light-on-surface font-label text-label-sm">
-                            <Accessibility className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
-                            Wheelchair (2 seats)
-                          </span>
-                        )}
-                        {g.noDraught && (
-                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-warm-zone-container text-light-on-surface font-label text-label-sm">
-                            Warm &amp; quiet
-                          </span>
-                        )}
-                        {g.avoidGuestIds.length > 0 && (
-                          <span className="sticker-chip inline-flex items-center gap-xs px-sm py-0.5 bg-light-surface-container text-light-on-surface font-label text-label-sm">
-                            Keep apart
-                          </span>
-                        )}
-                        {!g.wheelchair && !g.noDraught && g.avoidGuestIds.length === 0 && (
-                          <span className="text-body-sm text-light-on-surface-variant">&mdash;</span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="px-md py-sm">
-                      <span className="inline-flex items-center gap-xs font-semibold text-body-md text-light-primary tabular-nums">
-                        {g.pinnedTableId && <Pin className="w-3.5 h-3.5" aria-hidden="true" />}
-                        {g.rsvpStatus === "cancelled" ? "—" : assignment?.tableId ?? "—"}
-                      </span>
-                    </td>
-
-                    <td className="px-md py-sm" onClick={(e) => e.stopPropagation()}>
-                      <select
-                        value={g.rsvpStatus}
-                        onChange={(e) => onChangeRsvp(g.guestId, e.target.value as RsvpStatus)}
-                        className="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface focus:outline-none focus:border-light-primary"
-                      >
-                        <option value="confirmed">Confirmed</option>
-                        <option value="late_add">Late RSVP</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    </td>
-
-                    <td className="px-md py-sm" onClick={(e) => e.stopPropagation()}>
-                      <select
-                        value={g.pinnedTableId ?? ""}
-                        disabled={g.rsvpStatus === "cancelled"}
-                        onChange={(e) =>
-                          onPinGuest(g.guestId, e.target.value ? e.target.value : null)
-                        }
-                        className="px-sm py-xs rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface disabled:opacity-40 focus:outline-none focus:border-light-primary"
-                      >
-                        <option value="">Automatic</option>
-                        {event.tables.map((t) => (
-                          <option key={t.tableId} value={t.tableId}>
-                            {t.tableId}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="px-lg py-md border-t border-light-outline-variant bg-light-surface-container-low flex flex-wrap items-center justify-between gap-md">
-          <p className="text-body-sm text-light-on-surface-variant tabular-nums">
-            {filteredGuests.length
-              ? `Showing ${start + 1}–${end} of ${filteredGuests.length} guests`
-              : "No matching guests"}
-          </p>
-          <div className="flex items-center gap-sm">
-            <button
-              type="button"
-              disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="sticker-chip px-md py-xs bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="sticker-chip px-md py-xs bg-light-surface-container-lowest font-label text-label-md text-light-on-surface disabled:opacity-40 hover:bg-light-surface-container"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 };

@@ -45,7 +45,7 @@ export const GarlandDivider: React.FC<{ label?: string }> = ({ label }) => (
       <circle cx="186" cy="16" r="4.5" fill="var(--zone-draughty)" stroke="var(--secondary)" strokeWidth="1" />
     </svg>
     {label && (
-      <span className="font-hand text-hand-md text-light-primary whitespace-nowrap">{label}</span>
+      <span className="font-body text-body-md font-semibold text-light-primary whitespace-nowrap">{label}</span>
     )}
     <svg viewBox="0 0 220 28" className="w-40 sm:w-56 h-7 text-light-secondary opacity-75 hidden sm:block" fill="none">
       <path

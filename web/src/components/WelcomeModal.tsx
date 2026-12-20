@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { Accessibility, X } from "lucide-react";
-import { PaisleyCorner } from "./Ornaments";
 
 interface WelcomeModalProps {
   open: boolean;
@@ -12,7 +11,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
 
   useEffect(() => {
     if (!open) return;
-    startBtnRef.current?.focus();
+    startBtnRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -28,7 +27,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A2230]/55 backdrop-blur-[2px] p-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-on-background/55 backdrop-blur-[2px] p-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-invite-title"
@@ -36,11 +35,29 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative bg-light-surface-container-lowest border-2 border-light-outline-variant rounded-[26px] shadow-lg max-w-xl w-full max-h-[90vh] overflow-y-auto p-xl sm:p-2xl"
+        className="relative bg-light-surface-container-lowest border border-light-primary/10 rounded-[28px] shadow-lg max-w-xl w-full max-h-[94vh] overflow-y-auto px-lg py-lg sm:px-xl sm:py-lg"
       >
-        <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-light-primary/25" />
-        <PaisleyCorner className="absolute top-3 left-3 w-14 h-14 text-light-primary/25" />
-        <PaisleyCorner flip className="absolute top-3 right-3 w-14 h-14 text-accent/25" />
+        <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-light-primary/20" />
+        <img
+          src="/art/paisley.png"
+          width={80}
+          height={80}
+          loading="lazy"
+          decoding="async"
+          alt=""
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none select-none opacity-[0.12] w-20 h-20 object-contain absolute top-3 left-3"
+        />
+        <img
+          src="/art/paisley.png"
+          width={80}
+          height={80}
+          loading="lazy"
+          decoding="async"
+          alt=""
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none select-none opacity-[0.12] w-20 h-20 object-contain -scale-x-100 absolute top-3 right-3"
+        />
 
         <button
           type="button"
@@ -51,26 +68,36 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        <div className="relative z-10 flex flex-col items-center text-center gap-lg pt-sm">
-          <span className="font-hand text-hand-md text-accent">
+        <div className="relative z-10 flex flex-col items-center text-center gap-xs sm:gap-sm">
+          <img
+            src="/art/couple.png"
+            width={122}
+            height={160}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            aria-hidden="true"
+            className="h-[130px] sm:h-[160px] w-auto object-contain pointer-events-none select-none"
+          />
+          <span className="font-body text-body-md font-semibold text-light-primary">
             With love &amp; warm chai · Aarav &amp; Meera
           </span>
 
           <h2
             id="welcome-invite-title"
-            className="font-headline italic text-display-md text-light-primary leading-tight"
+            className="font-headline text-[28px] sm:text-display-md text-light-primary leading-tight"
           >
             You&apos;re invited to seat the wedding
           </h2>
 
-          <p className="text-body-md text-light-on-surface max-w-md">
+          <p className="text-body-sm sm:text-body-md text-light-on-surface max-w-md">
             Help place 400 wedding guests comfortably in a chilly evening hall—even when relatives
             arrive at the last minute.
           </p>
 
           {/* 3 Steps with Hand-Drawn Doodle Icons */}
-          <ol className="w-full grid grid-cols-1 gap-sm text-left">
-            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-md py-sm">
+          <ol className="w-full grid grid-cols-1 gap-xs text-left">
+            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-primary/10 px-md py-xs sm:py-sm">
               <svg viewBox="0 0 36 36" className="w-9 h-9 shrink-0 text-light-primary" fill="none" aria-hidden="true">
                 <circle cx="18" cy="18" r="11" fill="var(--zone-warm)" stroke="currentColor" strokeWidth="1.8" />
                 <circle cx="18" cy="4" r="2.2" fill="currentColor" />
@@ -79,14 +106,14 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
                 <circle cx="4" cy="18" r="2.2" fill="currentColor" />
               </svg>
               <div>
-                <span className="font-hand text-hand-sm text-accent block">Step 1</span>
+                <span className="font-label text-label-sm font-semibold text-light-primary block">Step 1</span>
                 <p className="text-body-md font-medium text-light-on-surface">
                   Tap a table to see who sits there.
                 </p>
               </div>
             </li>
 
-            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-md py-sm">
+            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-primary/10 px-md py-xs sm:py-sm">
               <svg viewBox="0 0 36 36" className="w-9 h-9 shrink-0 text-light-primary" fill="none" aria-hidden="true">
                 <circle cx="18" cy="13" r="6" fill="var(--blush)" stroke="currentColor" strokeWidth="1.8" />
                 <path
@@ -97,15 +124,15 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
                 />
               </svg>
               <div>
-                <span className="font-hand text-hand-sm text-accent block">Step 2</span>
+                <span className="font-label text-label-sm font-semibold text-light-primary block">Step 2</span>
                 <p className="text-body-md font-medium text-light-on-surface">
                   Tap a guest to hear why they were seated there.
                 </p>
               </div>
             </li>
 
-            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-md py-sm">
-              <svg viewBox="0 0 36 36" className="w-9 h-9 shrink-0 text-light-secondary" fill="none" aria-hidden="true">
+            <li className="flex items-center gap-md rounded-lg bg-light-surface-container-low border border-light-primary/10 px-md py-xs sm:py-sm">
+              <svg viewBox="0 0 36 36" className="w-9 h-9 shrink-0 text-light-primary" fill="none" aria-hidden="true">
                 <path
                   d="M6 19C12 12 22 12 29 19"
                   stroke="currentColor"
@@ -118,9 +145,9 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
                 <circle cx="28" cy="24" r="4" fill="var(--zone-warm)" stroke="currentColor" strokeWidth="1.5" />
               </svg>
               <div>
-                <span className="font-hand text-hand-sm text-light-secondary block">Step 3</span>
+                <span className="font-label text-label-sm font-semibold text-light-primary block">Step 3</span>
                 <p className="text-body-md font-medium text-light-on-surface">
-                  Press &ldquo;Family arrives late&rdquo; (&ldquo;Mausi&apos;s family just landed&rdquo;) and watch the plan adjust.
+                  Press &ldquo;Mausi&apos;s family just landed&rdquo; and watch the plan adjust.
                 </p>
               </div>
             </li>

@@ -94,11 +94,13 @@ export function formatPlainText(
   return out;
 }
 
-const AVATAR_COLORS = [
-  "var(--primary)",
-  "var(--secondary)",
-  "var(--accent)",
-  "var(--hall-panel)",
+const AVATAR_STYLES: Array<{ backgroundColor: string; color: string }> = [
+  { backgroundColor: "var(--primary)", color: "var(--bg-card)" },
+  { backgroundColor: "var(--blush)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--zone-warm)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--zone-draughty)", color: "var(--text-ink)" },
+  { backgroundColor: "var(--hall-panel)", color: "var(--bg-card)" },
+  { backgroundColor: "var(--zone-neutral)", color: "var(--text-ink)" },
 ];
 
 export function getGuestInitials(name: string): string {
@@ -108,10 +110,14 @@ export function getGuestInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export function getAvatarColor(seed: string): string {
+export function getAvatarStyle(name: string): { backgroundColor: string; color: string } {
   let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
   }
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return AVATAR_STYLES[hash % AVATAR_STYLES.length];
+}
+
+export function getAvatarColor(seed: string): string {
+  return getAvatarStyle(seed).backgroundColor;
 }

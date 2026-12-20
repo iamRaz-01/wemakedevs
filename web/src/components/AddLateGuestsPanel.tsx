@@ -126,7 +126,7 @@ export const AddLateGuestsPanel: React.FC<AddLateGuestsPanelProps> = ({
   return (
     <section
       aria-label="Add late guests form"
-      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg shadow-sm flex flex-col gap-md"
+      className="bg-light-surface-container-lowest border border-light-primary/10 rounded-[24px] p-lg shadow-md flex flex-col gap-md"
     >
       <div className="flex items-center justify-between gap-sm border-b border-light-outline-variant pb-sm">
         <div>
@@ -222,7 +222,7 @@ export const AddLateGuestsPanel: React.FC<AddLateGuestsPanelProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-xs px-lg py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
+            className="inline-flex items-center gap-xs px-lg py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" aria-hidden="true" />
             <span>{submitting ? "Re-Solving..." : "Add & Re-Solve"}</span>

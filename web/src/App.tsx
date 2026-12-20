@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  FileJson,
-  HelpCircle,
-  Info,
-  LayoutGrid,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  UserPlus,
-  Users,
-  Wand2,
-} from "lucide-react";
+import { CheckCircle2, Info, RotateCcw, UserPlus, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
   DEFAULT_EVENT_ID,
@@ -27,11 +16,10 @@ import {
 import { AddLateGuestsPanel } from "./components/AddLateGuestsPanel";
 import { ConstraintsPanel } from "./components/ConstraintsPanel";
 import { CustomDataModal } from "./components/CustomDataModal";
-import { FloorPlan } from "./components/FloorPlan";
+import { FloorPlan, PlumTabToolbar, TableDrawerPanel } from "./components/FloorPlan";
 import { GuestList } from "./components/GuestList";
-import { GarlandDivider, PaisleyCorner } from "./components/Ornaments";
 import { PetalShower } from "./components/PetalShower";
-import { ScoreCard } from "./components/ScoreCard";
+import { ScoreCard, buildSummarySentence } from "./components/ScoreCard";
 import { WelcomeModal } from "./components/WelcomeModal";
 import { WhyHerePanel } from "./components/WhyHerePanel";
 import { buildFamilyNameMap } from "./familyNames";
@@ -165,6 +153,7 @@ export function App() {
         setPlan(res.plan);
         setDiff(res.diff);
         setHighlightedCount(res.event.tables.length);
+        setFocusedTableId(res.event.tables[0]?.tableId ?? null);
         setSelectedGuestId(res.event.guests[0]?.guestId ?? null);
       })
       .catch((err: unknown) => {
@@ -263,7 +252,7 @@ export function App() {
     setEvent(refreshed.event);
     setPlan(nextPlan);
     setDiff(null);
-    setFocusedTableId(null);
+    setFocusedTableId(refreshed.event.tables[0]?.tableId ?? null);
     setHighlightedCount(refreshed.event.tables.length);
     setSelectedGuestId(refreshed.event.guests[0]?.guestId ?? null);
     setActiveTab("floor");
@@ -281,7 +270,7 @@ export function App() {
       setEvent(res.event);
       setPlan(res.plan);
       setDiff(null);
-      setFocusedTableId(null);
+      setFocusedTableId(res.event.tables[0]?.tableId ?? null);
       setHighlightedCount(res.event.tables.length);
       setSelectedGuestId(res.event.guests[0]?.guestId ?? "G001");
       setLateFormOpen(false);
@@ -333,7 +322,7 @@ export function App() {
   if (!event || !plan) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-light-background text-light-on-background p-lg">
-        <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest px-xl py-lg shadow-md flex flex-col items-center gap-md text-center">
+        <div className="rounded-[24px] border border-light-primary/10 bg-light-surface-container-lowest px-xl py-lg shadow-md flex flex-col items-center gap-md text-center">
           {errorMsg ? (
             <>
               <span className="text-body-md font-medium text-light-primary">{errorMsg}</span>
@@ -362,175 +351,249 @@ export function App() {
   }
 
   const usingMock = isUsingMockMode();
+  const summarySentence = buildSummarySentence(event, plan);
+  const subtitleLine =
+    event.eventId === DEFAULT_EVENT_ID
+      ? "Aarav & Meera · Winter Reception · 20 Dec 2026"
+      : `${event.name} · ${event.date}`;
 
   return (
     <div className="min-h-screen flex flex-col bg-light-background text-light-on-background font-body overflow-x-hidden">
       <PetalShower burstKey={petalBurstKey} />
       <WelcomeModal open={welcomeOpen} onClose={dismissWelcome} />
 
-      {/* Scrapbook Invitation Header Card */}
-      <div className="max-w-[1440px] w-full mx-auto px-lg sm:px-xl pt-lg">
-        <header className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl px-lg sm:px-xl py-lg shadow-md overflow-hidden">
-          <PaisleyCorner className="hidden sm:block absolute -top-2 left-0 w-16 h-16 text-light-primary/20" />
-          <PaisleyCorner flip className="hidden sm:block absolute -top-2 right-0 w-16 h-16 text-accent/20" />
+      {/* Invitation Hero (blush -> cream gradient, compact so night-hall starts above fold at 1366x768) */}
+      <section
+        aria-label="Wedding reception invitation hero"
+        className="relative w-full bg-gradient-to-b from-blush to-light-background border-b border-light-primary/10 overflow-x-clip"
+      >
+        {/* Seamless Full-Width Garland Strip Along Very Top */}
+        <div
+          aria-hidden="true"
+          className="w-full h-8 sm:h-[56px] overflow-hidden flex items-start justify-center pointer-events-none select-none"
+        >
+          {[0, 1, 2, 3, 4, 5].map((tile) => (
+            <img
+              key={tile}
+              src="/art/garland.png"
+              width={320}
+              height={56}
+              loading="eager"
+              decoding="async"
+              alt=""
+              aria-hidden="true"
+              className="h-8 sm:h-[56px] w-auto max-w-none shrink-0"
+            />
+          ))}
+        </div>
 
-          <div className="relative flex flex-wrap items-center justify-between gap-lg">
-            <div className="flex items-center gap-md min-w-0">
-              {/* Arched Mandap Couple Emblem */}
-              <div className="w-14 h-14 rounded-xl bg-blush-soft border border-blush flex items-center justify-center shrink-0 shadow-sm">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 40 40"
-                  fill="none"
-                  className="w-9 h-9 text-light-primary"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M7 33V17C7 10.5 13 6 20 6C27 6 33 10.5 33 17V33"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="15" cy="18" r="2.6" fill="var(--blush)" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M10.5 30C11 25 13 23 15 23C17 23 19 25 19.5 30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  <circle cx="25" cy="17" r="2.6" fill="var(--zone-neutral)" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M20.5 30C21 25 23 23 25 23C27 23 29 25 29.5 30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              </div>
+        {/* Faint Paisley Backdrop Behind Hero (hidden under 640px) */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:grid sm:grid-cols-4 absolute inset-0 top-[56px] overflow-hidden pointer-events-none select-none opacity-[0.07] z-0"
+        >
+          {[0, 1, 2, 3].map((tile) => (
+            <img
+              key={tile}
+              src="/art/paisley.png"
+              width={400}
+              height={400}
+              loading="lazy"
+              decoding="async"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover"
+            />
+          ))}
+        </div>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-sm flex-wrap">
-                  <h1 className="font-headline text-display-md text-light-primary leading-none">
-                    Bandhan
-                  </h1>
-                  <span className="sticker-chip px-md py-xs bg-blush-soft border-blush text-light-on-surface font-label text-label-sm">
-                    {event.name}
-                  </span>
-                </div>
-                <p className="font-hand text-hand-md text-accent mt-xs leading-snug">
-                  With love &amp; warm chai, seating the {event.guests.length} cherished guests of Aarav &amp; Meera
+        <div className="max-w-[1440px] w-full mx-auto px-lg sm:px-xl pt-xs pb-md sm:pb-lg relative z-10">
+          {/* Top-right "How it works" text link */}
+          <div className="flex items-center justify-between gap-md">
+            <p className="font-body text-body-sm font-medium text-light-on-surface">
+              {subtitleLine}
+            </p>
+            <button
+              type="button"
+              onClick={() => setWelcomeOpen(true)}
+              className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 shrink-0"
+            >
+              How it works
+            </button>
+          </div>
+
+          {/* Title row on mobile sits beside compact 120px couple; on desktop couple anchors bottom-right overlapping hero bottom edge */}
+          <div className="mt-xs flex items-start justify-between gap-sm sm:block">
+            <div className="flex flex-col gap-sm sm:pr-[200px] lg:pr-[220px] min-w-0">
+              <h1 className="font-headline text-[42px] sm:text-[56px] leading-[1.02] font-semibold text-light-primary tracking-[-0.02em] not-italic">
+                Bandhan
+              </h1>
+
+              <p className="font-hand text-[22px] sm:text-[26px] leading-snug text-light-on-surface not-italic sm:whitespace-nowrap">
+                With love &amp; warm chai, seating the {event.guests.length} cherished guests of Aarav &amp; Meera
+              </p>
+            </div>
+
+            {/* Mobile-only 120px couple */}
+            <img
+              src="/art/couple.png"
+              width={92}
+              height={120}
+              loading="eager"
+              decoding="async"
+              alt=""
+              aria-hidden="true"
+              className="sm:hidden h-[120px] w-auto object-contain shrink-0 pointer-events-none select-none"
+            />
+          </div>
+
+          <div className="mt-xs sm:mt-sm flex flex-col gap-sm sm:pr-[200px] lg:pr-[220px]">
+            {/* Summary rounded pill (DM Sans 16px) with Lotus at end */}
+            <div className="inline-flex items-center gap-sm self-start rounded-[22px] sm:rounded-full bg-light-surface-container-lowest/95 border border-light-primary/10 px-lg py-xs shadow-sm max-w-full">
+              <CheckCircle2
+                className="w-5 h-5 text-success shrink-0"
+                aria-hidden="true"
+              />
+              <p className="text-[16px] leading-[1.35] font-normal text-light-on-surface">
+                {summarySentence}
+              </p>
+              <img
+                src="/art/lotus.png"
+                width={32}
+                height={24}
+                loading="lazy"
+                decoding="async"
+                alt=""
+                aria-hidden="true"
+                className="w-8 h-6 object-contain shrink-0 pointer-events-none select-none"
+              />
+            </div>
+
+            {/* Hero Actions: 1 filled plum primary + caption, 1 outlined plum secondary, remaining as small text links */}
+            <div className="pt-xs flex flex-col md:flex-row md:items-start gap-sm md:gap-lg flex-wrap">
+              <div className="flex flex-col gap-xs items-start shrink-0">
+                {event.eventId === DEFAULT_EVENT_ID ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={handleLateRsvp}
+                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-background font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                  >
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {busyAction === "late" ? "Making room..." : "Mausi's family just landed"}
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => setLateFormOpen((v) => !v)}
+                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-background font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                  >
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                    <span>Mausi&apos;s family just landed</span>
+                  </button>
+                )}
+                <p className="text-body-sm text-light-on-surface pl-xs">
+                  Adds late arrivals and moves as few guests as possible
                 </p>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-sm">
-              <span className="sticker-chip px-md py-xs bg-light-surface-container-low text-light-on-surface-variant text-body-sm">
-                {event.date}
-              </span>
-              <button
-                type="button"
-                onClick={() => setWelcomeOpen(true)}
-                className="sticker-chip inline-flex items-center gap-xs px-md py-xs bg-light-surface-container-low text-light-primary font-label text-label-md hover:bg-blush-soft"
-              >
-                <HelpCircle className="w-4 h-4 text-accent" aria-hidden="true" />
-                <span>How it works</span>
-              </button>
-            </div>
-          </div>
-        </header>
-      </div>
-
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-lg sm:px-xl py-lg flex flex-col gap-lg">
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-xl border border-light-outline-variant bg-light-error-container px-lg py-md text-body-md font-medium text-light-on-error-container"
-          >
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Scrapbook Action Strip */}
-        <section
-          aria-label="Hall actions"
-          className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-md"
-        >
-          <div className="flex flex-col gap-xs">
-            <div className="flex flex-wrap items-center gap-sm">
-              {event.eventId === DEFAULT_EVENT_ID ? (
+              <div className="flex flex-wrap items-center gap-md md:pt-1">
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={handleLateRsvp}
-                  className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                  onClick={handleSolve}
+                  className="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-full border-2 border-light-primary bg-transparent text-light-primary font-label text-label-md hover:bg-blush-soft transition-colors disabled:opacity-50"
                 >
-                  <UserPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>
-                    {busyAction === "late" ? "Making room..." : "Mausi's family just landed"}
-                  </span>
+                  <Wand2 className="w-4 h-4" aria-hidden="true" />
+                  <span>{busyAction === "solve" ? "Reshuffling..." : "Reshuffle seating"}</span>
                 </button>
-              ) : (
+
+                {petalBurstKey > 0 && busyAction === null && (
+                  <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest/90 border border-light-primary/15 text-body-sm font-medium text-light-primary">
+                    <img
+                      src="/art/lotus.png"
+                      width={24}
+                      height={18}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                      aria-hidden="true"
+                      className="w-6 h-[18px] object-contain shrink-0 pointer-events-none select-none"
+                    />
+                    <span>Seating updated</span>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={handleTwelvePresetRsvp}
+                  className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+                >
+                  {busyAction === "late12" ? "Adding 12..." : "+12 guests preset"}
+                </button>
+
                 <button
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => setLateFormOpen((v) => !v)}
-                  className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
+                  className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
                 >
-                  <UserPlus className="w-4 h-4" aria-hidden="true" />
-                  <span>Mausi&apos;s family just landed</span>
+                  Add late guests...
                 </button>
-              )}
 
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={handleTwelvePresetRsvp}
-                className="sticker-chip inline-flex items-center justify-center gap-xs px-md py-sm bg-light-surface-container-low text-light-on-surface font-label text-label-md hover:bg-blush-soft disabled:opacity-50"
-              >
-                <Sparkles className="w-4 h-4 text-accent" aria-hidden="true" />
-                <span>{busyAction === "late12" ? "Adding 12..." : "+12 guests preset"}</span>
-              </button>
+                {SHOW_CUSTOM_UPLOAD_BUTTON && (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => setCustomModalOpen(true)}
+                    className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+                  >
+                    Try your own data
+                  </button>
+                )}
 
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => setLateFormOpen((v) => !v)}
-                className="sticker-chip inline-flex items-center justify-center gap-xs px-md py-sm bg-light-surface-container-low text-light-on-surface font-label text-label-md hover:bg-blush-soft disabled:opacity-50"
-              >
-                <span>Add late guests...</span>
-              </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={handleReset}
+                  title="Start over from the original 400-guest reception plan"
+                  className="inline-flex items-center gap-xs text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{busyAction === "reset" ? "Starting over..." : "Start over"}</span>
+                </button>
+              </div>
             </div>
-            <p className="text-body-sm text-light-on-surface-variant">
-              Adds late arrivals and moves as few guests as possible
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-sm">
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={handleSolve}
-              className="sticker-chip inline-flex items-center justify-center gap-xs px-lg py-sm bg-light-secondary text-light-on-secondary border-light-secondary font-label text-label-md hover:opacity-95 disabled:opacity-50"
-            >
-              <Wand2 className="w-4 h-4" aria-hidden="true" />
-              <span>{busyAction === "solve" ? "Reshuffling..." : "Reshuffle seating"}</span>
-            </button>
+          {/* Desktop 220px Couple Illustration on right overlapping hero bottom edge safely */}
+          <img
+            src="/art/couple.png"
+            width={168}
+            height={220}
+            loading="eager"
+            decoding="async"
+            alt=""
+            aria-hidden="true"
+            className="hidden sm:block absolute right-6 lg:right-10 -bottom-4 h-[220px] w-auto object-contain pointer-events-none select-none z-20"
+          />
+        </div>
+      </section>
 
-            {SHOW_CUSTOM_UPLOAD_BUTTON && (
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => setCustomModalOpen(true)}
-                className="sticker-chip inline-flex items-center justify-center gap-xs px-md py-sm bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-blush-soft disabled:opacity-50"
-              >
-                <FileJson className="w-4 h-4" aria-hidden="true" />
-                <span>Try your own data</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={handleReset}
-              title="Start over from the original 400-guest reception plan"
-              className="sticker-chip inline-flex items-center justify-center gap-xs px-lg py-sm bg-blush text-light-on-surface border-blush font-label text-label-md hover:opacity-90 disabled:opacity-50"
-            >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>{busyAction === "reset" ? "Starting over..." : "Start over"}</span>
-            </button>
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-lg sm:px-xl pt-md pb-xl flex flex-col gap-md">
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-[20px] border border-light-primary/20 bg-light-error-container px-lg py-md text-body-md font-medium text-light-on-error-container"
+          >
+            {errorMsg}
           </div>
-        </section>
+        )}
 
         {/* Inline Add Late Guests Form */}
         <AddLateGuestsPanel
@@ -540,7 +603,7 @@ export function App() {
           onSubmitLateGuests={handleCustomLateGuests}
         />
 
-        {/* Summary Banner + Collapsed "Behind the scenes" + Late RSVP Notes */}
+        {/* Late RSVP Minimal-Move Diff Note (only visible after a late arrival change) */}
         <ScoreCard
           event={event}
           plan={plan}
@@ -550,79 +613,31 @@ export function App() {
           onFocusTable={focusTable}
         />
 
-        <GarlandDivider />
+        {/* Two-Column Row: ~62% Left Night Hall / Views + ~38% Sticky Right Column (Drawer + Why Here) */}
+        <div className="flex flex-col lg:flex-row gap-xl items-start">
+          <div className="w-full lg:w-[62%] min-w-0 flex flex-col gap-md">
+            {activeTab === "rules" && (
+              <PlumTabToolbar
+                standalone
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                guestCount={event.guests.length}
+                highlightedCount={highlightedCount}
+                totalTables={event.tables.length}
+              />
+            )}
 
-        {/* Sticker Tabs (Peacock Teal active chip) */}
-        <div className="flex flex-wrap items-center justify-between gap-md">
-          <div
-            role="tablist"
-            aria-label="Workspace views"
-            className="flex flex-wrap items-center gap-sm"
-          >
-            <button
-              role="tab"
-              type="button"
-              aria-selected={activeTab === "floor"}
-              onClick={() => setActiveTab("floor")}
-              className={`sticker-chip inline-flex items-center gap-xs px-lg py-sm font-label text-label-md ${
-                activeTab === "floor"
-                  ? "bg-accent text-light-on-primary border-accent"
-                  : "bg-light-surface-container-lowest text-light-on-surface hover:bg-blush-soft"
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
-              <span>Hall map</span>
-            </button>
-
-            <button
-              role="tab"
-              type="button"
-              aria-selected={activeTab === "guests"}
-              onClick={() => setActiveTab("guests")}
-              className={`sticker-chip inline-flex items-center gap-xs px-lg py-sm font-label text-label-md ${
-                activeTab === "guests"
-                  ? "bg-accent text-light-on-primary border-accent"
-                  : "bg-light-surface-container-lowest text-light-on-surface hover:bg-blush-soft"
-              }`}
-            >
-              <Users className="w-4 h-4" aria-hidden="true" />
-              <span>Guest book ({event.guests.length})</span>
-            </button>
-
-            <button
-              role="tab"
-              type="button"
-              aria-selected={activeTab === "rules"}
-              onClick={() => setActiveTab("rules")}
-              className={`sticker-chip inline-flex items-center gap-xs px-lg py-sm font-label text-label-md ${
-                activeTab === "rules"
-                  ? "bg-accent text-light-on-primary border-accent"
-                  : "bg-light-surface-container-lowest text-light-on-surface hover:bg-blush-soft"
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Rules &amp; comfort</span>
-            </button>
-          </div>
-
-          {activeTab === "floor" && (
-            <p className="font-hand text-hand-md text-accent tabular-nums">
-              {highlightedCount} of {event.tables.length} tables highlighted
-            </p>
-          )}
-        </div>
-
-        {/* Workspace Split: Hall / Guests / Rules + Pinned "Why here?" Note */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
-          <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-lg min-w-0">
             {activeTab === "floor" && (
               <FloorPlan
                 event={event}
                 plan={plan}
                 diff={diff}
                 familyNames={familyNames}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
                 selectedGuestId={selectedGuestId}
-                focusedTableId={focusedTableId}
+                drawerTableId={focusedTableId}
+                onSelectTable={(tid) => setFocusedTableId(tid)}
                 onSelectGuest={(gid) => setSelectedGuestId(gid)}
                 onHighlightCountChange={setHighlightedCount}
               />
@@ -634,6 +649,9 @@ export function App() {
                 plan={plan}
                 diff={diff}
                 familyNames={familyNames}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                highlightedCount={highlightedCount}
                 selectedGuestId={selectedGuestId}
                 onSelectGuest={(gid) => setSelectedGuestId(gid)}
                 onChangeRsvp={handleChangeRsvp}
@@ -653,13 +671,28 @@ export function App() {
             )}
           </div>
 
-          <div id="why-here-panel" className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-8 min-w-0">
+          <div
+            id="why-here-panel"
+            className="w-full lg:w-[38%] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] min-w-0 flex flex-col gap-md"
+          >
+            <TableDrawerPanel
+              event={event}
+              plan={plan}
+              diff={diff}
+              familyNames={familyNames}
+              drawerTableId={focusedTableId}
+              selectedGuestId={selectedGuestId}
+              onCloseDrawer={() => setFocusedTableId(null)}
+              onSelectGuest={(gid) => setSelectedGuestId(gid)}
+            />
+
             <WhyHerePanel
               event={event}
               plan={plan}
               diff={diff}
               familyNames={familyNames}
               selectedGuestId={selectedGuestId}
+              hasDrawerOpen={Boolean(focusedTableId)}
               onSelectGuest={(gid) => setSelectedGuestId(gid)}
               onPinGuest={handlePinGuest}
             />
@@ -680,20 +713,20 @@ export function App() {
             onClick={() => setDetailsOpen((v) => !v)}
             className="sticker-chip inline-flex items-center gap-xs px-md py-xs bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:border-accent"
           >
-            <Info className="w-4 h-4 text-accent" aria-hidden="true" />
+            <Info className="w-4 h-4 text-light-primary" aria-hidden="true" />
             <span>Details · {usingMock ? "Offline sample" : "Live planner"}</span>
           </button>
 
           {detailsOpen && (
-            <div className="absolute bottom-full right-0 mb-sm w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-md shadow-lg z-40 flex flex-col gap-xs text-body-sm">
+            <div className="absolute bottom-full right-0 mb-sm w-72 max-w-[calc(100vw-2rem)] rounded-[20px] border border-light-primary/10 bg-light-surface-container-lowest p-md shadow-lg z-40 flex flex-col gap-xs text-body-sm">
               <div className="flex items-center justify-between">
                 <span className="text-light-on-surface-variant">Connection</span>
                 <span className="inline-flex items-center gap-xs font-semibold text-light-on-surface">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      usingMock ? "bg-warm-zone" : "bg-light-secondary"
-                    }`}
-                  />
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    usingMock ? "bg-warm-zone" : "bg-light-primary"
+                  }`}
+                />
                   {usingMock ? "Mock Fallback" : "Live API"}
                 </span>
               </div>
