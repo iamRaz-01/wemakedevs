@@ -4,7 +4,7 @@
 
 Bandhan is our intelligent seating planner for Indian winter weddings. We built it for AWS Winter Hacks to help wedding planners accommodate hundreds of guests, respect accessibility and social requirements, and respond to last-minute RSVPs without unnecessarily disturbing an existing seating arrangement.
 
-[**Live Demo**](https://bandhan.amplify.app) · [How We Built It](#how-we-built-it) · [Run Locally](#run-locally)
+[**Live Demo**](https://bandhan.amplify.app) · [How We Built It](#how-we-built-it) · [CI/CD](#continuous-integration-and-deployment) · [Run Locally](#run-locally)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![OR-Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-4285F4)
@@ -129,6 +129,66 @@ Our backend is deployed in the Mumbai region (`ap-south-1`). The Lambda function
 
 To protect the demo, we added runtime Bearer-token checks for state-changing requests, API Gateway rate limits, and seven-day CloudWatch log retention. No AWS credential or runtime Bearer token is embedded in the frontend build.
 
+## Continuous Integration and Deployment
+
+We wanted our team to be able to update Bandhan from GitHub without having to repeat the AWS CLI deployment process for every code change. We connected our production branch to Amplify Hosting for the frontend and built a separate GitHub Actions pipeline for the Python backend, OR-Tools solver and AWS infrastructure.
+
+```mermaid
+flowchart TD
+    Git["GitHub — main branch"]
+    Git --> Amplify["AWS Amplify Hosting"]
+    Git -->|"Relevant backend changes"| Tests["Python regression tests + CDK synthesis"]
+    Tests --> Plan["Plan role — GitHub OIDC"]
+    Plan --> Assets["Publish assets to scoped S3 and ECR resources"]
+    Assets --> Check["Prepare and validate CloudFormation change set"]
+    Check -->|"No changes"| Skip["Skip deployment"]
+    Check -->|"Guarded changes"| Stop["Block deployment"]
+    Check -->|"Permitted changes"| Deploy["Deploy role — GitHub OIDC"]
+    Deploy --> CFN["CloudFormation — restricted execution role"]
+    CFN --> Health["Verify existing API URL and live health"]
+```
+
+### What triggers a deployment?
+
+| Change in the repository | Deployment behavior |
+| --- | --- |
+| Frontend under `web/` | Amplify builds and hosts the React application from the connected production branch. |
+| `backend/**` | GitHub Actions validates and deploys eligible backend updates. |
+| `solver/**` | GitHub Actions validates and deploys eligible solver updates in the Lambda container. |
+| `infra/**` | GitHub Actions synthesizes and validates infrastructure updates. |
+| `web/mock/**` | GitHub Actions includes changes to the seed data used by the Lambda container. |
+| `.github/workflows/deploy-backend.yml` | GitHub Actions validates the updated pipeline. |
+| README-only or unrelated documentation changes | Do not trigger the backend pipeline. |
+
+The backend workflow runs automatically on matching pushes to `main`. We also retain a manual `workflow_dispatch` trigger for maintenance and testing. See [deploy-backend.yml](.github/workflows/deploy-backend.yml) for the implementation and [GitHub Actions](https://github.com/iamRaz-01/wemakedevs/actions) for execution history.
+
+### How we protect the deployment
+
+We use GitHub OpenID Connect (OIDC) to obtain temporary AWS credentials rather than storing long-lived AWS access keys in GitHub. We separated cloud permissions into three roles:
+
+| Role | Responsibility |
+| --- | --- |
+| GitHub planning role | Publish assets to the existing CDK staging resources, prepare and inspect change sets, and clean up unused scoped change sets. It cannot execute a change set. |
+| GitHub production deployment role | Execute eligible, validated change sets for the existing stack from the `production` environment. It cannot create change sets or modify IAM roles. |
+| CloudFormation execution role | Apply permitted changes to the existing application infrastructure under a scoped policy and permissions boundary. |
+
+Our deployment safeguards include:
+
+- Automatic tests and CDK synthesis before any deployment; concurrent deployments to the same branch are serialized.
+- Main-only production deployment and least-privilege IAM roles with permissions boundaries.
+- Automatic rejection of resource additions, removals, unexpected IAM changes and replacements. A narrowly scoped exception permits conditional replacement for changes exclusively to the CDK metadata Analytics property.
+- CloudFormation termination protection and stack policies protecting the existing DynamoDB table, API Gateway and Lambda function against replacement or deletion during stack updates.
+- DynamoDB retention on stack deletion or resource replacement, and preservation of the existing runtime API token across deployments.
+- No-op updates skip deployment cleanly. After an executed update, the workflow checks that the API URL is unchanged and that `/health` returns a healthy response backed by DynamoDB.
+
+We keep production deployment automatic for permitted changes rather than requiring a separate reviewer. Changes outside the guardrails require a separately reviewed maintenance operation. These controls are designed for our hackathon deployment; they do not replace comprehensive production security testing or per-user authentication.
+
+### CI/CD validation
+
+We verified the complete pipeline using a [successful manually triggered run](https://github.com/iamRaz-01/wemakedevs/actions/runs/50626938505) that authenticated through both OIDC roles, executed a CDK metadata update and passed the live API smoke test. We then verified the automatic trigger with a [successful push-triggered run](https://github.com/iamRaz-01/wemakedevs/actions/runs/50627499680); it prepared the change set and correctly skipped deployment when no deployable changes were found.
+
+The deployment path is configured and these checks have passed. A new Lambda container code update through the automated pipeline remains to be validated; the successful manual workflow changed CDK metadata only.
+
 ## Results and Validation
 
 We tested Bandhan locally, inside a Lambda-compatible Docker container, and on the deployed AWS backend.
@@ -154,7 +214,7 @@ We tested Bandhan locally, inside a Lambda-compatible Docker container, and on t
 
 The live AWS solve returned a valid **FEASIBLE** plan with zero hard violations. We also verified live DynamoDB persistence, API health, rejection of unauthorized write requests and frontend-to-backend connectivity. These timings are individual benchmark observations, not latency guarantees.
 
-Our regression checks included 12 passing solver tests, 7 passing backend tests, a successful frontend typecheck and production build, and successful CDK synthesis.
+Our regression checks included 12 passing solver tests, 7 passing backend tests, a successful frontend typecheck and production build, and successful CDK synthesis. We also validated 15 positive and negative test scenarios for the deployment change-set guards.
 
 ## Try the Live Demo
 
@@ -178,7 +238,8 @@ The public demo supports read-only exploration. Write operations require an auth
 | Persistence | DynamoDB, local in-memory repository |
 | Cloud deployment | Docker, AWS Lambda, API Gateway, ECR, Amplify |
 | Infrastructure and monitoring | AWS CDK, CloudFormation, CloudWatch |
-| Testing | pytest, httpx, TypeScript type checking |
+| CI/CD and cloud identity | GitHub Actions, Amplify Hosting, GitHub OIDC, scoped AWS IAM roles |
+| Testing | pytest, httpx, TypeScript type checking, change-set guard validation |
 
 ## Project Structure
 
@@ -187,7 +248,8 @@ bandhan/
 ├── solver/      # Constraint model, optimizer, explanations, tests
 ├── backend/     # Local API, Lambda router, handlers, repositories
 ├── web/         # Interactive seating planner and API client
-├── infra/       # AWS infrastructure definitions
+├── infra/       # AWS CDK, IAM policies and deployment setup scripts
+├── .github/workflows/  # Backend CI/CD workflow
 ├── docs/        # API contract and engineering notes
 └── amplify.yml  # Frontend build configuration
 ```
@@ -244,13 +306,15 @@ npm run build
 
 ## Deploying Our Backend to AWS
 
-The backend infrastructure is defined in [infra/lib/shaadi-stack.ts](infra/lib/shaadi-stack.ts). Our deployment uses an authenticated non-root AWS CLI profile, a running Docker Engine, CDK bootstrap, synthesis, IAM changeset review and CDK deployment. The Amplify frontend is built with the deployed API base URL and mock fallback disabled.
+The backend infrastructure is defined in [infra/lib/shaadi-stack.ts](infra/lib/shaadi-stack.ts). For routine compatible updates to our existing AWS environment, merge or push the tested changes to `main` and monitor the [backend workflow](https://github.com/iamRaz-01/wemakedevs/actions). The Amplify frontend is built with the deployed API base URL and mock fallback disabled.
 
-See [infra/](infra/) for the infrastructure configuration and [amplify.yml](amplify.yml) for frontend build settings.
+To run the backend workflow manually, open **Actions → Deploy Backend (AWS CDK) → Run workflow**, choose `main`, and inspect the test, change-set and deployment results.
 
-For a manual Amplify deployment, build the frontend and upload a ZIP containing the contents of `web/dist/`, with `index.html` at the archive root.
+Initial provisioning or separately approved infrastructure maintenance requires an authenticated non-root AWS CLI profile, Docker, CDK bootstrap and appropriate deployment permissions. The IAM policies and staged setup script are documented in [infra/iam/](infra/iam/) and [infra/scripts/](infra/scripts/); they are setup and maintenance resources, not a routine deployment command for our existing stack.
 
-Keep tokens and credentials outside source control. Review billing, IAM permissions and the generated CloudFormation changes before deployment. Destroying the backend stack can permanently delete its stored events, seating plans and logs.
+See [infra/](infra/) for infrastructure configuration and [amplify.yml](amplify.yml) for frontend build settings. For a manual Amplify deployment, build the frontend and upload a ZIP containing the contents of `web/dist/`, with `index.html` at the archive root.
+
+We keep tokens and credentials outside source control. Review billing, IAM permissions and the generated CloudFormation changes before maintenance. Our current DynamoDB removal policy retains the table, and stack termination protection is enabled. Retention is not a backup: retained resources may continue to incur charges, and authorized deletion or other destructive operations may still cause data loss.
 
 ## What We Learned and What's Next
 
@@ -271,7 +335,7 @@ We deliberately distinguish comfort preferences from hard requirements, and we d
 | Team member | Contributions |
 | --- | --- |
 | **Preethi Durgaprasad** | Core constraint optimization engine, guest and venue modeling, application backend, interactive frontend and initial infrastructure scaffolding. |
-| **Abdul Razak** | AWS deployment and integration, container verification, CDK deployment, API security and throttling, DynamoDB validation, CloudWatch monitoring and Amplify hosting. |
+| **Abdul Razak** | AWS deployment and integration, container verification, CDK deployment, API security and throttling, DynamoDB validation, CloudWatch monitoring, Amplify hosting, GitHub Actions CI/CD, OIDC federation, least-privilege IAM and infrastructure protection. |
 
 We collaborated to bring the local optimization prototype into a working AWS-hosted application for AWS Winter Hacks.
 
