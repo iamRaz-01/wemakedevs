@@ -60,14 +60,29 @@
       "Sid": "CreateScopedChangeSetsWithRestrictedRoleOnly",
       "Effect": "Allow",
       "Action": [
-        "cloudformation:CreateChangeSet",
-        "cloudformation:DeleteChangeSet"
+        "cloudformation:CreateChangeSet"
       ],
       "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*",
       "Condition": {
         "StringEquals": {
           "cloudformation:RoleArn": "arn:aws:iam::300877427795:role/BandhanCfnExecutionRole"
         },
+        "StringLike": {
+          "cloudformation:ChangeSetName": [
+            "bandhan-*",
+            "arn:aws:cloudformation:ap-south-1:300877427795:changeSet/bandhan-*/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DeleteScopedBandhanChangeSetsOnly",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DeleteChangeSet"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:300877427795:stack/ShaadiSeatingStack/*",
+      "Condition": {
         "StringLike": {
           "cloudformation:ChangeSetName": [
             "bandhan-*",

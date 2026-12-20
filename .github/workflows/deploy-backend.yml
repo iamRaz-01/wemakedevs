@@ -207,6 +207,28 @@ jobs:
           if status != "CREATE_COMPLETE":
               raise SystemExit(f"Change set failed: {status} - {reason}")
 
+          def is_allowed_cdk_metadata_analytics_change(rc):
+              if rc.get("LogicalResourceId") != "CDKMetadata":
+                  return False
+              if rc.get("ResourceType") != "AWS::CDK::Metadata":
+                  return False
+              if rc.get("Action") != "Modify":
+                  return False
+              if rc.get("Replacement", "False") not in ("False", "Conditional"):
+                  return False
+              if rc.get("Scope") != ["Properties"]:
+                  return False
+              details = rc.get("Details") or []
+              if not details:
+                  return False
+              for detail in details:
+                  if detail.get("ChangeSource") != "DirectModification":
+                      return False
+                  target = detail.get("Target") or {}
+                  if target.get("Attribute") != "Properties" or target.get("Name") != "Analytics":
+                      return False
+              return True
+
           changes = cs.get("Changes", [])
           blocked = []
           summary_lines = [f"## Approved Change Set Candidate: `{cs_name}`", "", "| Action | Logical ID | Type | Replacement |", "| --- | --- | --- | --- |"]
@@ -217,15 +239,26 @@ jobs:
               rtype = rc.get("ResourceType", "")
               repl = rc.get("Replacement", "False")
               summary_lines.append(f"| {action} | `{lid}` | `{rtype}` | {repl} |")
-              if action in ("Remove", "Add") or repl in ("True", "Conditional") or rtype.startswith("AWS::IAM::"):
+              if action in ("Remove", "Add") or rtype.startswith("AWS::IAM::") or repl == "True":
+                  blocked.append(f"{action} {lid} ({rtype}, Replacement={repl})")
+              elif repl == "Conditional" and not is_allowed_cdk_metadata_analytics_change(rc):
                   blocked.append(f"{action} {lid} ({rtype}, Replacement={repl})")
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
               fh.write("\n".join(summary_lines) + "\n")
 
           if blocked:
-              subprocess.check_call(["aws", "cloudformation", "delete-change-set", "--stack-name", os.environ["STACK_NAME"], "--change-set-name", cs_name, "--region", os.environ["AWS_REGION"]])
-              raise SystemExit("Blocked unattended change set due to guarded changes (manual admin review required): " + "; ".join(blocked))
+              msg = "Blocked unattended change set due to guarded changes (manual admin review required): " + "; ".join(blocked)
+              print(f"::error::{msg}")
+              print("Exact blocked changes:")
+              for b in blocked:
+                  print(" -", b)
+              try:
+                  subprocess.check_call(["aws", "cloudformation", "delete-change-set", "--stack-name", os.environ["STACK_NAME"], "--change-set-name", cs_name, "--region", os.environ["AWS_REGION"]])
+                  print(f"Deleted blocked change set '{cs_name}'.")
+              except subprocess.CalledProcessError as cleanup_err:
+                  print(f"::warning::Failed to delete blocked change set '{cs_name}': {cleanup_err}")
+              raise SystemExit(msg)
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write("has_changes=true\n")
@@ -277,6 +310,29 @@ jobs:
 
           python3 - <<'PY'
           import json
+
+          def is_allowed_cdk_metadata_analytics_change(rc):
+              if rc.get("LogicalResourceId") != "CDKMetadata":
+                  return False
+              if rc.get("ResourceType") != "AWS::CDK::Metadata":
+                  return False
+              if rc.get("Action") != "Modify":
+                  return False
+              if rc.get("Replacement", "False") not in ("False", "Conditional"):
+                  return False
+              if rc.get("Scope") != ["Properties"]:
+                  return False
+              details = rc.get("Details") or []
+              if not details:
+                  return False
+              for detail in details:
+                  if detail.get("ChangeSource") != "DirectModification":
+                      return False
+                  target = detail.get("Target") or {}
+                  if target.get("Attribute") != "Properties" or target.get("Name") != "Analytics":
+                      return False
+              return True
+
           cs = json.load(open("approved_changeset.json"))
           if cs.get("Status") != "CREATE_COMPLETE":
               raise SystemExit(f"Approved change set is not executable: {cs.get('Status')}")
@@ -285,7 +341,9 @@ jobs:
               action = rc.get("Action", "")
               rtype = rc.get("ResourceType", "")
               repl = rc.get("Replacement", "False")
-              if action in ("Remove", "Add") or repl in ("True", "Conditional") or rtype.startswith("AWS::IAM::"):
+              if action in ("Remove", "Add") or rtype.startswith("AWS::IAM::") or repl == "True":
+                  raise SystemExit(f"Refusing execution of guarded change: {action} {rc.get('LogicalResourceId')} ({rtype}, Replacement={repl})")
+              if repl == "Conditional" and not is_allowed_cdk_metadata_analytics_change(rc):
                   raise SystemExit(f"Refusing execution of guarded change: {action} {rc.get('LogicalResourceId')} ({rtype}, Replacement={repl})")
           PY
 
