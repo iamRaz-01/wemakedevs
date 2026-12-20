@@ -23,7 +23,7 @@ export class ShaadiSeatingStack extends cdk.Stack {
       partitionKey: { name: "PK", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "SK", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
     // 2. Python 3.12 Container-Image Lambda bundled with Google OR-Tools + /backend handlers
@@ -46,7 +46,12 @@ export class ShaadiSeatingStack extends cdk.Stack {
           "infra",
           "web/src",
           "web/public",
+          "web/.env",
           "docs",
+          ".github",
+          "README.md",
+          "amplify.yml",
+          "*.zip",
         ],
       }),
       architecture: lambda.Architecture.X86_64,

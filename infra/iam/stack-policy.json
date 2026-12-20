@@ -1,0 +1,41 @@
+{
+  "Statement": [
+    {
+      "Sid": "ProtectDynamoDbTableFromDeleteOrReplace",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "Update:Delete",
+        "Update:Replace"
+      ],
+      "Resource": "LogicalResourceId/ShaadiSeatingTable062D8D14"
+    },
+    {
+      "Sid": "ProtectHttpApiFromDeleteOrReplace",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "Update:Delete",
+        "Update:Replace"
+      ],
+      "Resource": "LogicalResourceId/ShaadiHttpApi23F694BA"
+    },
+    {
+      "Sid": "ProtectSolverLambdaFromDeleteOrReplace",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "Update:Delete",
+        "Update:Replace"
+      ],
+      "Resource": "LogicalResourceId/ShaadiSolverLambdaE352A137"
+    },
+    {
+      "Sid": "AllowOtherSafeStackUpdates",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "Update:*",
+      "Resource": "*"
+    }
+  ]
+}
