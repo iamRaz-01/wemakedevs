@@ -360,3 +360,59 @@ def test_seeded_400_guest_seed_and_reset_via_in_memory_repo() -> None:
     assert reset_res["statusCode"] == 200
     assert json.loads(reset_res["body"])["guestCount"] == 400
     assert repo.get_event("shaadi-2026-winter")["guests"][0]["pinnedTableId"] is None
+
+
+def test_lambda_router_bearer_auth_protects_mutations(monkeypatch: pytest.MonkeyPatch) -> None:
+    set_repository(InMemoryRepo(seed_event_path=None, seed_plan_path=None))
+    repo = get_repository()
+    repo.save_event(_small_event("auth-test"))
+
+    monkeypatch.setenv("API_AUTH_TOKEN", "test-secret-token")
+
+    # GET remains accessible without token
+    health_res = router_handler({"rawPath": "/health", "requestContext": {"http": {"method": "GET"}}})
+    assert health_res["statusCode"] == 200
+
+    # POST without token -> 401
+    unauth_res = router_handler(
+        {
+            "rawPath": "/api/events/auth-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert unauth_res["statusCode"] == 401
+
+    # POST with wrong token -> 401
+    wrong_res = router_handler(
+        {
+            "rawPath": "/api/events/auth-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "headers": {"authorization": "Bearer wrong-token"},
+            "body": "{}",
+        }
+    )
+    assert wrong_res["statusCode"] == 401
+
+    # POST with valid Bearer token -> 200
+    ok_res = router_handler(
+        {
+            "rawPath": "/api/events/auth-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "headers": {"authorization": "Bearer test-secret-token"},
+            "body": "{}",
+        }
+    )
+    assert ok_res["statusCode"] == 200
+
+    # Fail-closed when STORAGE_BACKEND=dynamodb and API_AUTH_TOKEN is empty
+    monkeypatch.setenv("STORAGE_BACKEND", "dynamodb")
+    monkeypatch.delenv("API_AUTH_TOKEN", raising=False)
+    fail_closed_res = router_handler(
+        {
+            "rawPath": "/api/events/auth-test/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert fail_closed_res["statusCode"] == 401
