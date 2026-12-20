@@ -78,6 +78,7 @@ export default {
         lg: "0 16px 36px -8px rgba(12, 59, 52, 0.14)",
       },
       fontFamily: {
+        brand: ['"Newsreader"', '"Playfair Display"', "Georgia", "serif"],
         display: ['"Playfair Display"', "Georgia", "serif"],
         headline: ['"Playfair Display"', "Georgia", "serif"],
         body: ['"DM Sans"', "system-ui", "-apple-system", "sans-serif"],

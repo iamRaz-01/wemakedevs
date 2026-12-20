@@ -132,13 +132,13 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
           <div className="flex items-center gap-sm flex-wrap">
             <img
               src="/art/diya.png"
-              width={24}
-              height={27}
+              width={44}
+              height={48}
               loading="lazy"
               decoding="async"
               alt=""
               aria-hidden="true"
-              className="w-6 h-[27px] object-contain shrink-0 pointer-events-none select-none"
+              className="w-10 h-11 sm:w-11 sm:h-12 object-contain shrink-0 pointer-events-none select-none"
             />
             <h2 className="font-headline text-headline-md text-light-on-surface">
               {drawerTable.tableId} · {drawerTable.label}
@@ -589,7 +589,29 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               </g>
             ))}
 
-            {/* North Mandap / Stage */}
+            {/* North Mandap / Stage + flanking Diya & Lotus */}
+            {event.venue.stage.x >= 95 && (
+              <image
+                href="/art/diya.png"
+                x={event.venue.stage.x - 82}
+                y={event.venue.stage.y + 1}
+                width={62}
+                height={70}
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              />
+            )}
+            {event.venue.stage.x + event.venue.stage.width + 105 <= 1180 && (
+              <image
+                href="/art/lotus.png"
+                x={event.venue.stage.x + event.venue.stage.width + 18}
+                y={event.venue.stage.y + 5}
+                width={82}
+                height={62}
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              />
+            )}
             <g>
               <rect
                 x={event.venue.stage.x}
@@ -623,32 +645,48 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               </text>
             </g>
 
+            {/* South center welcoming Lotus between the two entrance doors */}
+            {event.tables.length >= 10 && (
+              <image
+                href="/art/lotus.png"
+                x={561}
+                y={svgHeight - 68}
+                width={78}
+                height={58}
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              />
+            )}
+
             {/* South Entrance Doors (draught zones) */}
             {(event.venue.doors ?? []).map((d, idx) => {
               const doorX = d.x ?? (idx === 0 ? 150 : 1050);
               const doorY = svgHeight - 44;
+              const labelText = `Door · ${d.label} (Cool draught)`;
+              const boxWidth = Math.max(280, Math.min(430, Math.round(labelText.length * 7.6 + 44)));
+              const rectX = Math.max(24, Math.min(1176 - boxWidth, doorX - boxWidth / 2));
               return (
                 <g key={d.id}>
                   <rect
-                    x={Math.max(24, Math.min(926, doorX - 125))}
+                    x={rectX}
                     y={doorY - 16}
-                    width="250"
+                    width={boxWidth}
                     height="34"
-                    rx="14"
+                    rx="17"
                     fill="#9FC5C8"
                     stroke="#FFFBF5"
                     strokeOpacity="0.65"
                     strokeWidth="1.5"
                   />
                   <text
-                    x={Math.max(149, Math.min(1051, doorX))}
+                    x={rectX + boxWidth / 2}
                     y={doorY + 5}
                     textAnchor="middle"
                     fill="#1E2A28"
                     fontSize="12.5"
                     fontWeight="700"
                   >
-                    Door · {d.label} (Cool draught)
+                    {labelText}
                   </text>
                 </g>
               );

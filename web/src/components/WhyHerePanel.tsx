@@ -95,8 +95,18 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
       aria-label="Why Here Guest Inspector"
       className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md shadow-md flex flex-col gap-sm min-h-0 flex-1 max-h-[440px] min-[900px]:max-h-none"
     >
-      <div className="border-b border-light-outline-variant pb-xs shrink-0">
+      <div className="border-b border-light-outline-variant pb-xs shrink-0 flex items-center justify-between gap-sm">
         <h2 className="font-headline text-headline-md text-light-primary">Why here?</h2>
+        <img
+          src="/art/lotus.png"
+          width={56}
+          height={42}
+          loading="lazy"
+          decoding="async"
+          alt=""
+          aria-hidden="true"
+          className="w-12 h-9 sm:w-14 sm:h-[42px] object-contain shrink-0 pointer-events-none select-none"
+        />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto pr-xs scrollbar-thin flex flex-col gap-md">

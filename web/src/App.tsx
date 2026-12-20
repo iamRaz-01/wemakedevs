@@ -416,7 +416,7 @@ export function App() {
             </div>
 
             <div className="flex flex-wrap items-baseline gap-x-md gap-y-xs min-w-0">
-              <h1 className="font-headline text-[28px] leading-none font-bold text-light-primary">
+              <h1 className="font-brand italic text-[30px] leading-none font-semibold text-light-primary tracking-[-0.01em]">
                 Bandhan
               </h1>
               <p className="text-[14px] text-light-on-surface-variant">
@@ -442,21 +442,9 @@ export function App() {
           aria-label="Reception summary and actions"
           className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md"
         >
-          <div className="flex items-center justify-between gap-md">
-            <div className="flex items-start sm:items-center gap-sm min-w-0">
-              <CheckCircle2 className="w-5 h-5 text-light-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
-              <p className="text-[16px] leading-snug text-light-on-surface">{summarySentence}</p>
-            </div>
-            <img
-              src="/art/lotus.png"
-              width={28}
-              height={21}
-              loading="lazy"
-              decoding="async"
-              alt=""
-              aria-hidden="true"
-              className="w-7 h-[21px] object-contain shrink-0 pointer-events-none select-none"
-            />
+          <div className="flex items-start sm:items-center gap-sm min-w-0">
+            <CheckCircle2 className="w-5 h-5 text-light-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <p className="text-[16px] leading-snug text-light-on-surface">{summarySentence}</p>
           </div>
 
           <div className="pt-md border-t border-light-outline-variant flex flex-wrap lg:flex-nowrap items-start justify-between gap-md">
@@ -504,13 +492,13 @@ export function App() {
                 <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint border border-light-outline-variant text-[14px] font-medium text-light-primary">
                   <img
                     src="/art/lotus.png"
-                    width={24}
-                    height={18}
+                    width={32}
+                    height={24}
                     loading="lazy"
                     decoding="async"
                     alt=""
                     aria-hidden="true"
-                    className="w-6 h-[18px] object-contain shrink-0 pointer-events-none select-none"
+                    className="w-8 h-6 object-contain shrink-0 pointer-events-none select-none"
                   />
                   <span>Seating updated</span>
                 </span>
@@ -678,9 +666,31 @@ export function App() {
 
       {/* Quiet Footer with Small "Details" Popover */}
       <footer className="max-w-[1440px] w-full mx-auto px-md sm:px-lg py-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-md text-body-sm text-light-on-surface-variant">
-        <span>
-          Bandhan · {event.name} · {event.date}
-        </span>
+        <div className="flex items-center gap-sm">
+          <img
+            src="/art/diya.png"
+            width={32}
+            height={36}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            aria-hidden="true"
+            className="w-7 h-8 sm:w-8 sm:h-9 object-contain shrink-0 pointer-events-none select-none"
+          />
+          <img
+            src="/art/lotus.png"
+            width={40}
+            height={30}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            aria-hidden="true"
+            className="w-9 h-[27px] sm:w-10 sm:h-[30px] object-contain shrink-0 pointer-events-none select-none"
+          />
+          <span>
+            Bandhan · {event.name} · {event.date}
+          </span>
+        </div>
 
         <div className="relative">
           <button

@@ -89,7 +89,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
 
         <h1
           id="welcome-splash-title"
-          className="font-headline text-[42px] sm:text-[56px] leading-[1.05] font-bold text-light-primary tracking-[-0.02em]"
+          className="font-brand italic text-[46px] sm:text-[60px] leading-[1.05] font-semibold text-light-primary tracking-[-0.015em]"
         >
           Bandhan
         </h1>
@@ -103,16 +103,16 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
           <p>Let a family arrive late and watch the plan adjust gently.</p>
         </div>
 
-        <div className="pt-xs flex items-center justify-center gap-md">
+        <div className="pt-xs flex items-center justify-center gap-md sm:gap-lg">
           <img
             src="/art/lotus.png"
-            width={42}
-            height={32}
+            width={84}
+            height={64}
             loading="eager"
             decoding="async"
             alt=""
             aria-hidden="true"
-            className="h-8 w-auto object-contain pointer-events-none select-none shrink-0"
+            className="h-12 sm:h-16 w-auto object-contain pointer-events-none select-none shrink-0"
           />
           <button
             ref={enterBtnRef}
@@ -124,13 +124,13 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
           </button>
           <img
             src="/art/diya.png"
-            width={29}
-            height={32}
+            width={58}
+            height={64}
             loading="eager"
             decoding="async"
             alt=""
             aria-hidden="true"
-            className="h-8 w-auto object-contain pointer-events-none select-none shrink-0"
+            className="h-12 sm:h-16 w-auto object-contain pointer-events-none select-none shrink-0"
           />
         </div>
       </div>

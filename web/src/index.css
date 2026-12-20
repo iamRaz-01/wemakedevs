@@ -98,6 +98,9 @@
 }
 
 @layer utilities {
+  .font-brand {
+    font-family: "Newsreader", "Playfair Display", Georgia, serif;
+  }
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;
