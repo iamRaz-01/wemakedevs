@@ -21,6 +21,25 @@ export const API_BASE_URL = RAW_BASE_URL || "http://localhost:8000";
 export const USE_MOCK_DATA = FORCE_MOCK;
 export const DEFAULT_EVENT_ID = (import.meta.env.VITE_EVENT_ID ?? "shaadi-2026-winter").trim();
 
+const AUTH_STORAGE_KEY = "bandhan_runtime_bearer_token";
+let runtimeAuthToken =
+  typeof window !== "undefined" ? window.sessionStorage.getItem(AUTH_STORAGE_KEY) ?? "" : "";
+
+export function getAuthToken(): string {
+  return runtimeAuthToken;
+}
+
+export function setAuthToken(token: string): void {
+  runtimeAuthToken = token.trim();
+  if (typeof window !== "undefined") {
+    if (runtimeAuthToken) {
+      window.sessionStorage.setItem(AUTH_STORAGE_KEY, runtimeAuthToken);
+    } else {
+      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  }
+}
+
 let activeMockFallback = FORCE_MOCK;
 
 export function isUsingMockMode(): boolean {
@@ -133,12 +152,19 @@ class ApiHttpError extends Error {
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const { headers: initHeaders, ...restInit } = init ?? {};
+  const method = (restInit.method ?? "GET").toUpperCase();
+  const isMutation = method !== "GET" && method !== "HEAD" && method !== "OPTIONS";
+  const authHeaders: Record<string, string> =
+    isMutation && runtimeAuthToken ? { Authorization: `Bearer ${runtimeAuthToken}` } : {};
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...restInit,
     headers: {
       "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
+      ...authHeaders,
+      ...(initHeaders ?? {}),
     },
-    ...init,
   });
   if (!response.ok) {
     const text = await response.text();

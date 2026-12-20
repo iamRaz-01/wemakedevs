@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Wand2 } from "lucide-react";
+import { KeyRound, LayoutGrid, RotateCcw, ShieldCheck, UserPlus, Users, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
   addSeparationConstraint,
   bootstrapEvent,
+  getAuthToken,
   isUsingMockMode,
   pinGuestToTable,
   resetDemoEvent,
+  setAuthToken,
   solveSeatingPlan,
   triggerLateRsvp,
   updateGuestRsvpStatus,
@@ -35,6 +37,15 @@ export function App() {
   const [visibleTablesCount, setVisibleTablesCount] = useState<number>(45);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [authTokenInput, setAuthTokenInput] = useState<string>(() => getAuthToken());
+
+  const handleAuthTokenChange = (nextToken: string) => {
+    setAuthTokenInput(nextToken);
+    setAuthToken(nextToken);
+    if (errorMsg && errorMsg.toLowerCase().includes("bearer token")) {
+      setErrorMsg(null);
+    }
+  };
 
   useEffect(() => {
     document.title = "Bandhan · Shaadi Seating Solver";
@@ -243,6 +254,37 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-sm flex-wrap">
+            <div
+              className="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant"
+              title="Runtime Bearer token for protected write operations (stored in sessionStorage only)"
+            >
+              <KeyRound
+                className={`w-3.5 h-3.5 ${
+                  authTokenInput.trim() ? "text-success" : "text-light-on-surface-variant"
+                }`}
+                aria-hidden="true"
+              />
+              <input
+                type="password"
+                value={authTokenInput}
+                onChange={(e) => handleAuthTokenChange(e.target.value)}
+                placeholder="API Bearer token"
+                aria-label="API Bearer token"
+                autoComplete="off"
+                className="w-36 bg-transparent text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none"
+              />
+              {authTokenInput && (
+                <button
+                  type="button"
+                  onClick={() => handleAuthTokenChange("")}
+                  className="text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-1"
+                  title="Clear Bearer token"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               disabled={busyAction !== null}
