@@ -16,7 +16,6 @@ interface WhyHerePanelProps {
   diff: LateRsvpDiffPayload | null;
   familyNames: Map<string, string>;
   selectedGuestId: string | null;
-  hasDrawerOpen?: boolean;
   onSelectGuest: (guestId: string) => void;
   onPinGuest: (guestId: string, tableId: string | null) => void;
 }
@@ -26,7 +25,7 @@ const MUST_HAVE_TIP =
 const NICE_TO_HAVE_TIP =
   "Nice-to-haves guide the best comfort trade-off—like warm seats for elders and sitting with family—when warm tables are scarce.";
 
-function buildHandwrittenQuote(
+function buildQuote(
   guest: Guest,
   table: WeddingTable | undefined,
   plainExplanation: string
@@ -54,7 +53,6 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
   diff,
   familyNames,
   selectedGuestId,
-  hasDrawerOpen = true,
   onSelectGuest,
   onPinGuest,
 }) => {
@@ -88,63 +86,26 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
     ? formatPlainText(assignment.explanation, familyNames)
     : "Guest does not currently have an active seat.";
 
-  const handwrittenQuote = buildHandwrittenQuote(guest, table, plainExplanation);
+  const mainQuote = buildQuote(guest, table, plainExplanation);
   const initials = getGuestInitials(guest.name);
   const avatarStyle = getAvatarStyle(guest.name);
 
   return (
     <aside
       aria-label="Why Here Guest Inspector"
-      className={`relative mt-sm bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md flex flex-col gap-sm ${
-        hasDrawerOpen ? "lg:max-h-[49vh]" : "lg:max-h-[calc(100vh-2.5rem)]"
-      }`}
+      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md shadow-md flex flex-col gap-sm min-h-0 flex-1 max-h-[440px] min-[900px]:max-h-none"
     >
-      {/* Decorative Push Pin at Top Center */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-3 left-1/2 -translate-x-1/2 flex flex-col items-center z-10"
-      >
-        <span className="w-4 h-4 rounded-full bg-light-primary border-2 border-light-surface-container-lowest shadow-sm" />
-        <span className="w-0.5 h-2 bg-light-on-surface/50" />
-      </div>
-
-      {/* Faint bottom-right Paisley corner ornament clipped cleanly below text */}
-      <img
-        src="/art/paisley.png"
-        width={120}
-        height={120}
-        loading="lazy"
-        decoding="async"
-        alt=""
-        aria-hidden="true"
-        className="hidden sm:block pointer-events-none select-none opacity-[0.06] w-24 h-24 object-contain absolute bottom-1 right-1"
-      />
-
-      {/* Header: Why here? + Meera's scrapbook note + Kalash */}
-      <div className="relative z-10 flex items-baseline justify-between gap-sm border-b border-light-outline-variant pb-xs flex-wrap shrink-0">
+      <div className="border-b border-light-outline-variant pb-xs shrink-0">
         <h2 className="font-headline text-headline-md text-light-primary">Why here?</h2>
-        <span className="inline-flex items-center gap-xs font-body text-body-sm font-medium text-light-on-surface-variant">
-          <img
-            src="/art/kalash.png"
-            width={20}
-            height={27}
-            loading="lazy"
-            decoding="async"
-            alt=""
-            aria-hidden="true"
-            className="w-5 h-[27px] object-contain shrink-0 pointer-events-none select-none"
-          />
-          <span>Meera&apos;s scrapbook note</span>
-        </span>
       </div>
 
-      <div className="relative z-10 flex-1 min-h-0 overflow-y-auto pr-xs scrollbar-thin flex flex-col gap-md">
-        {/* Guest Header with Deterministic Initials Circle */}
+      <div className="flex-1 min-h-0 overflow-y-auto pr-xs scrollbar-thin flex flex-col gap-md">
+        {/* Guest Header with Deterministic Palette Initials Circle */}
         <div className="flex items-center gap-md">
           <span
             aria-hidden="true"
             style={avatarStyle}
-            className="w-11 h-11 rounded-full border border-light-outline-variant text-label-lg font-bold flex items-center justify-center shrink-0 shadow-sm"
+            className="w-11 h-11 rounded-full border border-light-outline-variant text-label-lg font-semibold flex items-center justify-center shrink-0"
           >
             {initials}
           </span>
@@ -152,27 +113,27 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
             <h3 className="font-body font-semibold text-body-lg text-light-on-surface leading-snug">
               {guest.name}
             </h3>
-            <p className="text-body-sm text-light-on-surface-variant capitalize">
-              <span className="font-semibold text-light-on-surface">{familyDisplayName}</span> · {guest.role} · {guest.side} side
+            <p className="text-[13px] text-light-on-surface-variant capitalize">
+              {guest.role} · {familyDisplayName} · {guest.side} side
             </p>
           </div>
         </div>
 
-        {/* Quote in Playfair Display Italic + Full Real Rationale Below in DM Sans */}
-        <blockquote className="rounded-[18px] bg-light-surface-container-low border border-light-outline-variant p-md shadow-sm flex flex-col gap-xs">
+        {/* Main Quote in Playfair Display Italic 18px + Full Rationale in DM Sans */}
+        <blockquote className="rounded-[14px] bg-light-surface-container-low border border-light-outline-variant p-md flex flex-col gap-xs">
           <p className="font-headline italic text-[18px] text-light-on-surface leading-snug font-normal">
-            &ldquo;{handwrittenQuote}&rdquo;
+            &ldquo;{mainQuote}&rdquo;
           </p>
-          <p className="text-body-sm text-light-on-surface border-t border-light-outline-variant pt-xs">
+          <p className="font-body text-[14px] text-light-on-surface-variant border-t border-light-outline-variant pt-xs">
             {plainExplanation}
           </p>
           {movedEntry && (
-            <p className="text-body-sm text-rose">
+            <p className="font-body text-[14px] text-rose">
               <strong>Moved note:</strong> {formatPlainText(movedEntry.reason, familyNames)}
             </p>
           )}
           {addedEntry && (
-            <p className="text-body-sm text-light-on-surface">
+            <p className="font-body text-[14px] text-light-on-surface">
               <strong>Arrival note:</strong> {formatPlainText(addedEntry.reason, familyNames)}
             </p>
           )}
@@ -201,7 +162,7 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
           {guest.avoidGuestIds.length > 0 && (
             <span
               title={MUST_HAVE_TIP}
-              className="sticker-chip px-sm py-xs bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+              className="sticker-chip px-sm py-xs bg-light-surface-container-lowest border-rose/45 text-rose font-label text-label-sm"
             >
               Must-have: Keep apart
             </span>
@@ -219,10 +180,12 @@ export const WhyHerePanel: React.FC<WhyHerePanelProps> = ({
         </div>
 
         {/* Assigned Table Box */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[18px] p-md flex flex-col gap-xs">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[14px] p-md flex flex-col gap-xs">
           <div className="flex items-center justify-between gap-sm">
             <span className="text-body-sm text-light-on-surface-variant">Seated at</span>
-            <span className={`px-sm py-0.5 rounded-full border border-light-outline-variant font-label text-label-sm ${zoneBadgeStyle}`}>
+            <span
+              className={`px-sm py-0.5 rounded-full border border-light-outline-variant font-label text-label-sm ${zoneBadgeStyle}`}
+            >
               {zoneLabel}
             </span>
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Info, RotateCcw, UserPlus, Wand2 } from "lucide-react";
 import {
   API_BASE_URL,
@@ -34,7 +34,7 @@ import type {
 type ActiveTab = "floor" | "guests" | "rules";
 
 const WELCOME_SEEN_KEY = "bandhan_welcome_seen_v1";
-const SHOW_CUSTOM_UPLOAD_BUTTON = false;
+const SHOW_CUSTOM_UPLOAD_BUTTON = true;
 
 function getInitialEventId(): string {
   if (typeof window === "undefined") return DEFAULT_EVENT_ID;
@@ -111,6 +111,7 @@ export function App() {
   const [highlightedCount, setHighlightedCount] = useState<number>(45);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const hallMapFocusRef = useRef<HTMLDivElement | null>(null);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [lateFormOpen, setLateFormOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -257,6 +258,10 @@ export function App() {
     setSelectedGuestId(refreshed.event.guests[0]?.guestId ?? null);
     setActiveTab("floor");
     setErrorMsg(null);
+    window.requestAnimationFrame(() => {
+      hallMapFocusRef.current?.focus();
+      hallMapFocusRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   };
 
   const handleReset = async () => {
@@ -321,8 +326,8 @@ export function App() {
 
   if (!event || !plan) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-light-background text-light-on-background p-lg">
-        <div className="rounded-[24px] border border-light-primary/10 bg-light-surface-container-lowest px-xl py-lg shadow-md flex flex-col items-center gap-md text-center">
+      <div className="min-h-screen flex items-center justify-center bg-light-background text-light-on-background p-md">
+        <div className="rounded-[20px] border border-light-outline-variant bg-light-surface-container-lowest px-xl py-lg shadow-md flex flex-col items-center gap-md text-center">
           {errorMsg ? (
             <>
               <span className="text-body-md font-medium text-light-primary">{errorMsg}</span>
@@ -342,7 +347,7 @@ export function App() {
             </>
           ) : (
             <span className="font-headline text-headline-md text-light-primary">
-              Opening the wedding seating scrapbook...
+              Opening wedding seating plan...
             </span>
           )}
         </div>
@@ -362,234 +367,202 @@ export function App() {
       <PetalShower burstKey={petalBurstKey} />
       <WelcomeModal open={welcomeOpen} onClose={dismissWelcome} />
 
-      {/* Invitation Hero (warm sand to ivory gradient, compact so map starts above fold at 1366x768) */}
-      <section
-        aria-label="Wedding reception invitation hero"
-        className="relative w-full bg-gradient-to-b from-neutral-zone/60 to-light-background border-b border-light-outline-variant overflow-x-clip"
+      {/* Thin 40px full-width top garland */}
+      <div
+        aria-hidden="true"
+        className="w-full h-[40px] overflow-hidden flex items-start justify-center pointer-events-none select-none shrink-0"
       >
-        {/* Seamless Full-Width Garland Strip Along Very Top */}
-        <div
-          aria-hidden="true"
-          className="w-full h-8 sm:h-[56px] overflow-hidden flex items-start justify-center pointer-events-none select-none"
-        >
-          {[0, 1, 2, 3, 4, 5].map((tile) => (
-            <img
-              key={tile}
-              src="/art/garland.png"
-              width={320}
-              height={56}
-              loading="eager"
-              decoding="async"
-              alt=""
-              aria-hidden="true"
-              className="h-8 sm:h-[56px] w-auto max-w-none shrink-0"
-            />
-          ))}
-        </div>
-
-        {/* Faint Paisley Backdrop Behind Hero (hidden under 640px) */}
-        <div
-          aria-hidden="true"
-          className="hidden sm:grid sm:grid-cols-4 absolute inset-0 top-[56px] overflow-hidden pointer-events-none select-none opacity-[0.07] z-0"
-        >
-          {[0, 1, 2, 3].map((tile) => (
-            <img
-              key={tile}
-              src="/art/paisley.png"
-              width={400}
-              height={400}
-              loading="lazy"
-              decoding="async"
-              alt=""
-              aria-hidden="true"
-              className="w-full h-full object-cover"
-            />
-          ))}
-        </div>
-
-        <div className="max-w-[1440px] w-full mx-auto px-lg sm:px-xl pt-xs pb-md sm:pb-lg relative z-10">
-          {/* Top-right "How it works" text link */}
-          <div className="flex items-center justify-between gap-md">
-            <p className="font-body text-body-sm font-medium text-light-on-surface">
-              {subtitleLine}
-            </p>
-            <button
-              type="button"
-              onClick={() => setWelcomeOpen(true)}
-              className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 shrink-0"
-            >
-              How it works
-            </button>
-          </div>
-
-          {/* Title row on mobile sits beside compact 120px couple; on desktop couple anchors bottom-right overlapping hero bottom edge */}
-          <div className="mt-xs flex items-start justify-between gap-sm sm:block">
-            <div className="flex flex-col gap-sm sm:pr-[200px] lg:pr-[220px] min-w-0">
-              <h1 className="font-headline text-[42px] sm:text-[56px] leading-[1.02] font-semibold text-light-primary tracking-[-0.02em] not-italic">
-                Bandhan
-              </h1>
-
-              <p className="font-headline italic text-[20px] sm:text-[22px] leading-snug text-light-on-surface font-normal">
-                With love &amp; warm chai, seating the {event.guests.length} cherished guests of Aarav &amp; Meera
-              </p>
-            </div>
-
-            {/* Mobile-only 120px couple */}
-            <img
-              src="/art/couple.png"
-              width={92}
-              height={120}
-              loading="eager"
-              decoding="async"
-              alt=""
-              aria-hidden="true"
-              className="sm:hidden h-[120px] w-auto object-contain shrink-0 pointer-events-none select-none"
-            />
-          </div>
-
-          <div className="mt-xs sm:mt-sm flex flex-col gap-sm sm:pr-[200px] lg:pr-[220px]">
-            {/* Summary rounded pill (DM Sans 16px) with Lotus at end */}
-            <div className="inline-flex items-center gap-sm self-start rounded-[22px] sm:rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-lg py-xs shadow-sm max-w-full">
-              <CheckCircle2
-                className="w-5 h-5 text-light-primary shrink-0"
-                aria-hidden="true"
-              />
-              <p className="text-[16px] leading-[1.35] font-normal text-light-on-surface">
-                {summarySentence}
-              </p>
-              <img
-                src="/art/lotus.png"
-                width={32}
-                height={24}
-                loading="lazy"
-                decoding="async"
-                alt=""
-                aria-hidden="true"
-                className="w-8 h-6 object-contain shrink-0 pointer-events-none select-none"
-              />
-            </div>
-
-            {/* Hero Actions: 1 filled emerald primary + caption, 1 outlined emerald secondary, remaining as small text links */}
-            <div className="pt-xs flex flex-col md:flex-row md:items-start gap-sm md:gap-lg flex-wrap">
-              <div className="flex flex-col gap-xs items-start shrink-0">
-                {event.eventId === DEFAULT_EVENT_ID ? (
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={handleLateRsvp}
-                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
-                  >
-                    <UserPlus className="w-4 h-4" aria-hidden="true" />
-                    <span>
-                      {busyAction === "late" ? "Making room..." : "Mausi's family just landed"}
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={() => setLateFormOpen((v) => !v)}
-                    className="inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors shadow-sm disabled:opacity-50"
-                  >
-                    <UserPlus className="w-4 h-4" aria-hidden="true" />
-                    <span>Mausi&apos;s family just landed</span>
-                  </button>
-                )}
-                <p className="text-body-sm text-light-on-surface-variant pl-xs">
-                  Adds late arrivals and moves as few guests as possible
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-md md:pt-1">
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={handleSolve}
-                  className="inline-flex items-center justify-center gap-xs px-lg py-sm rounded-full border-2 border-light-primary bg-transparent text-light-primary font-label text-label-md hover:bg-light-primary-tint transition-colors disabled:opacity-50"
-                >
-                  <Wand2 className="w-4 h-4" aria-hidden="true" />
-                  <span>{busyAction === "solve" ? "Reshuffling..." : "Reshuffle seating"}</span>
-                </button>
-
-                {petalBurstKey > 0 && busyAction === null && (
-                  <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-body-sm font-medium text-light-primary">
-                    <img
-                      src="/art/lotus.png"
-                      width={24}
-                      height={18}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                      aria-hidden="true"
-                      className="w-6 h-[18px] object-contain shrink-0 pointer-events-none select-none"
-                    />
-                    <span>Seating updated</span>
-                  </span>
-                )}
-
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={handleTwelvePresetRsvp}
-                  className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
-                >
-                  {busyAction === "late12" ? "Adding 12..." : "+12 guests preset"}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={() => setLateFormOpen((v) => !v)}
-                  className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
-                >
-                  Add late guests...
-                </button>
-
-                {SHOW_CUSTOM_UPLOAD_BUTTON && (
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={() => setCustomModalOpen(true)}
-                    className="text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
-                  >
-                    Try your own data
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={busyAction !== null}
-                  onClick={handleReset}
-                  title="Start over from the original 400-guest reception plan"
-                  className="inline-flex items-center gap-xs text-body-sm font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{busyAction === "reset" ? "Starting over..." : "Start over"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop 220px Couple Illustration on right overlapping hero bottom edge safely */}
+        {[0, 1, 2, 3, 4, 5].map((tile) => (
           <img
-            src="/art/couple.png"
-            width={168}
-            height={220}
+            key={tile}
+            src="/art/garland.png"
+            width={229}
+            height={40}
             loading="eager"
             decoding="async"
             alt=""
             aria-hidden="true"
-            className="hidden sm:block absolute right-6 lg:right-10 -bottom-4 h-[220px] w-auto object-contain pointer-events-none select-none z-20"
+            className="h-[40px] w-auto max-w-none shrink-0"
           />
+        ))}
+      </div>
+
+      {/* Slim header bar (~72px) */}
+      <header className="w-full">
+        <div className="max-w-[1440px] w-full mx-auto px-md sm:px-lg min-h-[72px] py-sm flex items-center justify-between gap-md">
+          <div className="flex items-center gap-md min-w-0">
+            <div
+              aria-hidden="true"
+              className="w-[40px] h-[40px] rounded-[12px] bg-light-primary-tint border border-light-outline-variant flex items-center justify-center shrink-0"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 32"
+                fill="none"
+                className="w-6 h-6 text-light-primary"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 26V14C6 9 10.5 5 16 5C21.5 5 26 9 26 14V26"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+                <circle cx="12" cy="15" r="2.2" fill="var(--zone-warm)" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M8.5 24C9 20.5 10.5 19 12 19C13.5 19 15 20.5 15.5 24" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                <circle cx="20" cy="14" r="2.2" fill="var(--zone-neutral)" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M16.5 24C17 20.5 18.5 19 20 19C21.5 19 23 20.5 23.5 24" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-md gap-y-xs min-w-0">
+              <h1 className="font-headline text-[28px] leading-none font-bold text-light-primary">
+                Bandhan
+              </h1>
+              <p className="text-[14px] text-light-on-surface-variant">
+                {subtitleLine}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setWelcomeOpen(true)}
+            className="text-[14px] font-medium text-light-primary hover:underline underline-offset-4 shrink-0"
+          >
+            How it works
+          </button>
         </div>
-      </section>
+      </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-lg sm:px-xl pt-md pb-xl flex flex-col gap-md">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-md sm:px-lg pb-xl flex flex-col gap-lg">
+        {/* White Rounded Summary & Actions Card */}
+        <section
+          aria-label="Reception summary and actions"
+          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md"
+        >
+          <div className="flex items-center justify-between gap-md">
+            <div className="flex items-start sm:items-center gap-sm min-w-0">
+              <CheckCircle2 className="w-5 h-5 text-light-primary shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+              <p className="text-[16px] leading-snug text-light-on-surface">{summarySentence}</p>
+            </div>
+            <img
+              src="/art/lotus.png"
+              width={28}
+              height={21}
+              loading="lazy"
+              decoding="async"
+              alt=""
+              aria-hidden="true"
+              className="w-7 h-[21px] object-contain shrink-0 pointer-events-none select-none"
+            />
+          </div>
+
+          <div className="pt-md border-t border-light-outline-variant flex flex-wrap lg:flex-nowrap items-start justify-between gap-md">
+            <div className="flex flex-col gap-xs items-start min-w-0 max-w-full lg:shrink-0">
+              {event.eventId === DEFAULT_EVENT_ID ? (
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={handleLateRsvp}
+                  className="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg transition-colors shadow-sm disabled:opacity-50"
+                >
+                  <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {busyAction === "late" ? "Making room..." : "Mausi's family just landed"}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => setLateFormOpen((v) => !v)}
+                  className="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg transition-colors shadow-sm disabled:opacity-50"
+                >
+                  <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  <span>Mausi&apos;s family just landed</span>
+                </button>
+              )}
+              <p className="text-[14px] text-light-on-surface-variant">
+                Adds late arrivals and moves as few guests as possible
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-md lg:pt-xs">
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleSolve}
+                className="inline-flex items-center justify-center gap-sm px-md py-sm rounded-full border-2 border-light-primary bg-transparent text-light-primary font-label text-label-md hover:bg-light-primary-tint transition-colors disabled:opacity-50"
+              >
+                <Wand2 className="w-4 h-4" aria-hidden="true" />
+                <span>{busyAction === "solve" ? "Reshuffling..." : "Reshuffle seating"}</span>
+              </button>
+
+              {petalBurstKey > 0 && busyAction === null && (
+                <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint border border-light-outline-variant text-[14px] font-medium text-light-primary">
+                  <img
+                    src="/art/lotus.png"
+                    width={24}
+                    height={18}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                    aria-hidden="true"
+                    className="w-6 h-[18px] object-contain shrink-0 pointer-events-none select-none"
+                  />
+                  <span>Seating updated</span>
+                </span>
+              )}
+
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleTwelvePresetRsvp}
+                className="text-[14px] font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+              >
+                {busyAction === "late12" ? "Adding 12..." : "+12 guests preset"}
+              </button>
+
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => setLateFormOpen((v) => !v)}
+                className="text-[14px] font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+              >
+                Add late guests...
+              </button>
+
+              {SHOW_CUSTOM_UPLOAD_BUTTON && (
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => setCustomModalOpen(true)}
+                  className="text-[14px] font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+                >
+                  Try your own data
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleReset}
+                title="Start over from the original 400-guest reception plan"
+                className="inline-flex items-center gap-xs text-[14px] font-medium text-light-primary hover:underline underline-offset-4 disabled:opacity-50"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{busyAction === "reset" ? "Starting over..." : "Start over"}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-[20px] border border-light-primary/20 bg-light-error-container px-lg py-md text-body-md font-medium text-light-on-error-container"
+            className="rounded-[20px] border border-rose/40 bg-rose-soft px-lg py-md text-body-md font-medium text-light-on-surface"
           >
             {errorMsg}
           </div>
@@ -613,9 +586,13 @@ export function App() {
           onFocusTable={focusTable}
         />
 
-        {/* Two-Column Row: ~62% Left Night Hall / Views + ~38% Sticky Right Column (Drawer + Why Here) */}
-        <div className="flex flex-col lg:flex-row gap-xl items-start">
-          <div className="w-full lg:w-[62%] min-w-0 flex flex-col gap-md">
+        {/* Two-Column Grid (24px gap, 62% left / 38% sticky right, single-column under 900px) */}
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] gap-[24px] items-stretch">
+          <div
+            ref={hallMapFocusRef}
+            tabIndex={-1}
+            className="min-w-0 flex flex-col gap-md focus:outline-none"
+          >
             {activeTab === "rules" && (
               <PlumTabToolbar
                 standalone
@@ -673,7 +650,7 @@ export function App() {
 
           <div
             id="why-here-panel"
-            className="w-full lg:w-[38%] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] min-w-0 flex flex-col gap-md"
+            className="min-[900px]:sticky min-[900px]:top-md min-[900px]:max-h-[calc(100vh-2rem)] min-w-0 flex flex-col gap-[24px]"
           >
             <TableDrawerPanel
               event={event}
@@ -692,7 +669,6 @@ export function App() {
               diff={diff}
               familyNames={familyNames}
               selectedGuestId={selectedGuestId}
-              hasDrawerOpen={Boolean(focusedTableId)}
               onSelectGuest={(gid) => setSelectedGuestId(gid)}
               onPinGuest={handlePinGuest}
             />
@@ -701,7 +677,7 @@ export function App() {
       </main>
 
       {/* Quiet Footer with Small "Details" Popover */}
-      <footer className="max-w-[1440px] w-full mx-auto px-lg sm:px-xl py-lg border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-md text-body-sm text-light-on-surface-variant">
+      <footer className="max-w-[1440px] w-full mx-auto px-md sm:px-lg py-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-md text-body-sm text-light-on-surface-variant">
         <span>
           Bandhan · {event.name} · {event.date}
         </span>
@@ -722,11 +698,11 @@ export function App() {
               <div className="flex items-center justify-between">
                 <span className="text-light-on-surface-variant">Connection</span>
                 <span className="inline-flex items-center gap-xs font-semibold text-light-on-surface">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    usingMock ? "bg-warm-zone" : "bg-light-primary"
-                  }`}
-                />
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      usingMock ? "bg-warm-zone" : "bg-light-primary"
+                    }`}
+                  />
                   {usingMock ? "Mock Fallback" : "Live API"}
                 </span>
               </div>

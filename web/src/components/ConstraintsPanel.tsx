@@ -131,7 +131,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch pt-xs">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
         <datalist id="guest-name-options">
           {event.guests.map((g) => (
             <option key={g.guestId} value={g.name}>
@@ -140,12 +140,8 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
           ))}
         </datalist>
 
-        {/* Card 1: Keep-Apart Rules (slightly tilted note card + washi tape, flat <640px) */}
-        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col justify-between gap-md">
-          <span
-            aria-hidden="true"
-            className="washi-tape absolute -top-2 left-10 rounded-sm -rotate-2"
-          />
+        {/* Card 1: Keep-Apart Rules */}
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col justify-between gap-md">
           <div className="flex flex-col gap-md">
             <header className="flex items-center justify-between gap-sm">
               <div>
@@ -250,11 +246,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 2: Wheelchair Access */}
-        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.7deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
-          <span
-            aria-hidden="true"
-            className="washi-tape washi-tape-sage absolute -top-2 right-10 rounded-sm rotate-2"
-          />
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md">
           <header className="flex items-center justify-between gap-sm">
             <div>
               <h2
@@ -307,11 +299,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 3: Warmth & Door Comfort */}
-        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
-          <span
-            aria-hidden="true"
-            className="washi-tape absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm -rotate-1"
-          />
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md">
           <header className="flex items-center justify-between gap-sm">
             <div>
               <h2
@@ -355,11 +343,7 @@ export const ConstraintsPanel: React.FC<ConstraintsPanelProps> = ({
         </article>
 
         {/* Card 4: Locked Seats */}
-        <article className="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg pt-xl shadow-md sm:-rotate-[0.6deg] sm:hover:rotate-0 transition-transform flex flex-col gap-md">
-          <span
-            aria-hidden="true"
-            className="washi-tape washi-tape-sage absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm rotate-1"
-          />
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md">
           <header className="flex items-center justify-between gap-sm">
             <div>
               <h2

@@ -116,7 +116,9 @@ def parse_body(event: dict[str, Any]) -> dict[str, Any]:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"Malformed JSON request body: {exc.msg}.") from exc
+        raise ValueError(
+            f"Invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}."
+        ) from exc
     if parsed is None:
         return {}
     if not isinstance(parsed, dict):

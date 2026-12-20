@@ -34,33 +34,43 @@ CUSTOM_EVENT_TTL_SECONDS = 24 * 60 * 60
 
 
 def _guest_to_solver(raw_guest: dict[str, Any]) -> Guest:
-    """Convert an API-contract camelCase guest dict into a solver Guest model."""
+    """Convert an API-contract guest dict (camelCase or snake_case) into a solver Guest model."""
     role = str(raw_guest.get("role") or "adult")
-    age = int(raw_guest.get("age") if raw_guest.get("age") is not None else _ROLE_AGE_MAP.get(role, 35))
+    age_val = raw_guest.get("age")
+    age = (
+        int(round(age_val))
+        if isinstance(age_val, (int, float)) and not isinstance(age_val, bool)
+        else _ROLE_AGE_MAP.get(role, 35)
+    )
     wheelchair = bool(raw_guest.get("wheelchair") or raw_guest.get("needs_wheelchair"))
     no_draught = bool(raw_guest.get("noDraught"))
     warm_pref = int(raw_guest.get("warmthPreference") or 0)
-    cold_sensitive = bool(
-        raw_guest.get("cold_sensitive") or no_draught or warm_pref >= 2
-    )
+    cold_flag = raw_guest.get("cold_sensitive")
+    if cold_flag is None:
+        cold_flag = raw_guest.get("coldSensitive")
+    cold_sensitive = bool(cold_flag or no_draught or warm_pref >= 2)
     rsvp = str(raw_guest.get("rsvpStatus") or raw_guest.get("rsvp_status") or "confirmed")
     if rsvp not in ("confirmed", "late_add", "cancelled", "pending"):
         rsvp = "confirmed"
 
+    gid = raw_guest.get("guestId") if "guestId" in raw_guest else raw_guest.get("guest_id", raw_guest.get("id"))
+    fid = raw_guest.get("familyId") if "familyId" in raw_guest else raw_guest.get("family_id")
+    pin = raw_guest.get("pinnedTableId") if "pinnedTableId" in raw_guest else raw_guest.get("pinned_table_id")
+
     return Guest(
-        id=str(raw_guest.get("guestId") or raw_guest.get("id")),
+        id=str(gid),
         name=str(raw_guest["name"]),
-        family_id=str(raw_guest.get("familyId") or raw_guest.get("family_id") or "FAM-SOLO"),
+        family_id=str(fid or "FAM-SOLO"),
         age=age,
         needs_wheelchair=wheelchair,
         cold_sensitive=cold_sensitive,
         rsvp_status=rsvp,  # type: ignore[arg-type]
-        pinned_table_id=raw_guest.get("pinnedTableId", raw_guest.get("pinned_table_id")),
+        pinned_table_id=pin,
     )
 
 
 def _table_to_solver(raw_table: dict[str, Any]) -> Table:
-    """Convert an API-contract camelCase table dict into a solver Table model."""
+    """Convert an API-contract table dict (camelCase or snake_case) into a solver Table model."""
     raw_zone = str(raw_table.get("zone") or ("draughty" if raw_table.get("draughtRisk") else "neutral"))
     accessible = bool(
         raw_table.get("wheelchairAccessible")
@@ -68,8 +78,9 @@ def _table_to_solver(raw_table: dict[str, Any]) -> Table:
         else raw_table.get("wheelchair_accessible", False)
     )
     max_wc = raw_table.get("maxWheelchairs", raw_table.get("max_wheelchairs"))
+    tid = raw_table.get("tableId") if "tableId" in raw_table else raw_table.get("table_id", raw_table.get("id"))
     return Table(
-        id=str(raw_table.get("tableId") or raw_table.get("id")),
+        id=str(tid),
         capacity=int(raw_table["capacity"]),
         zone=raw_zone,  # type: ignore[arg-type]
         wheelchair_accessible=accessible,
@@ -89,12 +100,14 @@ def _extract_constraints(
     seen_fams: set[str] = set()
 
     for g in raw_guests:
-        gid = str(g.get("guestId") or g.get("id"))
-        fid = str(g.get("familyId") or g.get("family_id") or "")
+        gid_val = g.get("guestId") if "guestId" in g else g.get("guest_id", g.get("id"))
+        fid_val = g.get("familyId") if "familyId" in g else g.get("family_id")
+        gid = str(gid_val)
+        fid = str(fid_val or "")
         if fid and fid not in seen_fams:
             seen_fams.add(fid)
             family_ids.append(fid)
-        for other in g.get("avoidGuestIds") or []:
+        for other in g.get("avoidGuestIds") or g.get("avoid_guest_ids") or []:
             oid = str(other)
             key = (gid, oid) if gid <= oid else (oid, gid)
             if key not in seen:
@@ -187,11 +200,42 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
 
     table_by_id = {t.get("tableId"): t for t in tables if t.get("tableId")}
     if len(table_by_id) != len(tables):
-        errors.append({"code": "DUPLICATE_TABLE_ID", "detail": "Table IDs must be unique and non-empty."})
+        seen_t: dict[str, int] = {}
+        for idx, t in enumerate(tables):
+            tid = t.get("tableId")
+            if not tid:
+                errors.append({"code": "MISSING_FIELD", "detail": f"tables[{idx}].tableId is required."})
+            elif tid in seen_t:
+                errors.append(
+                    {
+                        "code": "DUPLICATE_TABLE_ID",
+                        "detail": f'duplicate tableId "{tid}" at tables[{seen_t[tid]}] and tables[{idx}]',
+                    }
+                )
+            else:
+                seen_t[tid] = idx
 
     guest_by_id = {g.get("guestId"): g for g in guests if g.get("guestId")}
+    guest_idx_by_id: dict[str, int] = {}
+    for idx, g in enumerate(guests):
+        gid = g.get("guestId")
+        if gid and gid not in guest_idx_by_id:
+            guest_idx_by_id[gid] = idx
     if len(guest_by_id) != len(guests):
-        errors.append({"code": "DUPLICATE_GUEST_ID", "detail": "Guest IDs must be unique and non-empty."})
+        seen_g: dict[str, int] = {}
+        for idx, g in enumerate(guests):
+            gid = g.get("guestId")
+            if not gid:
+                errors.append({"code": "MISSING_FIELD", "detail": f"guests[{idx}].guestId is required."})
+            elif gid in seen_g:
+                errors.append(
+                    {
+                        "code": "DUPLICATE_GUEST_ID",
+                        "detail": f'duplicate guestId "{gid}" at guests[{seen_g[gid]}] and guests[{idx}]',
+                    }
+                )
+            else:
+                seen_g[gid] = idx
 
     active_guests = [g for g in guests if g.get("rsvpStatus", "confirmed") != "cancelled"]
     total_units = sum(int(g.get("seatUnits") or (2 if g.get("wheelchair") else 1)) for g in active_guests)
@@ -200,36 +244,59 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
         errors.append(
             {
                 "code": "CAPACITY_EXCEEDED",
-                "detail": f"Active guests require {total_units} seat-units, total capacity is {total_cap}.",
+                "detail": (
+                    f"total guests ({len(active_guests)}, requiring {total_units} seat-units) "
+                    f"exceed total seats ({total_cap})"
+                ),
             }
         )
 
-    wc_count = sum(1 for g in active_guests if g.get("wheelchair"))
+    wc_guests = [g for g in active_guests if g.get("wheelchair")]
+    wc_count = len(wc_guests)
     wc_cap = sum(
         int(t.get("maxWheelchairs", 2 if t.get("wheelchairAccessible") else 0))
         for t in tables
         if t.get("wheelchairAccessible") and int(t.get("capacity") or 0) >= 2
     )
     if wc_count > wc_cap:
-        errors.append(
-            {
-                "code": "WHEELCHAIR_CAPACITY_EXCEEDED",
-                "detail": f"{wc_count} wheelchair guests require accessible tables, max capacity is {wc_cap}.",
-            }
-        )
+        if wc_cap == 0 and wc_guests:
+            first_wc = wc_guests[0]
+            first_gid = first_wc.get("guestId", f"guests[{guest_idx_by_id.get(first_wc.get('guestId', ''), 0)}]")
+            errors.append(
+                {
+                    "code": "WHEELCHAIR_CAPACITY_EXCEEDED",
+                    "detail": f'guest "{first_gid}" is a wheelchair user but no accessible table exists',
+                }
+            )
+        else:
+            errors.append(
+                {
+                    "code": "WHEELCHAIR_CAPACITY_EXCEEDED",
+                    "detail": (
+                        f"{wc_count} wheelchair guests require accessible tables, "
+                        f"but accessible tables allow at most {wc_cap}"
+                    ),
+                }
+            )
 
     for g in active_guests:
         gid = g.get("guestId", "?")
+        g_idx = guest_idx_by_id.get(gid, 0)
         pin = g.get("pinnedTableId")
         if pin is not None:
             t = table_by_id.get(pin)
             if t is None:
-                errors.append({"code": "INVALID_PIN", "detail": f"Guest {gid} pinned to unknown table {pin}."})
+                errors.append(
+                    {
+                        "code": "INVALID_PIN",
+                        "detail": f'guests[{g_idx}].pinnedTableId ("{gid}") references unknown table "{pin}"',
+                    }
+                )
             elif g.get("wheelchair") and not t.get("wheelchairAccessible"):
                 errors.append(
                     {
                         "code": "INACCESSIBLE_PIN",
-                        "detail": f"Wheelchair guest {gid} pinned to non-accessible table {pin}.",
+                        "detail": f'wheelchair guest "{gid}" at guests[{g_idx}] is pinned to non-accessible table "{pin}"',
                     }
                 )
         for av in g.get("avoidGuestIds") or []:
@@ -237,14 +304,14 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                 errors.append(
                     {
                         "code": "UNKNOWN_GUEST_REF",
-                        "detail": f"Guest {gid} references unknown guest '{av}' in avoidGuestIds.",
+                        "detail": f'guests[{g_idx}].avoidGuestIds ("{gid}") references unknown guest "{av}"',
                     }
                 )
             elif av in guest_by_id and pin and guest_by_id[av].get("pinnedTableId") == pin:
                 errors.append(
                     {
                         "code": "CONFLICTING_PINS",
-                        "detail": f"Separated guests {gid} and {av} are both pinned to {pin}.",
+                        "detail": f'separated guests "{gid}" and "{av}" are both pinned to table "{pin}"',
                     }
                 )
 
@@ -262,7 +329,7 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                 errors.append(
                     {
                         "code": "UNKNOWN_FAMILY_REF",
-                        "detail": f"Constraint keep_together references unknown family ID '{fid}'.",
+                        "detail": f'constraints.keep_together references unknown familyId "{fid}"',
                     }
                 )
 
@@ -278,12 +345,14 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                     if k not in sep_seen:
                         sep_seen.add(k)
                         sep_pairs.append(k)
-        for pair in raw_constraints.get("separate_pairs") or raw_constraints.get("separatePairs") or []:
+        for p_idx, pair in enumerate(
+            raw_constraints.get("separate_pairs") or raw_constraints.get("separatePairs") or []
+        ):
             if not isinstance(pair, (list, tuple)) or len(pair) != 2:
                 errors.append(
                     {
                         "code": "INVALID_CONSTRAINT",
-                        "detail": "Each entry in constraints.separate_pairs must be a 2-guest [idA, idB] pair.",
+                        "detail": f"constraints.separate_pairs[{p_idx}] must be a 2-guest [idA, idB] pair",
                     }
                 )
                 continue
@@ -292,21 +361,21 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                 errors.append(
                     {
                         "code": "UNKNOWN_GUEST_REF",
-                        "detail": f"Separation pair [{a}, {b}] references unknown guest '{a}'.",
+                        "detail": f'constraints.separate_pairs[{p_idx}] references unknown guest "{a}"',
                     }
                 )
             if b not in guest_by_id:
                 errors.append(
                     {
                         "code": "UNKNOWN_GUEST_REF",
-                        "detail": f"Separation pair [{a}, {b}] references unknown guest '{b}'.",
+                        "detail": f'constraints.separate_pairs[{p_idx}] references unknown guest "{b}"',
                     }
                 )
             if a == b:
                 errors.append(
                     {
                         "code": "INVALID_CONSTRAINT",
-                        "detail": f"Guest '{a}' cannot be separated from themselves.",
+                        "detail": f'constraints.separate_pairs[{p_idx}]: guest "{a}" cannot be separated from themselves',
                     }
                 )
             k = (a, b) if a <= b else (b, a)
@@ -324,8 +393,8 @@ def validate_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
                         {
                             "code": "FAMILY_SEPARATION_CONFLICT",
                             "detail": (
-                                f"Separated guests {ga.get('name', a)} ({a}) and {gb.get('name', b)} ({b}) "
-                                f"share mandatory keep_together family '{fam}'."
+                                f'separated guests "{ga.get("name", a)}" ({a}) and "{gb.get("name", b)}" ({b}) '
+                                f'share mandatory keep_together family "{fam}"'
                             ),
                         }
                     )
@@ -769,25 +838,25 @@ def prepare_and_validate_custom_event(
     if errors:
         raise CustomEventValidationError(errors[0]["detail"], errors)
 
-    # Normalize & validate tables
+    # Normalize & validate tables (accepts tableId / table_id / id and wheelchairAccessible / wheelchair_accessible)
     normalized_tables: list[dict[str, Any]] = []
-    seen_tables: set[str] = set()
+    seen_tables: dict[str, int] = {}
     for idx, t in enumerate(raw_tables):
         if not isinstance(t, dict):
             errors.append(
                 {
                     "code": "INVALID_TABLE",
-                    "detail": f"Table at index {idx} must be a JSON object.",
+                    "detail": f"tables[{idx}] must be a JSON object.",
                 }
             )
             continue
-        raw_tid = t.get("tableId") if "tableId" in t else t.get("id")
+        raw_tid = t.get("tableId") if "tableId" in t else (t.get("table_id") if "table_id" in t else t.get("id"))
         tid = str(raw_tid).strip() if raw_tid is not None else ""
         if not tid:
             errors.append(
                 {
                     "code": "MISSING_FIELD",
-                    "detail": f"Table at index {idx} is missing required field 'tableId'.",
+                    "detail": f"tables[{idx}].tableId (or table_id) is required.",
                 }
             )
             continue
@@ -795,18 +864,18 @@ def prepare_and_validate_custom_event(
             errors.append(
                 {
                     "code": "DUPLICATE_TABLE_ID",
-                    "detail": f"Duplicate table ID '{tid}'. Each tableId must be unique.",
+                    "detail": f'duplicate tableId "{tid}" at tables[{seen_tables[tid]}] and tables[{idx}]',
                 }
             )
             continue
-        seen_tables.add(tid)
+        seen_tables[tid] = idx
 
         cap_val = t.get("capacity")
         if isinstance(cap_val, bool) or not isinstance(cap_val, int) or cap_val < 1:
             errors.append(
                 {
                     "code": "INVALID_CAPACITY",
-                    "detail": f"Table '{tid}' is missing a valid positive integer 'capacity'.",
+                    "detail": f'tables[{idx}].capacity ("{tid}") is required and must be a positive integer.',
                 }
             )
             continue
@@ -816,16 +885,25 @@ def prepare_and_validate_custom_event(
             errors.append(
                 {
                     "code": "INVALID_ZONE",
-                    "detail": f"Table '{tid}' has invalid zone '{raw_zone}' (expected warm, neutral, or draught/draughty).",
+                    "detail": f'tables[{idx}].zone ("{tid}") must be "warm", "neutral", or "draughty" (got "{raw_zone}").',
                 }
             )
             continue
         ui_zone = "draught" if raw_zone == "draughty" else raw_zone
-        accessible = bool(
-            t.get("wheelchairAccessible")
+        raw_acc = (
+            t["wheelchairAccessible"]
             if "wheelchairAccessible" in t
-            else t.get("wheelchair_accessible", False)
+            else t.get("wheelchair_accessible")
         )
+        if raw_acc is not None and not isinstance(raw_acc, bool):
+            errors.append(
+                {
+                    "code": "INVALID_FIELD_TYPE",
+                    "detail": f'tables[{idx}].wheelchairAccessible ("{tid}") must be true or false.',
+                }
+            )
+            continue
+        accessible = bool(raw_acc) if raw_acc is not None else False
         max_wc_raw = t.get("maxWheelchairs", t.get("max_wheelchairs"))
         max_wc = int(max_wc_raw) if max_wc_raw is not None else (2 if accessible else 0)
         warmth_default = 10 if ui_zone == "warm" else (1 if ui_zone == "draught" else 5)
@@ -846,25 +924,25 @@ def prepare_and_validate_custom_event(
             }
         )
 
-    # Normalize & validate guests
+    # Normalize & validate guests (accepts guestId/guest_id/id, familyId/family_id, cold_sensitive/coldSensitive)
     normalized_guests: list[dict[str, Any]] = []
-    seen_guests: set[str] = set()
+    seen_guests: dict[str, int] = {}
     for idx, g in enumerate(raw_guests):
         if not isinstance(g, dict):
             errors.append(
                 {
                     "code": "INVALID_GUEST",
-                    "detail": f"Guest at index {idx} must be a JSON object.",
+                    "detail": f"guests[{idx}] must be a JSON object.",
                 }
             )
             continue
-        raw_gid = g.get("guestId") if "guestId" in g else g.get("id")
+        raw_gid = g.get("guestId") if "guestId" in g else (g.get("guest_id") if "guest_id" in g else g.get("id"))
         gid = str(raw_gid).strip() if raw_gid is not None else ""
         if not gid:
             errors.append(
                 {
                     "code": "MISSING_FIELD",
-                    "detail": f"Guest at index {idx} is missing required field 'guestId'.",
+                    "detail": f"guests[{idx}].guestId (or guest_id) is required.",
                 }
             )
             continue
@@ -872,32 +950,70 @@ def prepare_and_validate_custom_event(
             errors.append(
                 {
                     "code": "DUPLICATE_GUEST_ID",
-                    "detail": f"Duplicate guest ID '{gid}'. Each guestId must be unique.",
+                    "detail": f'duplicate guestId "{gid}" at guests[{seen_guests[gid]}] and guests[{idx}]',
                 }
             )
             continue
-        seen_guests.add(gid)
+        seen_guests[gid] = idx
 
-        name = str(g.get("name") or "").strip()
+        raw_name = g.get("name")
+        if raw_name is not None and not isinstance(raw_name, str):
+            errors.append(
+                {
+                    "code": "INVALID_FIELD_TYPE",
+                    "detail": f'guests[{idx}].name ("{gid}") must be a string.',
+                }
+            )
+            continue
+        name = str(raw_name or "").strip()
         if not name:
             errors.append(
                 {
                     "code": "MISSING_FIELD",
-                    "detail": f"Guest '{gid}' is missing required field 'name'.",
+                    "detail": f'guests[{idx}].name is required (guest "{gid}").',
                 }
             )
             continue
 
-        wheelchair = bool(
-            g.get("wheelchair") if "wheelchair" in g else g.get("needs_wheelchair", False)
-        )
-        cold_sensitive = bool(
-            g.get("cold_sensitive")
+        raw_wc = g.get("wheelchair") if "wheelchair" in g else g.get("needs_wheelchair")
+        if raw_wc is not None and not isinstance(raw_wc, bool):
+            errors.append(
+                {
+                    "code": "INVALID_FIELD_TYPE",
+                    "detail": f"guests[{idx}].wheelchair must be true or false.",
+                }
+            )
+            continue
+        wheelchair = bool(raw_wc) if raw_wc is not None else False
+
+        raw_cold = (
+            g["cold_sensitive"]
             if "cold_sensitive" in g
-            else g.get("noDraught", False)
+            else (g["coldSensitive"] if "coldSensitive" in g else g.get("noDraught"))
         )
-        age_raw = g.get("age")
-        age = int(age_raw) if isinstance(age_raw, int) and not isinstance(age_raw, bool) else None
+        if raw_cold is not None and not isinstance(raw_cold, bool):
+            errors.append(
+                {
+                    "code": "INVALID_FIELD_TYPE",
+                    "detail": f"guests[{idx}].cold_sensitive must be true or false.",
+                }
+            )
+            continue
+        cold_sensitive = bool(raw_cold) if raw_cold is not None else False
+
+        age: int | None = None
+        if "age" in g and g.get("age") is not None:
+            age_raw = g.get("age")
+            if isinstance(age_raw, bool) or not isinstance(age_raw, (int, float)) or age_raw < 0 or age_raw > 130:
+                errors.append(
+                    {
+                        "code": "INVALID_AGE",
+                        "detail": f"guests[{idx}].age must be a number (0-130).",
+                    }
+                )
+                continue
+            age = int(round(age_raw))
+
         raw_role = str(g.get("role") or ("elder" if (age is not None and age >= 65) else "adult")).lower()
         if raw_role not in ("grandparent", "elder", "adult", "child", "vip"):
             raw_role = "adult"
@@ -909,7 +1025,7 @@ def prepare_and_validate_custom_event(
             errors.append(
                 {
                     "code": "INVALID_RSVP_STATUS",
-                    "detail": f"Guest '{gid}' has invalid rsvpStatus '{raw_rsvp}'.",
+                    "detail": f'guests[{idx}].rsvpStatus ("{gid}") has invalid value "{raw_rsvp}".',
                 }
             )
             continue
@@ -928,17 +1044,18 @@ def prepare_and_validate_custom_event(
             else (2 if (no_draught or cold_sensitive) else 1)
         )
         seat_units = int(g.get("seatUnits") or (2 if wheelchair else 1))
-        family_id = str(g.get("familyId") or g.get("family_id") or "FAM-SOLO").strip() or "FAM-SOLO"
+        raw_fid = g.get("familyId") if "familyId" in g else g.get("family_id")
+        family_id = str(raw_fid or "FAM-SOLO").strip() or "FAM-SOLO"
         pinned_tid = g.get("pinnedTableId") if "pinnedTableId" in g else g.get("pinned_table_id")
         if pinned_tid is not None:
             pinned_tid = str(pinned_tid).strip() or None
 
-        avoid_raw = g.get("avoidGuestIds")
+        avoid_raw = g.get("avoidGuestIds") if "avoidGuestIds" in g else g.get("avoid_guest_ids")
         if avoid_raw is not None and not isinstance(avoid_raw, list):
             errors.append(
                 {
                     "code": "INVALID_AVOID_LIST",
-                    "detail": f"Guest '{gid}' field 'avoidGuestIds' must be an array.",
+                    "detail": f"guests[{idx}].avoidGuestIds must be an array.",
                 }
             )
             continue

@@ -327,16 +327,16 @@ export async function createCustomEvent(
       }),
     async () => {
       const raw = payload as Record<string, unknown>;
-      if (!raw || typeof raw !== "object") {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
         throw new ApiHttpError(400, "Event payload must be a JSON object.");
       }
       const rawTables = raw.tables as Array<Record<string, unknown>> | undefined;
       const rawGuests = raw.guests as Array<Record<string, unknown>> | undefined;
       if (!Array.isArray(rawTables) || rawTables.length === 0) {
-        throw new ApiHttpError(400, "Missing required field 'tables' (must be a non-empty array).");
+        throw new ApiHttpError(400, "tables is required and must be a non-empty JSON array.");
       }
       if (!Array.isArray(rawGuests) || rawGuests.length === 0) {
-        throw new ApiHttpError(400, "Missing required field 'guests' (must be a non-empty array).");
+        throw new ApiHttpError(400, "guests is required and must be a non-empty JSON array.");
       }
       if (rawTables.length > 60) {
         throw new ApiHttpError(400, `Custom events are limited to 60 tables (received ${rawTables.length}).`);
@@ -344,25 +344,84 @@ export async function createCustomEvent(
       if (rawGuests.length > 500) {
         throw new ApiHttpError(400, `Custom events are limited to 500 guests (received ${rawGuests.length}).`);
       }
-      const eventId = `custom-${Math.random().toString(16).slice(2, 12)}`;
-      const tables: WeddingTable[] = rawTables.map((t, idx) => ({
-        tableId: String(t.tableId ?? t.id ?? `T${idx + 1}`),
-        label: String(t.label ?? `Table ${idx + 1}`),
-        capacity: Number(t.capacity ?? 8),
-        x: Number(t.x ?? 180 + (idx % 5) * 210),
-        y: Number(t.y ?? 170 + Math.floor(idx / 5) * 140),
-        zone: (t.zone as WeddingTable["zone"]) ?? "neutral",
-        warmthScore: Number(t.warmthScore ?? (t.zone === "warm" ? 10 : 5)),
-        draughtRisk: Boolean(t.draughtRisk ?? (t.zone === "draught" || t.zone === "draughty")),
-        wheelchairAccessible: Boolean(t.wheelchairAccessible ?? t.wheelchair_accessible ?? false),
-        maxWheelchairs: Number(t.maxWheelchairs ?? t.max_wheelchairs ?? (t.wheelchairAccessible ? 2 : 0)),
-      }));
-      const guests: Guest[] = rawGuests.map((g, idx) => {
+
+      const errs: string[] = [];
+      const seenTables = new Map<string, number>();
+      const tables: WeddingTable[] = [];
+      rawTables.forEach((t, idx) => {
+        if (!t || typeof t !== "object") {
+          errs.push(`tables[${idx}] must be a JSON object.`);
+          return;
+        }
+        const rawTid = t.tableId ?? t.table_id ?? t.id;
+        const tid = rawTid != null ? String(rawTid).trim() : "";
+        if (!tid) {
+          errs.push(`tables[${idx}].tableId (or table_id) is required.`);
+          return;
+        }
+        if (seenTables.has(tid)) {
+          errs.push(`duplicate tableId "${tid}" at tables[${seenTables.get(tid)}] and tables[${idx}]`);
+          return;
+        }
+        seenTables.set(tid, idx);
+        const cap = t.capacity;
+        if (typeof cap !== "number" || !Number.isInteger(cap) || cap < 1) {
+          errs.push(`tables[${idx}].capacity ("${tid}") is required and must be a positive integer.`);
+          return;
+        }
+        const zoneRaw = String(t.zone ?? "neutral").trim().toLowerCase();
+        if (!["warm", "neutral", "draught", "draughty"].includes(zoneRaw)) {
+          errs.push(`tables[${idx}].zone ("${tid}") must be "warm", "neutral", or "draughty".`);
+          return;
+        }
+        const uiZone = (zoneRaw === "draughty" ? "draught" : zoneRaw) as WeddingTable["zone"];
+        const acc = Boolean(t.wheelchairAccessible ?? t.wheelchair_accessible ?? false);
+        tables.push({
+          tableId: tid,
+          label: String(t.label ?? `Table ${idx + 1}`),
+          capacity: cap,
+          x: Number(t.x ?? 180 + (idx % 5) * 210),
+          y: Number(t.y ?? 170 + Math.floor(idx / 5) * 140),
+          zone: uiZone,
+          warmthScore: Number(t.warmthScore ?? (uiZone === "warm" ? 10 : uiZone === "draught" ? 1 : 5)),
+          draughtRisk: Boolean(t.draughtRisk ?? uiZone === "draught"),
+          wheelchairAccessible: acc,
+          maxWheelchairs: Number(t.maxWheelchairs ?? t.max_wheelchairs ?? (acc ? 2 : 0)),
+        });
+      });
+
+      const seenGuests = new Map<string, number>();
+      const guests: Guest[] = [];
+      rawGuests.forEach((g, idx) => {
+        if (!g || typeof g !== "object") {
+          errs.push(`guests[${idx}] must be a JSON object.`);
+          return;
+        }
+        const rawGid = g.guestId ?? g.guest_id ?? g.id;
+        const gid = rawGid != null ? String(rawGid).trim() : "";
+        if (!gid) {
+          errs.push(`guests[${idx}].guestId (or guest_id) is required.`);
+          return;
+        }
+        if (seenGuests.has(gid)) {
+          errs.push(`duplicate guestId "${gid}" at guests[${seenGuests.get(gid)}] and guests[${idx}]`);
+          return;
+        }
+        seenGuests.set(gid, idx);
+        const name = typeof g.name === "string" ? g.name.trim() : "";
+        if (!name) {
+          errs.push(`guests[${idx}].name is required.`);
+          return;
+        }
+        if (g.age !== undefined && g.age !== null && (typeof g.age !== "number" || Number.isNaN(g.age) || g.age < 0)) {
+          errs.push(`guests[${idx}].age must be a number.`);
+          return;
+        }
         const wc = Boolean(g.wheelchair ?? g.needs_wheelchair ?? false);
-        const nd = Boolean(g.noDraught ?? g.cold_sensitive ?? false);
-        return {
-          guestId: String(g.guestId ?? g.id ?? `G${idx + 1}`),
-          name: String(g.name ?? `Guest ${idx + 1}`),
+        const nd = Boolean(g.noDraught ?? g.cold_sensitive ?? g.coldSensitive ?? false);
+        guests.push({
+          guestId: gid,
+          name,
           familyId: String(g.familyId ?? g.family_id ?? "FAM-SOLO"),
           side: (g.side as Guest["side"]) ?? "mutual",
           role: (g.role as Guest["role"]) ?? (nd ? "elder" : "adult"),
@@ -372,10 +431,33 @@ export async function createCustomEvent(
           warmthPreference: (g.warmthPreference as 0 | 1 | 2) ?? (nd ? 2 : 1),
           seatUnits: Number(g.seatUnits ?? (wc ? 2 : 1)),
           avoidGuestIds: Array.isArray(g.avoidGuestIds) ? g.avoidGuestIds.map(String) : [],
-          pinnedTableId: (g.pinnedTableId as string | null) ?? null,
+          pinnedTableId: (g.pinnedTableId ?? g.pinned_table_id ?? null) as string | null,
           tags: Array.isArray(g.tags) ? g.tags.map(String) : [],
-        };
+        });
       });
+
+      const activeGuests = guests.filter((g) => g.rsvpStatus !== "cancelled");
+      const totalUnits = activeGuests.reduce((s, g) => s + g.seatUnits, 0);
+      const totalCap = tables.reduce((s, t) => s + t.capacity, 0);
+      if (totalCap > 0 && totalUnits > totalCap) {
+        errs.push(`total guests (${activeGuests.length}, requiring ${totalUnits} seat-units) exceed total seats (${totalCap})`);
+      }
+      const wcGuests = activeGuests.filter((g) => g.wheelchair);
+      const wcCap = tables
+        .filter((t) => t.wheelchairAccessible && t.capacity >= 2)
+        .reduce((s, t) => s + t.maxWheelchairs, 0);
+      if (wcGuests.length > wcCap) {
+        if (wcCap === 0) {
+          errs.push(`guest "${wcGuests[0].guestId}" is a wheelchair user but no accessible table exists`);
+        } else {
+          errs.push(`${wcGuests.length} wheelchair guests require accessible tables, but accessible tables allow at most ${wcCap}`);
+        }
+      }
+      if (errs.length > 0) {
+        throw new ApiHttpError(400, errs[0], errs);
+      }
+
+      const eventId = `custom-${Math.random().toString(16).slice(2, 12)}`;
       const eventObj: WeddingEvent = {
         eventId,
         name: String(raw.name ?? "Custom Wedding Seating Event"),

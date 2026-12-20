@@ -795,3 +795,198 @@ def test_preflight_feasibility_and_infeasible_cp_sat_plain_messages() -> None:
     assert fail_body["error"] == "INFEASIBLE_PLAN"
     assert len(fail_body["conflicts"]) >= 1
     assert "hard constraints" in fail_body["message"].lower()
+
+
+def test_validator_accepts_snake_and_camel_case_and_placeholder_example():
+    placeholder_payload = {
+        "tables": [
+            {"id": "T01", "capacity": 8, "zone": "warm", "wheelchairAccessible": True},
+            {"id": "T02", "capacity": 8, "zone": "neutral", "wheelchairAccessible": False},
+        ],
+        "guests": [
+            {
+                "id": "G001",
+                "name": "Dadi Asha",
+                "family_id": "FAM-001",
+                "age": 76,
+                "wheelchair": True,
+                "cold_sensitive": True,
+            },
+            {
+                "id": "G002",
+                "name": "Chacha Vikram",
+                "family_id": "FAM-001",
+                "age": 54,
+                "wheelchair": False,
+                "cold_sensitive": False,
+            },
+            {
+                "id": "G003",
+                "name": "Mama Arun",
+                "family_id": "FAM-002",
+                "age": 56,
+                "wheelchair": False,
+                "cold_sensitive": False,
+            },
+        ],
+        "constraints": {
+            "separate_pairs": [["G002", "G003"]],
+            "keep_together": ["FAM-001"],
+        },
+    }
+    res_placeholder = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(placeholder_payload),
+        }
+    )
+    assert res_placeholder["statusCode"] == 201, res_placeholder["body"]
+    placeholder_id = json.loads(res_placeholder["body"])["eventId"]
+    solve_placeholder = router_handler(
+        {
+            "rawPath": f"/api/events/{placeholder_id}/solve",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": "{}",
+        }
+    )
+    assert solve_placeholder["statusCode"] == 200, solve_placeholder["body"]
+    solved = json.loads(solve_placeholder["body"])
+    by_guest = {a["guestId"]: a["tableId"] for a in solved["assignments"]}
+    assert by_guest["G001"] == "T01"
+    assert by_guest["G002"] != by_guest["G003"]
+
+    snake_payload = {
+        "tables": [
+            {"table_id": "T1", "capacity": 6, "zone": "warm", "wheelchair_accessible": True},
+            {"table_id": "T2", "capacity": 6, "zone": "neutral", "wheelchair_accessible": False},
+        ],
+        "guests": [
+            {"guest_id": "G1", "name": "Dadi", "family_id": "F1", "age": 78, "wheelchair": True, "cold_sensitive": True},
+            {"guest_id": "G2", "name": "Ramesh", "family_id": "F1", "age": 50, "wheelchair": False, "cold_sensitive": False},
+            {"guest_id": "G3", "name": "Suresh", "family_id": "F2", "age": 52, "wheelchair": False, "cold_sensitive": False},
+        ],
+        "constraints": {
+            "separate_pairs": [["G2", "G3"]],
+            "keep_together": ["F1"],
+        },
+    }
+    camel_payload = {
+        "tables": [
+            {"tableId": "T1", "capacity": 6, "zone": "warm", "wheelchairAccessible": True},
+            {"tableId": "T2", "capacity": 6, "zone": "neutral", "wheelchairAccessible": False},
+        ],
+        "guests": [
+            {"guestId": "G1", "name": "Dadi", "familyId": "F1", "age": 78, "wheelchair": True, "coldSensitive": True},
+            {"guestId": "G2", "name": "Ramesh", "familyId": "F1", "age": 50, "wheelchair": False, "coldSensitive": False},
+            {"guestId": "G3", "name": "Suresh", "familyId": "F2", "age": 52, "wheelchair": False, "coldSensitive": False},
+        ],
+        "constraints": {
+            "separatePairs": [["G2", "G3"]],
+            "keepTogether": ["F1"],
+        },
+    }
+
+    for payload in (snake_payload, camel_payload):
+        created = router_handler(
+            {
+                "rawPath": "/api/events",
+                "requestContext": {"http": {"method": "POST"}},
+                "body": json.dumps(payload),
+            }
+        )
+        assert created["statusCode"] == 201, created["body"]
+        eid = json.loads(created["body"])["eventId"]
+        solved_res = router_handler(
+            {
+                "rawPath": f"/api/events/{eid}/solve",
+                "requestContext": {"http": {"method": "POST"}},
+                "body": "{}",
+            }
+        )
+        assert solved_res["statusCode"] == 200, solved_res["body"]
+        assignments = {a["guestId"]: a["tableId"] for a in json.loads(solved_res["body"])["assignments"]}
+        assert assignments["G1"] == "T1"
+        assert assignments["G2"] != assignments["G3"]
+
+
+def test_validator_reports_exact_locations_and_json_line_col():
+    bad_syntax = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": '{\n  "tables": []\n  "guests": []\n}',
+        }
+    )
+    assert bad_syntax["statusCode"] == 400
+    bad_syntax_body = json.loads(bad_syntax["body"])
+    assert bad_syntax_body["error"] == "INVALID_JSON"
+    assert "line 3" in bad_syntax_body["message"]
+    assert "column " in bad_syntax_body["message"]
+
+    bad_age = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "tables": [{"id": "T1", "capacity": 8, "zone": "warm"}],
+                    "guests": [
+                        {"id": "G1", "name": "Asha", "age": 72},
+                        {"id": "G2", "name": "Bina", "age": "seventy"},
+                    ],
+                }
+            ),
+        }
+    )
+    assert bad_age["statusCode"] == 400
+    assert "guests[1].age must be a number" in json.loads(bad_age["body"])["message"]
+
+    dup_guest = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "tables": [{"id": "T1", "capacity": 8, "zone": "warm"}],
+                    "guests": [
+                        {"guestId": "G001", "name": "Asha"},
+                        {"guestId": "G001", "name": "Vikram"},
+                    ],
+                }
+            ),
+        }
+    )
+    assert dup_guest["statusCode"] == 400
+    assert 'duplicate guestId "G001" at guests[0] and guests[1]' in json.loads(dup_guest["body"])["message"]
+
+    no_wheelchair_table = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "tables": [{"id": "T1", "capacity": 8, "zone": "warm", "wheelchairAccessible": False}],
+                    "guests": [{"id": "G007", "name": "Dada", "wheelchair": True}],
+                }
+            ),
+        }
+    )
+    assert no_wheelchair_table["statusCode"] == 400
+    assert 'guest "G007" is a wheelchair user but no accessible table exists' in json.loads(no_wheelchair_table["body"])["message"]
+
+    over_cap = router_handler(
+        {
+            "rawPath": "/api/events",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {
+                    "tables": [{"id": f"T{i}", "capacity": 10, "zone": "neutral"} for i in range(4)],
+                    "guests": [{"id": f"G{i}", "name": f"Guest {i}"} for i in range(60)],
+                }
+            ),
+        }
+    )
+    assert over_cap["statusCode"] == 400
+    assert "total guests (60, requiring 60 seat-units) exceed total seats (40)" in json.loads(over_cap["body"])["message"]
+

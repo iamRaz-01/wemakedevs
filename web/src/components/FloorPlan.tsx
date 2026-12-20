@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Accessibility, ArrowRight, Ban, Flame, Pin, Search, Snowflake, Users, X } from "lucide-react";
+import { Accessibility, ArrowRight, Ban, Flame, Pin, Search, Users, X } from "lucide-react";
 import { getAvatarStyle, getGuestInitials } from "../familyNames";
 import type {
   Guest,
@@ -62,32 +62,19 @@ function zoneColors(zone: "warm" | "neutral" | "draughty"): {
 function shortReasonNote(guest: Guest, zone: "warm" | "neutral" | "draughty"): string {
   const first = guest.name.split(" ")[0] ?? guest.name;
   if (guest.wheelchair) {
-    return `${first} sits here · accessible space`;
+    return `${first} sits here for wheelchair clearance`;
   }
   if (guest.noDraught && zone === "warm") {
-    return `${first} sits here, near the heater`;
+    return `${first} stays warm near the heaters`;
   }
   if (zone === "warm") {
-    return `${first} sits here, cozy & warm`;
+    return `${first} sits in a warm front spot`;
   }
   if (zone === "draughty") {
-    return `${first} sits near the doors`;
+    return `${first} sits near the south doors`;
   }
-  return `${first} sits with family`;
+  return `${first} sits together with family`;
 }
-
-const TAPE_CLASSES = [
-  "washi-tape",
-  "washi-tape washi-tape-sage",
-  "washi-tape washi-tape-mint",
-  "washi-tape washi-tape-sand",
-];
-const CARD_TILTS = [
-  "sm:-rotate-[1.4deg]",
-  "sm:rotate-[1.2deg]",
-  "sm:-rotate-[0.9deg]",
-  "sm:rotate-[1.5deg]",
-];
 
 export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
   event,
@@ -138,7 +125,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
   return (
     <aside
       aria-label={`Table ${drawerTable.tableId} drawer`}
-      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[24px] p-lg shadow-md flex flex-col gap-sm lg:max-h-[43vh]"
+      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-[20px] p-md shadow-md flex flex-col gap-sm min-h-0 flex-1 max-h-[380px] min-[900px]:max-h-none"
     >
       <header className="flex items-start justify-between gap-sm border-b border-light-outline-variant pb-sm shrink-0">
         <div className="flex flex-col gap-xs">
@@ -180,7 +167,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
         </button>
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-sm py-sm scrollbar-thin flex flex-col gap-md">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-xs scrollbar-thin flex flex-col gap-sm">
         {drawerGuests.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center gap-sm py-lg">
             <img
@@ -193,19 +180,17 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
               aria-hidden="true"
               className="w-12 h-16 object-contain pointer-events-none select-none"
             />
-            <p className="text-body-sm text-light-on-surface">
+            <p className="text-body-sm text-light-on-surface-variant">
               No guests seated at this table yet.
             </p>
           </div>
         ) : (
-          drawerGuests.map((g, idx) => {
+          drawerGuests.map((g) => {
             const isSelected = g.guestId === selectedGuestId;
             const moved = movedByGuest.get(g.guestId);
             const isAdded = addedGuestIds.has(g.guestId);
             const assign = assignmentByGuest.get(g.guestId);
             const famLabel = familyNames.get(g.familyId) ?? g.familyId;
-            const tiltClass = `${CARD_TILTS[idx % CARD_TILTS.length]} sm:hover:rotate-0`;
-            const tapeClass = TAPE_CLASSES[idx % TAPE_CLASSES.length];
             const noteLine = shortReasonNote(g, normalizeZone(drawerTable.zone));
             const initials = getGuestInitials(g.name);
             const avatarStyle = getAvatarStyle(g.name);
@@ -215,33 +200,33 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                 key={g.guestId}
                 type="button"
                 onClick={() => onSelectGuest(g.guestId)}
-                className={`relative mt-xs w-full text-left rounded-[18px] border px-md pt-lg pb-md shadow-sm transition-all flex flex-col gap-xs ${tiltClass} ${
+                className={`w-full text-left rounded-[14px] border px-md py-sm transition-colors flex flex-col gap-xs ${
                   moved
                     ? isSelected
-                      ? "bg-rose-soft border-rose ring-2 ring-rose/30"
-                      : "bg-rose-soft/65 border-rose/60 hover:border-rose"
+                      ? "bg-rose-soft border-rose ring-1 ring-rose"
+                      : "bg-rose-soft/65 border-rose/50 hover:border-rose"
                     : isSelected
-                      ? "bg-light-primary-tint border-light-primary ring-2 ring-light-primary/25"
+                      ? "bg-light-primary-tint border-light-primary ring-1 ring-light-primary"
                       : "bg-light-surface-container-lowest border-light-outline-variant hover:border-light-primary"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`${tapeClass} absolute -top-2 left-1/2 -translate-x-1/2 rounded-sm`}
-                />
-
                 <div className="flex items-center justify-between gap-sm">
                   <div className="flex items-center gap-sm min-w-0">
                     <span
                       aria-hidden="true"
                       style={avatarStyle}
-                      className="w-8 h-8 rounded-full border border-light-outline-variant text-label-sm font-bold flex items-center justify-center shrink-0"
+                      className="w-9 h-9 rounded-full border border-light-outline-variant text-[13px] font-semibold flex items-center justify-center shrink-0"
                     >
                       {initials}
                     </span>
-                    <span className="font-body font-semibold text-body-md text-light-on-surface truncate">
-                      {g.name}
-                    </span>
+                    <div className="min-w-0">
+                      <span className="block font-body font-semibold text-body-md text-light-on-surface truncate">
+                        {g.name}
+                      </span>
+                      <span className="block text-[13px] leading-snug text-light-on-surface-variant capitalize truncate">
+                        {g.role} · {famLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-xs shrink-0">
@@ -265,37 +250,29 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
                         <Pin className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
                       </span>
                     )}
-                  </div>
-                </div>
-
-                <p className="font-headline italic text-[17px] leading-snug text-light-primary pl-10 font-normal">
-                  &ldquo;{noteLine}&rdquo;
-                </p>
-
-                <div className="flex items-center justify-between gap-xs text-body-sm text-light-on-surface pl-10 flex-wrap">
-                  <span className="font-semibold text-light-on-surface">
-                    {famLabel} <span className="font-normal text-light-on-surface-variant">· {g.role}</span>
-                  </span>
-                  <div className="flex items-center gap-xs">
                     {isAdded && (
-                      <span className="px-sm py-0.5 rounded-full bg-light-primary text-light-on-primary text-label-sm">
-                        Just arrived
+                      <span className="px-sm py-0.5 rounded-full bg-light-primary text-light-on-primary text-[12px] font-semibold">
+                        New
                       </span>
                     )}
                     {moved && (
-                      <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-rose text-light-on-primary text-label-sm">
+                      <span className="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-rose text-light-on-primary text-[12px] font-semibold">
                         {moved.fromTableId}
                         <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         {moved.toTableId}
                       </span>
                     )}
                     {!isAdded && !moved && (
-                      <span className="text-body-sm text-light-primary font-semibold">
+                      <span className="text-[13px] text-light-primary font-semibold tabular-nums">
                         {g.seatUnits} {g.seatUnits === 1 ? "seat" : "seats"}
                       </span>
                     )}
                   </div>
                 </div>
+
+                <p className="font-body text-[14px] text-light-on-surface-variant pl-[44px] truncate">
+                  {noteLine}
+                </p>
               </button>
             );
           })
@@ -304,7 +281,7 @@ export const TableDrawerPanel: React.FC<TableDrawerPanelProps> = ({
 
       <p className="text-body-sm text-light-on-surface-variant border-t border-light-outline-variant pt-xs flex items-center gap-xs shrink-0">
         <Users className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
-        <span>Tap any card to see Meera&apos;s note below.</span>
+        <span>Select any guest row to read the full explanation below.</span>
       </p>
     </aside>
   );
@@ -328,14 +305,14 @@ export const PlumTabToolbar: React.FC<{
   <div
     className={`flex flex-wrap items-center justify-between gap-sm ${
       standalone
-        ? "bg-map-panel rounded-[22px] px-lg py-md shadow-md"
+        ? "bg-map-panel rounded-[20px] px-lg py-md shadow-md"
         : "pb-sm border-b border-light-surface-bright/15"
     }`}
   >
     <div
       role="tablist"
       aria-label="Workspace views"
-      className="flex flex-wrap items-center gap-md sm:gap-lg"
+      className="flex flex-wrap items-center gap-sm sm:gap-md"
     >
       {(
         [
@@ -489,13 +466,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
     return Math.max(820, maxTableY + 135);
   }, [event.tables]);
 
-  // Radius 45 ensures each table renders > 44px across on laptop 62% column width
+  // Radius 45 ensures every table renders >= 44px across on laptop with bold >= 13px numbers
   const tableRadius = event.tables.length <= 16 ? 50 : 45;
 
   return (
-    <section className="flex flex-col gap-md">
-      {/* Unified Deep Emerald Map Panel (toolbar + map + legend) */}
-      <div className="bg-map-panel rounded-[26px] p-md sm:p-lg shadow-lg flex flex-col gap-md border border-light-primary/20">
+    <section className="flex flex-col flex-1">
+      {/* Dark Emerald Hall Map Panel (#0C3B34) */}
+      <div className="bg-map-panel rounded-[20px] p-md sm:p-lg shadow-md flex flex-col gap-md border border-light-primary/20 flex-1">
         {/* Inline Tabs Row */}
         <PlumTabToolbar
           activeTab={activeTab}
@@ -505,7 +482,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           totalTables={event.tables.length}
         />
 
-        {/* Inline Outlined Cream Filter Chips + Cream Search Field */}
+        {/* Inline Outlined Cream Filter Chips (Active: filled cream, dark text) + Search Field */}
         <div className="flex flex-wrap items-center justify-between gap-sm">
           <div
             className="flex flex-wrap items-center gap-xs"
@@ -531,8 +508,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   onClick={() => setZoneFilter(key)}
                   className={`px-md py-1 rounded-full border font-label text-label-sm transition-colors ${
                     pressed
-                      ? "bg-light-primary text-light-on-primary border-light-background/70"
-                      : "bg-transparent text-light-background border-light-background/35 hover:border-light-background/70"
+                      ? "bg-light-background text-light-on-surface border-light-background font-semibold"
+                      : "bg-transparent text-light-background border-light-background/40 hover:border-light-background/75"
                   }`}
                 >
                   {label}
@@ -546,18 +523,18 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               className="w-4 h-4 text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
-              <input
+            <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find guest, family, or table"
-              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-surface-bright border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary"
+              className="w-full pl-9 pr-3 py-1 rounded-full bg-light-surface-bright border border-light-outline-variant text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-background"
             />
           </div>
         </div>
 
         {/* Interactive Hall SVG */}
-        <div className="w-full overflow-hidden rounded-[20px]">
+        <div className="w-full overflow-hidden rounded-[16px]">
           <svg
             viewBox={`0 0 1200 ${svgHeight}`}
             role="img"
@@ -582,7 +559,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               </marker>
             </defs>
 
-            <rect width="1200" height={svgHeight} rx="20" fill="#0C3B34" />
+            <rect width="1200" height={svgHeight} rx="16" fill="#0C3B34" />
 
             {/* Soft ambient warmth glow around heaters */}
             {(event.venue.heaters ?? []).map((h) => (
@@ -595,7 +572,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   height="28"
                   rx="14"
                   fill="#F6C3A0"
-                  stroke="#FFFFFF"
+                  stroke="#FFFBF5"
                   strokeOpacity="0.65"
                   strokeWidth="1.5"
                 />
@@ -621,7 +598,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 height={event.venue.stage.height}
                 rx="20"
                 fill="#F1E8D8"
-                stroke="#FFFFFF"
+                stroke="#FFFBF5"
                 strokeWidth="2"
               />
               <text
@@ -659,7 +636,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     height="34"
                     rx="14"
                     fill="#9FC5C8"
-                    stroke="#FFFFFF"
+                    stroke="#FFFBF5"
                     strokeOpacity="0.65"
                     strokeWidth="1.5"
                   />
@@ -677,7 +654,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               );
             })}
 
-            {/* 45 Round Tables (exact original coordinates kept) */}
+            {/* 45 Round Tables (exact original coordinates preserved) */}
             {event.tables.map((table) => {
               const summary = summaryByTable.get(table.tableId);
               const used = summary?.seatUnitsUsed ?? 0;
@@ -688,8 +665,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               const hasSelectedGuest = selectedGuestTableId === table.tableId;
               const isImpacted = impactedTables.has(table.tableId);
               const dimmed = hasFilterOrSearch && !isMatched;
-              const isTealHighlighted =
-                isDrawerOpen || hasSelectedGuest || isImpacted || (hasFilterOrSearch && isMatched);
+              const isCreamSelected =
+                isDrawerOpen || hasSelectedGuest || (hasFilterOrSearch && isMatched);
 
               return (
                 <g
@@ -721,12 +698,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     />
                   )}
 
-                  {isTealHighlighted && (
+                  {/* Selected / Highlighted table ring (Cream #FFFBF5, or Rose #C9456F if moved-impacted) */}
+                  {(isCreamSelected || isImpacted) && (
                     <circle
-                      r={tableRadius + 8}
+                      r={tableRadius + 7}
                       fill="none"
-                      stroke={isImpacted ? "#C9456F" : "#FFFFFF"}
-                      strokeWidth="6"
+                      stroke={isImpacted ? "#C9456F" : "#FFFBF5"}
+                      strokeWidth="5"
                     />
                   )}
 
@@ -736,14 +714,13 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                     stroke={
                       isImpacted
                         ? "#C9456F"
-                        : isTealHighlighted
-                          ? "#0F5A4F"
+                        : isCreamSelected
+                          ? "#FFFBF5"
                           : colors.stroke
                     }
-                    strokeWidth={isTealHighlighted ? 3 : 2}
+                    strokeWidth={isCreamSelected || isImpacted ? 2.5 : 1.75}
                   />
 
-                  {/* Bold table numbers scaled to >=13px rendered on laptop */}
                   <text
                     y={-2}
                     textAnchor="middle"
@@ -787,7 +764,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               );
             })}
 
-            {/* Dotted rose "kept apart" Arc & Name Tags for the Two Feuding Uncles */}
+            {/* Dotted Rose "kept apart" Arc & Name Tags */}
             {uncleLink && uncleLink.apart && (() => {
               const ax = uncleLink.uncleA.table.x;
               const ay = uncleLink.uncleA.table.y;
@@ -859,7 +836,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
               );
             })()}
 
-            {/* Late RSVP Move Trajectory Arrows (Rose highlight for moved guests) */}
+            {/* Late RSVP Move Trajectory Arrows */}
             {moveArrows.map(({ from, to, names }) => {
               const dx = to.x - from.x;
               const dy = to.y - from.y;
@@ -908,12 +885,12 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
           </svg>
         </div>
 
-        {/* Ivory Hall Legend Strip Inside Map Panel */}
+        {/* Clean Hall Legend Inside Dark Emerald Panel */}
         <div className="flex flex-wrap items-center justify-between gap-sm pt-xs text-body-sm text-light-background">
           <div className="flex flex-wrap items-center gap-sm">
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
               <span className="w-3.5 h-3.5 rounded-full bg-warm-zone border border-light-background/50" />
-              Warm apricot
+              Warm apricot (near heaters)
             </span>
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
               <span className="w-3.5 h-3.5 rounded-full bg-neutral-zone border border-light-background/50" />
@@ -921,7 +898,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
             </span>
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
               <span className="w-3.5 h-3.5 rounded-full bg-draught-zone border border-light-background/50" />
-              Draughty sage
+              Draughty sage (near doors)
             </span>
             <span className="inline-flex items-center gap-xs px-sm py-1 rounded-full bg-light-background/10 border border-light-background/20">
               <Accessibility className="w-4 h-4 text-draught-zone" aria-hidden="true" />
@@ -935,20 +912,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
             )}
           </div>
           <span className="text-body-sm text-light-background/80">
-            Tap any round table to see who sits there
+            Tap any table to inspect its guests
           </span>
-        </div>
-      </div>
-
-      {/* Warmth & Door Comfort Notes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-md text-body-sm">
-        <div className="bg-warm-zone-container/45 border border-light-outline-variant rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
-          <Flame className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
-          <span>North tables sit near the stage and patio heaters for elders.</span>
-        </div>
-        <div className="bg-draught-zone-container/45 border border-light-outline-variant rounded-[20px] px-lg py-md flex items-center gap-sm text-light-on-surface shadow-md">
-          <Snowflake className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
-          <span>South tables sit near entrance doors where cool breezes enter.</span>
         </div>
       </div>
     </section>

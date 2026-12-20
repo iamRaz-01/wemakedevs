@@ -49,11 +49,6 @@
   html,
   body {
     background-color: var(--bg-page);
-    background-image:
-      radial-gradient(rgba(15, 90, 79, 0.035) 1px, transparent 1px),
-      radial-gradient(rgba(159, 197, 200, 0.06) 1px, transparent 1px);
-    background-size: 28px 28px, 44px 44px;
-    background-position: 0 0, 14px 20px;
     color: var(--text-ink);
     font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     font-size: 15px;
@@ -64,34 +59,7 @@
 .sticker-chip {
   border-radius: 16px;
   border: 1px solid var(--border-warm);
-  box-shadow: 0 2px 8px -2px rgba(12, 59, 52, 0.06);
-  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
-}
-
-.sticker-chip:hover {
-  transform: translateY(-1px);
-}
-
-.washi-tape {
-  height: 14px;
-  width: 72px;
-  background-color: rgba(241, 232, 216, 0.96);
-  border: 1px solid var(--border-warm);
-  border-left: 1.5px dashed var(--border-strong);
-  border-right: 1.5px dashed var(--border-strong);
-  box-shadow: 0 2px 4px rgba(12, 59, 52, 0.06);
-}
-
-.washi-tape-sage {
-  background-color: rgba(159, 197, 200, 0.82);
-}
-
-.washi-tape-mint {
-  background-color: rgba(237, 245, 243, 0.96);
-}
-
-.washi-tape-sand {
-  background-color: rgba(241, 232, 216, 0.96);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 @keyframes petal-fall {
@@ -126,9 +94,6 @@
   .petal-piece {
     display: none !important;
     animation: none !important;
-  }
-  .sticker-chip:hover {
-    transform: none;
   }
 }
 

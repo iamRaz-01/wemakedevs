@@ -10,16 +10,12 @@ const FADE_MS = 200;
 export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => {
   const [closing, setClosing] = useState(false);
   const enterBtnRef = useRef<HTMLButtonElement | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const handleDismiss = useCallback(() => {
-    if (closing) return;
     setClosing(true);
-    timerRef.current = window.setTimeout(() => {
-      setClosing(false);
-      onClose();
-    }, FADE_MS);
-  }, [closing, onClose]);
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -31,25 +27,28 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ open, onClose }) => 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        handleDismiss();
+        setClosing(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [open, handleDismiss]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !closing) return;
+    const timer = window.setTimeout(() => {
+      setClosing(false);
+      onCloseRef.current();
+    }, FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, closing]);
 
   if (!open) return null;
 
   return (
     <div
       className={`fixed inset-0 z-50 bg-light-background text-light-on-background overflow-y-auto flex flex-col transition-opacity duration-200 ${
-        closing ? "opacity-0" : "opacity-100"
+        closing ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
       role="dialog"
       aria-modal="true"
