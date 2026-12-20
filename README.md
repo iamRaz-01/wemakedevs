@@ -46,7 +46,8 @@ This distinction lets us enforce physical and social requirements strictly while
 - **Manage constraints:** Search guests, inspect families, set separation requirements and manually pin guests to tables.
 - **Handle late RSVPs:** Re-optimize an existing plan with a strong preference for preserving previously assigned seats.
 - **Track changes:** Compare plans to see which guests were added, removed, moved or left unchanged.
-- **Persist plans:** Store events, guest records and generated seating plans in DynamoDB.
+- **Persist & expire plans:** Store the shared default event (`shaadi-2026-winter`) in DynamoDB without expiration, and store user-created custom JSON events (`POST /api/events`) with a 24-hour DynamoDB TTL (`ttl`).
+- **Export seating plans:** Export a monochrome A4 PDF packet (cover summary, monochrome hall floor map SVG, per-table setup cards, late-RSVP move checklist, and 3-column Unicode guest directory), a UTF-8 CSV roster with formula-injection protection, or the raw API seating plan JSON directly from loaded frontend state with zero extra API calls.
 
 ## How We Built It
 
@@ -125,9 +126,9 @@ Users load the frontend from Amplify and issue API requests directly from their 
 | AWS CDK and CloudFormation | Define and reproduce our backend infrastructure as code. |
 | Amazon CloudWatch | Monitor execution and retain application logs. |
 
-Our backend is deployed in the Mumbai region (`ap-south-1`). The Lambda function uses a 2 GB memory allocation and a 30-second timeout. We kept the local and cloud implementations aligned through shared backend handlers and repository abstractions.
+Our backend is deployed in the Mumbai region (`ap-south-1`) behind [https://jhxh7odwoh.execute-api.ap-south-1.amazonaws.com](https://jhxh7odwoh.execute-api.ap-south-1.amazonaws.com). The Lambda function uses a 2 GB memory allocation and a 30-second timeout, connected to a DynamoDB table with 24-hour Time to Live (`ttl`) enabled (`ENABLED`) on custom event items. We kept the local and cloud implementations aligned through shared backend handlers and repository abstractions.
 
-The live demo is open with **no authentication** so anyone can test solving and late RSVPs directly against the **shared demo state** (restorable via **Reset demo**). Abuse protection relies on API Gateway throttling (`rateLimit: 5`, `burstLimit: 10`), request size/guest caps (`256 KB` max body, `25` max guests on `/rsvp/late`), and seven-day CloudWatch log retention.
+The live application is open with **no application-level authentication or Bearer tokens** so judges and visitors can explore the shared demo (`shaadi-2026-winter`, restorable via **Reset demo**) or create isolated custom events from JSON (`POST /api/events`, expiring after 24 hours). Public demo safety relies on API Gateway throttling (`rateLimit: 5` RPS, `burstLimit: 10`), request size and count caps (`256 KB` max request body, `500` max guests / `60` max tables for custom events, `25` max guests on `/rsvp/late`), CP-SAT execution time limits (`10s` max), and seven-day CloudWatch log retention.
 
 ## Continuous Integration and Deployment
 
@@ -178,16 +179,14 @@ Our deployment safeguards include:
 - Main-only production deployment and least-privilege IAM roles with permissions boundaries.
 - Automatic rejection of resource additions, removals, unexpected IAM changes and replacements. A narrowly scoped exception permits conditional replacement for changes exclusively to the CDK metadata Analytics property.
 - CloudFormation termination protection and stack policies protecting the existing DynamoDB table, API Gateway and Lambda function against replacement or deletion during stack updates.
-- DynamoDB retention on stack deletion or resource replacement, and preservation of the existing runtime API token across deployments.
-- No-op updates skip deployment cleanly. After an executed update, the workflow checks that the API URL is unchanged and that `/health` returns a healthy response backed by DynamoDB.
+- DynamoDB `Retain` removal policy on stack deletion or resource replacement (without storing application-level authentication tokens in stack parameters).
+- No-op updates skip deployment cleanly. After an executed update, the workflow checks that the API URL (`https://jhxh7odwoh.execute-api.ap-south-1.amazonaws.com`) is unchanged and that `/health` returns a healthy response backed by DynamoDB.
 
-We keep production deployment automatic for permitted changes rather than requiring a separate reviewer. Changes outside the guardrails require a separately reviewed maintenance operation. These controls are designed for our hackathon deployment; they do not replace comprehensive production security testing or per-user authentication.
+We keep production deployment automatic for permitted changes rather than requiring a separate reviewer. Changes outside the guardrails require a separately reviewed maintenance operation. These controls govern AWS infrastructure deployments via OIDC and scoped IAM; they are separate from public demo API access and do not replace per-user authentication.
 
 ### CI/CD validation
 
-We verified the complete pipeline using a [successful manually triggered run](https://github.com/iamRaz-01/wemakedevs/actions/runs/50626938505) that authenticated through both OIDC roles, executed a CDK metadata update and passed the live API smoke test. We then verified the automatic trigger with a [successful push-triggered run](https://github.com/iamRaz-01/wemakedevs/actions/runs/50627499680); it prepared the change set and correctly skipped deployment when no deployable changes were found.
-
-The deployment path is configured and these checks have passed. A new Lambda container code update through the automated pipeline remains to be validated; the successful manual workflow changed CDK metadata only.
+We verified push-triggered backend automation through [GitHub Actions run 50642791034](https://github.com/iamRaz-01/wemakedevs/actions/runs/50642791034) on `main`, where `Automated Tests & Local CDK Synthesis`, `Prepare & Validate CloudFormation Change Set (No Execute)`, and `Execute Approved Change Set & Smoke Test` all passed end-to-end via GitHub OIDC, executing the Lambda update and verifying `/health` against DynamoDB. Earlier runs also validated manual execution ([50626938505](https://github.com/iamRaz-01/wemakedevs/actions/runs/50626938505)) and automatic no-change skipping ([50627499680](https://github.com/iamRaz-01/wemakedevs/actions/runs/50627499680)).
 
 ## Results and Validation
 
@@ -205,31 +204,42 @@ We tested Bandhan locally, inside a Lambda-compatible Docker container, and on t
 | Local late RSVP additions | 5 |
 | Existing guests moved in local late-RSVP scenario | 0 |
 
-| Benchmark | Environment | Observed time |
+| Benchmark | Environment | Observed result / time |
 | --- | --- | ---: |
-| Initial 400-guest solve | Local backend | 8.77 s |
-| Initial 400-guest solve | Lambda-compatible Docker container | 8.32 s |
-| Initial 400-guest solve | Live AWS Lambda | 9.65 s |
-| Late-RSVP re-optimization | Local backend | 4.95 s |
+| Initial 400-guest solve | Local backend | `8.77 s` |
+| Initial 400-guest solve | Lambda-compatible Docker container | `8.32 s` |
+| Initial 400-guest solve | Live AWS Lambda (`shaadi-2026-winter`) | `9.65 s` |
+| Isolated 400-guest custom solve (`POST /api/events` -> `/solve`) | Live AWS Lambda (production benchmark) | `8,541 ms` solver (`9.23 s` HTTP), `637 MB` peak RAM, `0` violations |
+| Isolated 400-guest late RSVP (+12 family -> 412 guests) | Live AWS Lambda (production benchmark) | `8,558 ms` solver (`9.53 s` HTTP), `707 MB` peak RAM, `0` moved, `400` unchanged |
+| Late-RSVP re-optimization (+5 Malhotra family) | Local backend | `4.95 s` (`0` moved) |
 
-The live AWS solve returned a valid **FEASIBLE** plan with zero hard violations. We also verified live DynamoDB persistence, API health, input validation caps, and frontend-to-backend connectivity. These timings are individual benchmark observations, not latency guarantees.
+Live AWS production benchmarks returned **FEASIBLE** plans with zero hard-constraint violations, verified DynamoDB TTL (`ENABLED` on `ttl`, `24h` expiry written to custom event records), `0` CloudWatch errors, API health (`storage: "dynamodb"`), input validation caps, and live frontend-to-backend connectivity. These timings are individual benchmark observations, not latency guarantees.
 
-Our regression checks included 12 passing solver tests, 7 passing backend tests, a successful frontend typecheck and production build, and successful CDK synthesis. We also validated 15 positive and negative test scenarios for the deployment change-set guards.
+Our regression checks included `12` passing solver tests, `14` passing backend tests (including DynamoDB/in-memory TTL persistence and expiration checks), `7` export unit/fixture tests (`web/tests/run-export-tests.mjs`), Playwright A4 print/download checks on live and fixture data, a successful frontend typecheck and production build, successful CDK synthesis, and validation of the deployment change-set guards.
 
 ## Try the Live Demo
 
-Visit [bandhan.amplify.app](https://bandhan.amplify.app).
+Visit the hosted frontend at [bandhan.amplify.app](https://bandhan.amplify.app), connected directly to the live AWS backend at [https://jhxh7odwoh.execute-api.ap-south-1.amazonaws.com](https://jhxh7odwoh.execute-api.ap-south-1.amazonaws.com). (The Amplify frontend is hosted separately from the `ap-south-1` backend stack.)
 
 1. Explore the hall floor plan, guest directory and constraint rules.
 2. Select a guest to understand the reasons behind their seating assignment.
-3. Click **Re-Solve** to generate a fresh seating plan (no login or token required).
+3. Click **Re-Solve** to generate a fresh seating plan (no login or Bearer token required).
 4. Use **Late RSVP (+5 Malhotra Family)** or **Add late guests** (name, family, age, wheelchair, cold-sensitive, extra family count) to introduce late guests against any active event and inspect the resulting diff.
-5. Click **Try your own data** to download the 20-guest / 4-table sample template, paste or upload custom wedding JSON (`POST /api/events`, shareable via `?event=<id>`, auto-expiring after 24 hours), solve it live, and inspect **Why Here?** explanations.
-6. Click **Reset demo** to restore the shared baseline event.
+5. Click **Try your own data** to download the 20-guest / 4-table sample template, paste or upload custom wedding **JSON** (`POST /api/events`, shareable via `?event=<id>`, auto-expiring after 24 hours), solve it live, and inspect **Why Here?** explanations.
+6. Click **Export** to download the printable A4 **PDF** seating packet, **CSV** guest roster, or raw **JSON** plan for the currently loaded event.
+7. Click **Reset demo** to restore the shared baseline event.
+
+### Seating Plan Exports
+
+All three exports operate strictly on currently loaded browser state without modifying the plan or issuing extra API calls:
+
+- **Download PDF (`window.print()`):** Formats an A4 monochrome print packet (`Bandhan - <event name> - seating plan - <yyyy-mm-dd>`) containing a Cover Page summary, monochrome Hall Floor Map SVG (`W` diagonal hatch, `N` outline, `D` dots, accessible markers, separated-pair lines), per-table setup cards, conditional **Guests to move** checklist when a diff is active, and a 3-column Unicode-sorted Guest Directory with `@page` footers (`Page X of Y`). In the browser print dialog, choose **Save as PDF** and turn off browser **Headers and footers**.
+- **Download CSV (`bandhan-<event-id>-<yyyy-mm-dd>.csv`):** UTF-8 with BOM (`.csv` for Excel), columns `guest_id,name,family,role,table,zone,seat_units,wheelchair,notes`, RFC 4180 quoting, preserved Tamil/Devanagari/Latin scripts, and leading-quote neutralization against spreadsheet formula injection.
+- **Download plan (JSON) (`bandhan-<event-id>-plan.json`):** Downloads the exact API `SeatingPlan` JSON object without altering schema or adding wrapper metadata.
 
 ### Custom Event Upload Limits & Template Format
 
-`POST /api/events` accepts `tables`, `guests`, and optional `constraints` (`separate_pairs`, `keep_together`), enforces `256 KB` body size, `<= 500` guests, `<= 60` tables, structural integrity (missing fields, duplicates, unknown table/guest/family IDs), and pre-solve feasibility checks (seat-units vs. capacity, wheelchair slots vs. accessible tables, separation pairs sharing a mandatory `keep_together` family) before persisting a random `custom-...` event with a 24-hour DynamoDB TTL. See [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for the commented 20-guest / 4-table template format.
+`POST /api/events` accepts **JSON payloads only** (`tables`, `guests`, and optional `constraints`: `separate_pairs`, `keep_together`; CSV import is not currently supported). It enforces a `256 KB` max request body, `<= 500` guests, `<= 60` tables, structural integrity checks (missing fields, duplicates, unknown table/guest/family IDs), and pre-solve feasibility checks (seat-units vs. capacity, wheelchair slots vs. accessible tables, separation pairs sharing a mandatory `keep_together` family) before persisting a random `custom-<hex>` event with a 24-hour DynamoDB TTL. See [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for the commented 20-guest / 4-table JSON template format.
 
 ## Technology Stack
 
@@ -250,7 +260,7 @@ Visit [bandhan.amplify.app](https://bandhan.amplify.app).
 bandhan/
 ├── solver/      # Constraint model, optimizer, explanations, tests
 ├── backend/     # Local API, Lambda router, handlers, repositories
-├── web/         # Interactive seating planner and API client
+├── web/         # Interactive seating planner, API client, isolated export module (`src/export/`) and tests (`tests/`)
 ├── infra/       # AWS CDK, IAM policies and deployment setup scripts
 ├── .github/workflows/  # Backend CI/CD workflow
 ├── docs/        # API contract, writeup, demo script, and handoff notes
@@ -323,13 +333,12 @@ We keep tokens and credentials outside source control. Review billing, IAM permi
 
 Building Bandhan taught us that optimization quality is only one part of a practical product. We also needed to account for deployment portability, persistent state, input caps, throttling, observability and the way real planners interact with a changing plan.
 
-Our current implementation is a hackathon prototype focused on a single synthetic wedding scenario. In the future, we would like to extend it with:
+Our current implementation is a hackathon prototype with known public-demo trade-offs and boundaries:
 
-- Multi-event management and independent planner accounts.
-- Per-user authentication and role-based permissions instead of a shared demo token.
-- Configurable strict comfort requirements for guests who must avoid draughts.
-- Improved cold-start performance and benchmarks for larger venues.
-- Collaborative planning, concurrency controls and paginated event retrieval.
+- **Public, unauthenticated access:** Anyone can view or mutate the shared baseline demo (`shaadi-2026-winter` with last-writer-wins semantics) or invoke rate-limited endpoints up to API Gateway's `5` RPS / `10` burst threshold.
+- **Unauthenticated custom event reads & 24h TTL:** Custom events (`custom-<hex>`) are isolated from the default event and auto-expire after 24 hours via DynamoDB TTL, but they rely on unguessable event IDs rather than private per-user access control, so sensitive personal guest data should not be uploaded.
+- **JSON-only custom upload:** Custom events support `.json` file upload or JSON paste (CSV upload is not supported).
+- **Scale and latency bounds:** Larger events, cold starts, concurrency controls, per-user accounts, and configurable strict draught constraints remain future enhancements.
 
 We deliberately distinguish comfort preferences from hard requirements, and we do not claim that our current solver always proves global optimality within its time limit.
 
