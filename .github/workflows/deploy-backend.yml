@@ -195,7 +195,7 @@ jobs:
           import json, os, subprocess, sys
           cs = json.load(open("changeset.json"))
           status = cs.get("Status")
-          reason = cs.get("StatusReason", "")
+          reason = cs.get("StatusReason") or ""
           cs_name = cs["ChangeSetName"]
           reason_lc = reason.lower()
           if status == "FAILED" and ("didn't contain changes" in reason_lc or "no updates are to be performed" in reason_lc):
