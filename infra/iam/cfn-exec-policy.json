@@ -14,10 +14,12 @@
       "Effect": "Allow",
       "Action": [
         "dynamodb:DescribeTable",
+        "dynamodb:DescribeTimeToLive",
         "dynamodb:ListTagsOfResource",
         "dynamodb:TagResource",
         "dynamodb:UntagResource",
-        "dynamodb:UpdateTable"
+        "dynamodb:UpdateTable",
+        "dynamodb:UpdateTimeToLive"
       ],
       "Resource": "arn:aws:dynamodb:ap-south-1:300877427795:table/ShaadiSeatingStack-ShaadiSeatingTable*"
     },

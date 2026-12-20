@@ -9,3 +9,9 @@ infra/
 web/src/
 web/public/
 docs/
+scripts/
+.github/
+README.md
+amplify.yml
+*.zip
+web/.env
