@@ -5,7 +5,7 @@
 
 Bandhan (Shaadi Seating Solver) is a constraint-based seating planner built for Indian winter weddings. Designed for AWS Winter Hacks, it seats 400+ guests across complex venue constraints—protecting elders from cold draughts, reserving wheelchair-accessible spaces, keeping specific relatives apart, and absorbing last-minute RSVPs with minimal disruption to an already-published floor plan.
 
-[**Live Demo**](https://bandhan.amplify.app) · [Constraint Engine](#-constraint-engine--explainability) · [Architecture](#-architecture--technical-stack) · [CI/CD](#-continuous-integration-and-deployment) · [Benchmarks](#-results--validation) · [Run Locally](#-run-locally)
+[**Live Demo**](https://bandhan.amplify.app)  · [**Video Demo**](https://youtu.be/ZvotAg8iMvA?si=USz-7R0XKiQBDbc2) · [Constraint Engine](#-constraint-engine--explainability) · [Architecture](#-architecture--technical-stack) · [CI/CD](#-continuous-integration-and-deployment) · [Benchmarks](#-results--validation) · [Run Locally](#-run-locally)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![OR-Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-4285F4)
